@@ -4483,14 +4483,7 @@ let zoneSignalState = null;
     /* ---------- vvip ---------- */
     function vvipSync(){
       const st=$('vvipStatus'),wa=$('vvipWa'),plan=$('acctPlan');
-      // v114: badge paket mengikuti paket + peran, bukan sekadar ada/tidaknya chip peran.
-      // Sebelumnya admin (plan 'free') ikut tampil "MEMBER" karena chip ADMIN dianggap "member".
-      const prof=(()=>{try{return (window.memberApp&&window.memberApp.profile)||null;}catch(e){return null;}})();
-      const isAdmin=!!(prof&&prof.role==='admin'&&prof.active!==false);
-      const planName=String((prof&&prof.plan)||'free').toLowerCase();
-      const isVvip=planName==='vvip';
-      if(st)st.textContent=isAdmin?t('vipAdmin'):(isVvip?t('vipMember'):t('vipGuest'));
-      if(plan)plan.textContent=isAdmin?'ADMIN':(isVvip?'VVIP':'FREE');
+      syncPlanBadge();
       if(wa){
         wa.textContent=t('vipWa');
         let link='';
@@ -4501,6 +4494,22 @@ let zoneSignalState = null;
         else{wa.removeAttribute('href');wa.textContent=t('vipNoNum');wa.style.opacity=.55;wa.style.pointerEvents='none';}
       }
     }
+
+    /* v114: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+       Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
+       bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
+    function syncPlanBadge(){
+      const st=$('vvipStatus'),plan=$('acctPlan');
+      const prof=(()=>{try{return (window.memberApp&&window.memberApp.profile)||null;}catch(e){return null;}})();
+      const isAdmin=!!(prof&&prof.role==='admin'&&prof.active!==false);
+      const planName=String((prof&&prof.plan)||'free').toLowerCase();
+      const isVvip=planName==='vvip';
+      if(st)st.textContent=isAdmin?t('vipAdmin'):(isVvip?t('vipMember'):t('vipGuest'));
+      if(plan)plan.textContent=isAdmin?'ADMIN':(isVvip?'VVIP':'FREE');
+    }
+    try{window.addEventListener('member-auth-ready',()=>{syncPlanBadge();setTimeout(syncPlanBadge,150);setTimeout(syncPlanBadge,1200);});}catch(e){}
+    try{window.addEventListener('member-profile-updated',()=>syncPlanBadge());}catch(e){}
+    try{setInterval(syncPlanBadge,4000);}catch(e){}
 
     /* ---------- bahasa ikut tombol ID/EN milik app ---------- */
     $('langBtn')&&$('langBtn').addEventListener('click',()=>setTimeout(applyLang,60));
