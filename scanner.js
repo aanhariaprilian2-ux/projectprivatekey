@@ -86,7 +86,7 @@
     if (gateState === on) return on;   // tidak ada perubahan → jangan kerja dua kali
     gateState = on;
     if (!on) {
-      var sec = $('viewScanner');
+      var sec = $('scanPanel');
       if (sec) sec.classList.add('hidden');
       // buang hasil scan lama dari DOM, supaya tidak muncul lagi kalau paket diberikan lagi
       var out = $('scanOut');
@@ -105,8 +105,10 @@
       // paket baru aktif → layar teaser dibersihkan, isi scanner disiapkan
       var lock = $('scanLock');
       if (lock) { lock.innerHTML = ''; lock.classList.add('hidden'); lock.classList.remove('sc-tease'); }
-      var sec = $('viewScanner');
-      if (sec && !sec.classList.contains('hidden')) { try { mount(); } catch (e) { } }
+      // v117: panel scanner kini menumpang di tab Chart (bukan view sendiri)
+      var sec = $('scanPanel');
+      if (sec) sec.classList.remove('hidden');
+      try { mount(); } catch (e) { }
     }
     return on;
   }
@@ -536,7 +538,7 @@
     var title = $('scannerTitle'); if (title) title.textContent = en ? 'Chart Scanner' : 'Pemindai Chart';
     var tabLabel = $('tabScannerLabel'); if (tabLabel) tabLabel.textContent = en ? 'Scanner' : 'Scanner';
     var sym = $('scanSymbol'); if (sym) sym.placeholder = 'EURUSD · XAUUSD · BTCUSD · NAS100';
-    document.querySelectorAll('#viewScanner [data-scan-i18n]').forEach(function (el) {
+    document.querySelectorAll('#scanPanel [data-scan-i18n]').forEach(function (el) {
       el.textContent = pick(el.getAttribute('data-scan-i18n'));
     });
     var foot = $('scanFootNote'); if (foot) foot.textContent = pick('foot');
@@ -637,8 +639,8 @@
     lock.innerHTML =
       '<div class="sc-tease-ico">◇</div>' +
       '<h2>' + T('Hayo <em>Langganan</em> Dulu', 'Hey, <em>Subscribe</em> First') + '</h2>' +
-      '<p>' + T('Tab Scanner kelihatan, tapi isinya khusus member VVIP. Fitur lain — chart, sinyal, analyzer, news, kalkulator — tetap bisa Bang pakai seperti biasa.',
-        'The Scanner tab is visible, but its content is VVIP-only. Everything else — chart, signals, analyzer, news, calculator — keeps working as usual.') + '</p>' +
+      '<p>' + T('Panel Scanner sekarang ada di tab Market, dan isinya khusus member VVIP. Channel chart live, sinyal, analyzer, news, dan kalkulator tetap bisa Bang pakai seperti biasa.',
+        'The Scanner panel now lives in the Market tab and its content is VVIP-only. The live-chart channels, signals, analyzer, news and calculator keep working as usual.') + '</p>' +
       '<ul>' + bullets.map(function (b) {
         return '<li><i>' + b[0] + '</i><span><b>' + esc(b[1]) + '</b><br>' + esc(b[2]) + '</span></li>';
       }).join('') + '</ul>' +
@@ -842,6 +844,7 @@
       var tag = $('scScanBoxTag');
       if (tag) tag.textContent = T('KOTAK PINDAI' + (sym ? ' · ' + sym : ''), 'SCAN BOX' + (sym ? ' · ' + sym : ''));
       drawMiniScan();
+      try { box.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
       return { el: box, cls: 'in-box' };
     }
     // cadangan: kartu hasil (hanya kalau kotak pindai tidak ada di halaman)
@@ -858,6 +861,112 @@
     if (visible(chart) && !blockedBy(chart)) return { el: chart, cls: 'on-chart' };
     return { el: document.body, cls: 'screen' };
   }
+
+  /* ---------- v117: efek radar + bunyi mesin scanner ---------- */
+  var fx = { ctx: null, master: null, hum: null, loops: [], on: true };
+  function soundEnabled() { try { return localStorage.getItem('ppk.scan.sound') !== 'off'; } catch (e) { return true; } }
+  function setSoundEnabled(v) {
+    fx.on = !!v;
+    try { localStorage.setItem('ppk.scan.sound', fx.on ? 'on' : 'off'); } catch (e) { }
+    var b = $('scanSoundBtn');
+    if (b) { b.setAttribute('aria-pressed', fx.on ? 'true' : 'false'); b.textContent = fx.on ? '\uD83D\uDD0A' : '\uD83D\uDD07'; }
+    if (!fx.on) { humStop(); }
+  }
+  function actx() {
+    try {
+      if (!fx.ctx) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        fx.ctx = new C();
+        fx.master = fx.ctx.createGain();
+        fx.master.gain.value = 0.5;
+        fx.master.connect(fx.ctx.destination);
+      }
+      if (fx.ctx.state === 'suspended') fx.ctx.resume().catch(function () { });
+      return fx.ctx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, dur, type, vol, slide) {
+    if (!fx.on) return;
+    fx.tones = (fx.tones || 0) + 1;
+    var c = actx(); if (!c) return;
+    var t0 = c.currentTime;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.16, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(fx.master);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }
+  function humStart() {
+    if (!fx.on || fx.hum) return;
+    var c = actx(); if (!c) return;
+    var g = c.createGain(); g.gain.value = 0.05;
+    var f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320;
+    var o1 = c.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 58;
+    var o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = 87;
+    o1.connect(f); o2.connect(f); f.connect(g); g.connect(fx.master);
+    o1.start(); o2.start();
+    fx.hum = { o1: o1, o2: o2, g: g };
+  }
+  function humStop() {
+    if (!fx.hum) return;
+    try { fx.hum.o1.stop(); fx.hum.o2.stop(); fx.hum.g.disconnect(); } catch (e) { }
+    fx.hum = null;
+  }
+  function fxLoopsClear() { fx.loops.forEach(function (id) { clearInterval(id); }); fx.loops = []; }
+  function fxStart() {
+    radarOn(); radarBlip();
+    if (!fx.on) return;
+    tone(1250, 0.45, 'sine', 0.15, 640);
+    setTimeout(function () { tone(820, 0.55, 'sine', 0.12, 470); }, 170);
+    humStart();
+    fxLoopsClear();
+    fx.loops.push(setInterval(function () { tone(240, 0.05, 'square', 0.045); }, 900));
+  }
+  function fxTick(i) {
+    radarBlip();
+    if (!fx.on) return;
+    tone(560 + (i || 0) * 95, 0.08, 'square', 0.07);
+  }
+  function fxStop(ok) {
+    radarOff(); humStop(); fxLoopsClear();
+    if (!fx.on) return;
+    if (ok) {
+      tone(880, 0.14, 'sine', 0.14);
+      setTimeout(function () { tone(1320, 0.22, 'sine', 0.12); }, 130);
+    } else {
+      tone(320, 0.3, 'triangle', 0.1, 180);
+    }
+  }
+  function radarEl() {
+    var box = $('scScanBox');
+    if (!box) return null;
+    var r = $('scRadar');
+    if (!r) {
+      r = document.createElement('div');
+      r.className = 'sc-radar';
+      r.id = 'scRadar';
+      r.innerHTML = '<div class="rings"></div><div class="grid"></div><div class="beam"></div>';
+      box.appendChild(r);
+    }
+    return r;
+  }
+  function radarOn() { var r = radarEl(); if (r) r.classList.add('on'); }
+  function radarOff() { var r = $('scRadar'); if (r) r.classList.remove('on'); }
+  function radarBlip() {
+    var r = radarEl(); if (!r) return;
+    var b = document.createElement('span');
+    b.className = 'blip';
+    b.style.left = (16 + Math.random() * 68).toFixed(1) + '%';
+    b.style.top = (16 + Math.random() * 68).toFixed(1) + '%';
+    r.appendChild(b);
+    setTimeout(function () { try { b.remove(); } catch (e) { } }, 1700);
+  }
+
   function hudStart(sym) {
     if (hudEl) hudClose();
     hudChips = {}; hudState = {}; hudStartAt = Date.now(); hudPhaseNow = 'fetch';
@@ -879,6 +988,7 @@
       '<div class="sc-hud-msg" id="scHudMsg">' + esc(T('menarik candle…', 'pulling candles…')) + '</div>';
     tgt.el.appendChild(wrap);
     hudEl = wrap;
+    fxStart();
     TFS.forEach(function (tf) { var c = wrap.querySelector('.sc-tf[data-tf="' + tf[0] + '"]'); if (c) hudChips[tf[0]] = c; });
     if (hudChips[TFS[0][0]]) hudChips[TFS[0][0]].classList.add('on');
     hudPaint();
@@ -901,6 +1011,7 @@
         return c && !/(^|\s)(ok|bad)(\s|$)/.test(c.className);
       })[0];
       if (next && hudChips[next[0]]) hudChips[next[0]].classList.add('on');
+      fxTick(hudLanded());
       hudPaint();
       if (hudPhaseNow === 'fetch') {
         hudMsg(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
@@ -1005,6 +1116,7 @@
 
   function hudClose(cb) {
     clearTimeout(hudTimer);
+    fxStop(!!hudEl);
     var el = hudEl; hudEl = null; hudChips = {};
     if (!el) { if (cb) cb(); return; }
     var wait = Math.max(0, HUD_MIN_MS - (Date.now() - hudStartAt));
@@ -1195,6 +1307,11 @@
     if (!mounted) {
       mounted = true;
       var run = $('scanRun'); if (run) run.addEventListener('click', function () { scan($('scanSymbol').value); });
+      var sb = $('scanSoundBtn');
+      if (sb) {
+        setSoundEnabled(soundEnabled());
+        sb.addEventListener('click', function () { setSoundEnabled(!fx.on); if (fx.on) tone(880, 0.09, 'sine', 0.12); });
+      }
       var inp = $('scanSymbol');
       if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); scan(inp.value); } });
       var sm = $('scanManualRun'); if (sm) sm.addEventListener('click', scanManual);
@@ -1244,4 +1361,10 @@
   }
 
   window.PPKScanner = { mount: mount, scan: scan, analyze: analyzePair, allowed: allowed, gate: gate };
+  // untuk uji otomatis: bukti bunyi benar-benar diputar (bukan hanya 'ada API audio')
+  window.PPKScanFx = {
+    state: function () { return { on: fx.on, tones: fx.tones || 0, hum: !!fx.hum, loops: fx.loops.length, ctx: fx.ctx ? fx.ctx.state : 'none' }; },
+    reset: function () { fx.tones = 0; },
+    toggle: setSoundEnabled
+  };
 })();
