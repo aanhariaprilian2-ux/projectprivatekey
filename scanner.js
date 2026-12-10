@@ -826,7 +826,7 @@
   function hudMsg(txt) { var el = $('scHudMsg'); if (el) el.textContent = txt; }
   /* v115: cari kotak yang paling masuk akal untuk menyapu — kotak chart kalau sedang terlihat,
      kalau tidak kartu hasil scan. Layar penuh hanya dipakai kalau dua-duanya tidak ada. */
-  function hudTarget() {
+  function hudTarget(sym) {
     var visible = function (el) { return !!(el && el.offsetParent !== null && el.getBoundingClientRect().height > 40); };
     var chart = document.querySelector('.chart-wrap');
     var blockedBy = function (el) {
@@ -834,7 +834,17 @@
       while (a && a !== document.body) { if (a.classList && a.classList.contains('hidden')) return true; a = a.parentElement; }
       return false;
     };
-    // Tab Scanner aktif → sapuan di KARTU HASIL (bukan layar penuh, bukan chart tab lain).
+    // v116: Tab Scanner → sapuan HANYA di KOTAK PINDAI (kotak kecil di atas hasil),
+    // bukan di seluruh kolom hasil — supaya tidak menimpa level/skenario.
+    var box = $('scScanBox');
+    if (box && !blockedBy(box)) {
+      box.classList.remove('hidden');
+      var tag = $('scScanBoxTag');
+      if (tag) tag.textContent = T('KOTAK PINDAI' + (sym ? ' · ' + sym : ''), 'SCAN BOX' + (sym ? ' · ' + sym : ''));
+      drawMiniScan();
+      return { el: box, cls: 'in-box' };
+    }
+    // cadangan: kartu hasil (hanya kalau kotak pindai tidak ada di halaman)
     var out = $('scanOut');
     if (out) {
       if (!blockedBy(out)) {
@@ -852,7 +862,7 @@
     if (hudEl) hudClose();
     hudChips = {}; hudState = {}; hudStartAt = Date.now(); hudPhaseNow = 'fetch';
     var wrap = document.createElement('div');
-    var tgt = hudTarget();
+    var tgt = hudTarget(sym);
     wrap.className = 'sc-hud ' + tgt.cls; wrap.id = 'scHud';
     wrap.innerHTML =
       '<div class="sc-hud-veil"></div>' +
@@ -902,6 +912,58 @@
   /* v115: fase "pantau harga" — setiap 3 detik candle M5 ditarik ulang dan harga
      dibandingkan dengan harga awal. Ini pekerjaan nyata: kalau harga lari lebih dari
      0,6× ATR M5, level dianggap basi dan alasan itu ikut ditulis di hasil scan. */
+  /* v116: candle mini di kotak pindai — supaya sapuan mengalir di atas chart kecil yang nyata */
+  var miniBars = [], miniSym = '';
+  function drawMiniScan(bars, sym) {
+    if (bars) miniBars = bars.slice(-34);
+    if (sym) miniSym = sym;
+    var cv = $('scScanCanvas');
+    if (!cv || !miniBars.length) return;
+    var box = cv.parentElement, W = box.clientWidth || 320, H = box.clientHeight || 200;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var g = cv.getContext('2d');
+    if (!g) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, W, H);
+    var top = 22, bottom = H - 26, left = 8, right = W - 46;
+    var hi = -Infinity, lo = Infinity;
+    miniBars.forEach(function (b) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
+    if (!isFinite(hi) || !isFinite(lo) || hi <= lo) return;
+    var padY = (hi - lo) * 0.08; hi += padY; lo -= padY;
+    var y = function (p) { return bottom - (p - lo) / (hi - lo) * (bottom - top); };
+    var n = miniBars.length, step = (right - left) / n, bw = Math.max(1.4, step * 0.58);
+    // grid halus
+    g.strokeStyle = 'rgba(13,99,201,0.09)'; g.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) {
+      var gy = top + (bottom - top) * i / 4;
+      g.beginPath(); g.moveTo(left, gy); g.lineTo(right, gy); g.stroke();
+    }
+    // candle
+    miniBars.forEach(function (b, i) {
+      var x = left + step * (i + 0.5), up = b.close >= b.open;
+      var col = up ? 'rgba(15,157,88,0.92)' : 'rgba(217,48,37,0.92)';
+      g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, y(b.high)); g.lineTo(x, y(b.low)); g.stroke();
+      var yo = y(b.open), yc = y(b.close);
+      var y0 = Math.min(yo, yc), h0 = Math.max(1.2, Math.abs(yc - yo));
+      g.fillRect(x - bw / 2, y0, bw, h0);
+    });
+    // garis harga terakhir
+    var last = miniBars[n - 1].close, ly = y(last);
+    g.strokeStyle = 'rgba(30,136,229,0.75)'; g.setLineDash([4, 4]); g.lineWidth = 1;
+    g.beginPath(); g.moveTo(left, ly); g.lineTo(W - 4, ly); g.stroke(); g.setLineDash([]);
+    var digits = (metaOf(miniSym) && metaOf(miniSym).digits) || 2;
+    g.fillStyle = '#1e88e5'; g.font = '700 9px ui-monospace,monospace'; g.textAlign = 'left';
+    g.fillText(fmtPrice ? fmtPrice(last, digits) : String(last), right + 4, ly + 3);
+    g.fillStyle = 'rgba(107,127,153,0.85)'; g.font = '700 8px ui-monospace,monospace';
+    g.fillText('M5', left + 1, H - 8);
+  }
+  function hideScanBox() {
+    var box = $('scScanBox');
+    if (box) { box.classList.add('hidden'); miniBars = []; }
+  }
+
   function hudDwellMsg(leftMs, pips, price, stale) {
     if (!hudEl) return;
     var el = $('scHudMsg');
@@ -911,8 +973,10 @@
   }
   function dwellPhase(sym, data, atr5) {
     var total = dwellMs();
+    drawMiniScan(data.M5 || [], sym);
     if (!total) return Promise.resolve({ pips: 0, stale: false, price: null });
     var m5 = data.M5 || [];
+    drawMiniScan(m5, sym);
     var base = m5.length ? m5[m5.length - 1].close : null;
     if (!isFinite(base)) return Promise.resolve({ pips: 0, stale: false, price: null });
     var pip = pipOf(sym), start = Date.now();
@@ -956,7 +1020,7 @@
       el.querySelectorAll('.sc-tf.on').forEach(function (c) { c.classList.remove('on'); });
       setTimeout(function () {
         el.classList.add('out');
-        setTimeout(function () { el.remove(); if (cb) cb(); }, 320);
+        setTimeout(function () { el.remove(); hideScanBox(); if (cb) cb(); }, 320);
       }, 140);
     }, wait);
   }
