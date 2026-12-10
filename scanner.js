@@ -829,24 +829,23 @@
   function hudTarget() {
     var visible = function (el) { return !!(el && el.offsetParent !== null && el.getBoundingClientRect().height > 40); };
     var chart = document.querySelector('.chart-wrap');
-    if (visible(chart)) return { el: chart, cls: 'on-chart' };
-    // Tidak ada chart (mis. sedang di tab Scanner): sapuan dipasang di KARTU HASIL,
-    // bukan menutupi seluruh layar — dan kartunya dibuka supaya sapuan terlihat.
+    var blockedBy = function (el) {
+      var a = el && el.parentElement;
+      while (a && a !== document.body) { if (a.classList && a.classList.contains('hidden')) return true; a = a.parentElement; }
+      return false;
+    };
+    // Tab Scanner aktif → sapuan di KARTU HASIL (bukan layar penuh, bukan chart tab lain).
     var out = $('scanOut');
     if (out) {
-      // pakai kartu hasil hanya kalau tab-nya memang sedang terbuka (tidak ada induk .hidden)
-      var anc = out.parentElement, blocked = false;
-      while (anc && anc !== document.body) {
-        if (anc.classList && anc.classList.contains('hidden')) { blocked = true; break; }
-        anc = anc.parentElement;
-      }
-      if (!blocked) {
+      if (!blockedBy(out)) {
         out.classList.add('sc-relative');
         out.classList.remove('hidden');
         try { out.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
         return { el: out, cls: 'in-card' };
       }
     }
+    // Tab Chart aktif (atau chart memang terlihat) → sapuan di dalam kotak chart.
+    if (visible(chart) && !blockedBy(chart)) return { el: chart, cls: 'on-chart' };
     return { el: document.body, cls: 'screen' };
   }
   function hudStart(sym) {
