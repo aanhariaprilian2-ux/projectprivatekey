@@ -58,6 +58,7 @@
   function T(id, en) { return isEN() ? en : id; }
 
   var state = { sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, busy: false, timer: null, mounted: false, err: '' };
+  var reqSeq = 0;   // penjaga: jawaban lama tidak boleh menimpa pilihan terbaru
   var cache = {};   // 'SYM|TF' -> { at, bars }
 
   function tfOf(id) {
@@ -109,8 +110,10 @@
     setState(T('memuat candle…', 'loading candles…'));
     if (fresh) { state.bars = hit.bars; draw(); return Promise.resolve(); }
     state.busy = true;
+    var mySeq = ++reqSeq;
     var need = tf.x > 1 ? Math.min(2000, 300 * tf.x) : 300;
     return fetchBase(sym.id, tf.base, need).then(function (base) {
+      if (mySeq !== reqSeq) return;   // sudah ganti simbol/TF — buang jawaban basi
       var bars = aggregate(base, tf.x);
       var closed = bars.filter(function (b) { return !b.isOpen; });
       if (closed.length >= 20) bars = closed;
@@ -123,6 +126,7 @@
       setState('');
       draw();
     }).catch(function (err) {
+      if (mySeq !== reqSeq) return;
       state.busy = false;
       var msg = String(err && err.message || '');
       state.err = msg;
