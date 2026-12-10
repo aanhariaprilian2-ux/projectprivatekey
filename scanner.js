@@ -217,6 +217,21 @@
 
   /* ---------- v113: skor konfluensi, level tunggu, skenario bersyarat ---------- */
   var TF_MIN = { M5: 5, M15: 15, M30: 30, H1: 60, H4: 240, D1: 1440 };
+  // v114: batas zona+SL dan target RR dari permintaan pemilik produk.
+  var MAX_ZONE_PIPS = 100;   // zona + jarak SL maksimal 100 pip (GOLD: 100 × 0,10 = 10,00 harga)
+  var RR_TARGET = 5;         // target 1:5 (TP2 = 5R, TP1 = 2R)
+  var PIPS = { XAUUSD: 0.1, BTCUSD: 1, USTEC: 1 };
+  function pipOf(name) {
+    var n = String(name || '').toUpperCase();
+    if (PIPS[n]) return PIPS[n];
+    if (/^[A-Z]{6}$/.test(n)) return /JPY$/.test(n) ? 0.01 : 0.0001;
+    var m = metaOf(n);
+    var d = m && isFinite(m.digits) ? Number(m.digits) : 5;
+    if (d >= 4) return 0.0001;
+    if (d === 3) return 0.01;
+    if (d === 2) return 0.1;
+    return 1;
+  }
   var SCORE_W = { D1: 25, H4: 25, H1: 20, M30: 12, M15: 10, M5: 8 };
 
   function confluence(rows) {
@@ -258,28 +273,7 @@
 
   /* Skenario dua arah BERSYARAT: tidak aktif sebelum candle M15 menutup melewati level.
      SL selalu di balik swing berlawanan terdekat + 0,5×ATR M15; TP dihitung 1R dan 2R.
-     Skenario dengan R:R di bawah 1:1 dibuang (aturan lama tetap berlaku). */
-  function scenarios(data, price, atr15) {
-    if (!isFinite(price) || !atr15 || atr15 <= 0) return [];
-    var w = watchLevels(data, price);
-    if (!w) return [];
-    var buf = atr15 * 0.5, out = [];
-    function push(dir, trigger, barrier) {
-      if (!isFinite(trigger)) return;
-      var sl = dir === 'SELL' ? trigger + buf : trigger - buf;
-      if (isFinite(barrier)) sl = dir === 'SELL' ? Math.max(sl, barrier + buf) : Math.min(sl, barrier - buf);
-      var risk = Math.abs(trigger - sl);
-      if (!(risk > 0)) return;
-      var tp1 = dir === 'SELL' ? trigger - risk : trigger + risk;
-      var tp2 = dir === 'SELL' ? trigger - 2 * risk : trigger + 2 * risk;
-      var rr = Math.abs(tp1 - trigger) / risk;
-      if (!(rr >= 1)) return;
-      out.push({ dir: dir, trigger: trigger, sl: sl, tp1: tp1, tp2: tp2, risk: risk, rr: rr });
-    }
-    push('SELL', w.sellBelow, w.buyAbove);
-    push('BUY', w.buyAbove, w.sellBelow);
-    return out;
-  }
+     Zona + SL dibatasi MAX_ZONE_PIPS; TP1 2R dan TP2 RR_TARGET (1:5). */
   /* Order block: candle berlawanan arah tepat sebelum impuls.
      Zona = body + wick (sesuai aturan zona aplikasi). */
   function orderBlocks(bars, bias, look) {
@@ -309,6 +303,42 @@
     return true;
   }
 
+  function scenarios(data, price, atr5, pip) {
+    if (!isFinite(price) || !atr5 || atr5 <= 0 || !pip) return { list: [], skipped: [] };
+    var w = watchLevels(data, price) || {};
+    var maxRisk = MAX_ZONE_PIPS * pip;
+    // Pemicu dicari dari swing M5 dulu (dekat harga), pivot M15 dipakai sebagai struktur yang lebih besar.
+    var p5 = pivots(data.M5 || [], 2, 2);
+    var lows = p5.lows.map(function (x) { return x.price; })
+      .concat([w.sellBelow]).filter(function (v) { return v != null && isFinite(v) && v > 0 && v < price; });
+    var highs = p5.highs.map(function (x) { return x.price; })
+      .concat([w.buyAbove]).filter(function (v) { return v != null && isFinite(v) && v > 0 && v > price; });
+    var nearLow = lows.length ? Math.max.apply(null, lows) : null;
+    var nearHigh = highs.length ? Math.min.apply(null, highs) : null;
+    var buf = atr5 * 0.75, out = [], skipped = [];
+    function push(dir, trigger, deeper) {
+      if (trigger == null || !isFinite(trigger) || trigger <= 0) return;
+      var sl = dir === 'SELL' ? trigger + buf : trigger - buf;
+      var widened = false;
+      // SL boleh ditarik ke struktur M15 yang lebih jauh, TAPI hanya kalau masih di dalam batas pip.
+      if (deeper != null && isFinite(deeper) && deeper > 0) {
+        var cand = dir === 'SELL' ? Math.max(sl, deeper + buf * 0.5) : Math.min(sl, deeper - buf * 0.5);
+        if (Math.abs(cand - trigger) <= maxRisk) { sl = cand; widened = true; }
+      }
+      var risk = Math.abs(trigger - sl);
+      if (!(risk > 0)) return;
+      var riskPips = risk / pip;
+      // Masih di atas batas: setup dibuang, TIDAK dipersempit ke dalam noise.
+      if (riskPips > MAX_ZONE_PIPS) { skipped.push({ dir: dir, trigger: trigger, riskPips: riskPips }); return; }
+      var tp1 = dir === 'SELL' ? trigger - risk * 2 : trigger + risk * 2;
+      var tp2 = dir === 'SELL' ? trigger - risk * RR_TARGET : trigger + risk * RR_TARGET;
+      out.push({ dir: dir, trigger: trigger, sl: sl, tp1: tp1, tp2: tp2, risk: risk, riskPips: riskPips, rr: RR_TARGET, widened: widened });
+    }
+    push('SELL', nearLow, w.buyAbove);
+    push('BUY', nearHigh, w.sellBelow);
+    return { list: out, skipped: skipped };
+  }
+
   /* ---------- analisis satu pair ---------- */
   function analyzePair(name, data, riskMoney) {
     var m = metaOf(name) || { digits: 5, tickSize: 0.00001, contractSize: 100000, type: 'Forex' };
@@ -335,10 +365,16 @@
 
     // v113: tiga panel ini selalu tersedia, termasuk saat arah tidak layak dipakai.
     var rowM15 = res.rows.filter(function (r) { return r.tf === 'M15'; })[0];
+    var rowM5 = res.rows.filter(function (r) { return r.tf === 'M5'; })[0];
     var atr15pre = rowM15 ? rowM15.atr : null;
+    var atr5pre = rowM5 ? rowM5.atr : null;
+    var pip = pipOf(name);
+    res.pip = pip;
     res.score = confluence(res.rows);
     res.watch = watchLevels(data, price);
-    res.scenarios = scenarios(data, price, atr15pre);
+    var scn = scenarios(data, price, atr5pre || atr15pre, pip);
+    res.scenarios = scn.list;
+    res.scenariosSkipped = scn.skipped;
 
     var d1 = structure(data.D1 || []), h4 = structure(data.H4 || []), h1 = structure(data.H1 || []);
     var bias = 'FLAT';
@@ -403,11 +439,14 @@
       sl = zone.high + buffer;
     }
     var riskDist = Math.abs(entry - sl);
-    var r1 = entry + (bias === 'BUY' ? 1 : -1) * riskDist;
+    var sign = bias === 'BUY' ? 1 : -1;
     plan.entry = entry; plan.sl = sl;
-    plan.tps = [r1, entry + (bias === 'BUY' ? 2 : -2) * riskDist, entry + (bias === 'BUY' ? 3 : -3) * riskDist];
-    plan.rr = 3;
+    // v114: tangga TP 2R / 3R / 5R (target akhir 1:5 sesuai permintaan pemilik produk).
+    plan.tps = [2, 3, RR_TARGET].map(function (k) { return entry + sign * k * riskDist; });
+    plan.rr = RR_TARGET;
     plan.riskPct = (riskDist / price) * 100;
+    plan.riskPips = riskDist / pip;
+    plan.zonePips = (zone.high - zone.low) / pip;
 
     var distToZone = bias === 'BUY' ? Math.abs(price - zone.high) : Math.abs(price - zone.low);
     var inZone = price >= zone.low && price <= zone.high;
@@ -431,7 +470,15 @@
     }
 
     // Gerbang kualitas
-    if (zoneBroken) {
+    if (plan.zonePips > MAX_ZONE_PIPS) {
+      plan.status = 'LEWATI';
+      reason('Zona ' + zone.kind + ' selebar ' + plan.zonePips.toFixed(0) + ' pip (batas ' + MAX_ZONE_PIPS + ' pip) — lebar, SL jadi terlalu jauh. Tunggu zona yang lebih tipis.',
+        'The ' + zone.kind + ' zone is ' + plan.zonePips.toFixed(0) + ' pips wide (limit ' + MAX_ZONE_PIPS + ') — too wide, the SL would sit too far. Wait for a thinner zone.');
+    } else if (plan.riskPips > MAX_ZONE_PIPS) {
+      plan.status = 'LEWATI';
+      reason('Jarak SL ' + plan.riskPips.toFixed(0) + ' pip (batas ' + MAX_ZONE_PIPS + ' pip) — setup dibuang, bukan dipersempit.',
+        'SL distance is ' + plan.riskPips.toFixed(0) + ' pips (limit ' + MAX_ZONE_PIPS + ') — setup discarded, never squeezed.');
+    } else if (zoneBroken) {
       plan.status = 'LEWATI';
       reason('Zona ' + zone.kind + ' sudah tertembus harga (' + num(price, m.digits) + ') — entry di zona ini batal, tunggu zona baru.',
         'The ' + zone.kind + ' zone is already broken by price (' + num(price, m.digits) + ') — no entry here, wait for a new zone.');
@@ -477,8 +524,8 @@
     shotHint: ['Ketuk untuk pilih gambar, atau tarik ke sini (JPG/PNG). Nama file yang memuat pair & TF — misal XAUUSD_M15.png — langsung terbaca.',
       'Tap to pick an image, or drop it here (JPG/PNG). A filename that contains the pair & TF — e.g. XAUUSD_M15.png — is detected automatically.'],
     shotRead: ['Baca chart & cari sinyal', 'Read chart & find a setup'],
-    foot: ['Level dihitung dari feed eksternal (ScoreCM via BiQuote), bukan harga JustMarkets — selalu cocokkan harga & spread di MT5 sebelum entry. Scanner tidak mengirim order dan tidak menjanjikan hasil. SL selalu di balik zona + buffer ATR; setup dengan SL lebih lebar dari 2,5× ATR M15 ditandai LEWATI, bukan dipersempit.',
-      'Levels are calculated from the external feed (ScoreCM via BiQuote), not JustMarkets prices — always match price & spread in MT5 before any entry. The scanner sends no orders and promises no results. The SL always sits behind the zone plus an ATR buffer; setups with an SL wider than 2.5× M15 ATR are marked SKIP, never squeezed.']
+    foot: ['Level dihitung dari feed eksternal (ScoreCM via BiQuote), bukan harga JustMarkets — selalu cocokkan harga & spread di MT5 sebelum entry. Scanner tidak mengirim order dan tidak menjanjikan hasil. SL selalu di balik zona + buffer ATR; setup dengan zona + SL lebih lebar dari 100 pip (GOLD: 10,00 harga) ditandai LEWATI, bukan dipersempit. Target memakai 1:5 (TP1 2R, TP2 5R).',
+      'Levels are calculated from the external feed (ScoreCM via BiQuote), not JustMarkets prices — always match price & spread in MT5 before any entry. The scanner sends no orders and promises no results. The SL always sits behind the zone plus an ATR buffer; a zone plus SL wider than 100 pips (GOLD: 10.00 of price) is marked SKIP, never squeezed. Targets use 1:5 (TP1 2R, TP2 5R).']
   };
   function applyLang() {
     var en = isEN();
@@ -670,7 +717,7 @@
           '<div><span>R:R</span><b>1:' + p.rr + '</b></div>' +
           '</div>' +
           '<div class="sc-meta">' +
-          '<span>' + T('jarak SL', 'SL distance') + ': <b>' + p.riskPct.toFixed(2) + '%</b> · ' + (p.atr15 ? (Math.abs(p.entry - p.sl) / p.atr15).toFixed(1) + '× ATR M15' : '—') + '</span>' +
+          '<span>' + T('jarak SL', 'SL distance') + ': <b>' + (p.riskPips != null ? Math.round(p.riskPips) + ' pip' : p.riskPct.toFixed(2) + '%') + '</b> · ' + p.riskPct.toFixed(2) + '% · ' + (p.atr15 ? (Math.abs(p.entry - p.sl) / p.atr15).toFixed(1) + '× ATR M15' : '—') + (p.zonePips != null ? ' · ' + T('zona', 'zone') + ' ' + Math.round(p.zonePips) + ' pip' : '') + '</span>' +
           (p.lot ? '<span>' + T('lot', 'lot') + ': <b>' + (p.lotBelowMin ? '&lt; 0.01' : p.lot.toFixed(2)) + '</b> ' + (p.lotApprox ? T('(perkiraan, ' + (p.quoteCur || '') + ' butuh konversi USD)', '(approx, ' + (p.quoteCur || '') + ' needs USD conversion)') : '') + '</span>' : '') +
           '</div>'
         ) : '') +
@@ -690,24 +737,31 @@
     var watchHtml = w ? (
       '<div class="card sc-card"><div class="sc-head"><b>' + T('Yang ditunggu', 'Waiting for') + '</b><span>' + T('level dari candle', 'levels from candles') + '</span></div>' +
       '<div class="sc-watch">' +
-      '<div><span>' + T('SELL aktif bila candle M15 tutup di bawah', 'SELL active if an M15 candle closes below') + '</span><b class="dn">' + (isFinite(w.sellBelow) ? fmtPrice(w.sellBelow, m.digits) : '—') + '</b></div>' +
-      '<div><span>' + T('BUY aktif bila candle M15 tutup di atas', 'BUY active if an M15 candle closes above') + '</span><b class="up">' + (isFinite(w.buyAbove) ? fmtPrice(w.buyAbove, m.digits) : '—') + '</b></div>' +
+      '<div><span>' + T('SELL aktif bila candle M15 tutup di bawah', 'SELL active if an M15 candle closes below') + '</span><b class="dn">' + (w.sellBelow != null && isFinite(w.sellBelow) && w.sellBelow > 0 ? fmtPrice(w.sellBelow, m.digits) : '—') + '</b></div>' +
+      '<div><span>' + T('BUY aktif bila candle M15 tutup di atas', 'BUY active if an M15 candle closes above') + '</span><b class="up">' + (w.buyAbove != null && isFinite(w.buyAbove) && w.buyAbove > 0 ? fmtPrice(w.buyAbove, m.digits) : '—') + '</b></div>' +
       '<div><span>' + T('Rentang H4 (6 candle terakhir)', 'H4 range (last 6 bars)') + '</span><b>' + (w.range ? fmtPrice(w.range.low, m.digits) + ' – ' + fmtPrice(w.range.high, m.digits) : '—') + '</b></div>' +
       '</div></div>'
     ) : '';
 
-    var scnHtml = scn.length ? (
-      '<div class="card sc-card"><div class="sc-head"><b>' + T('Skenario bersyarat', 'Conditional scenarios') + '</b><span>' + T('bukan order', 'not an order') + '</span></div>' +
-      '<table class="sc-table sc-scn"><thead><tr><th>' + T('Arah', 'Side') + '</th><th>' + T('Aktif bila', 'Trigger') + '</th><th>SL</th><th>TP1</th><th>TP2</th><th>R:R</th></tr></thead><tbody>' +
+    var skippedHtml = (res.scenariosSkipped || []).map(function (x) {
+      return '<li class="sc-skip">' + T('Arah ' + x.dir + ' tidak dipakai: SL ' + Math.round(x.riskPips) + ' pip dari pemicu ' + fmtPrice(x.trigger, m.digits) + ' — melewati batas ' + MAX_ZONE_PIPS + ' pip.',
+        x.dir + ' side skipped: the SL would be ' + Math.round(x.riskPips) + ' pips from the ' + fmtPrice(x.trigger, m.digits) + ' trigger — beyond the ' + MAX_ZONE_PIPS + ' pip cap.') + '</li>';
+    }).join('');
+    var scnHtml = scn.length || skippedHtml ? (
+      '<div class="card sc-card"><div class="sc-head"><b>' + T('Skenario bersyarat', 'Conditional scenarios') + '</b><span>' + T('maks ' + MAX_ZONE_PIPS + ' pip · 1:' + RR_TARGET, 'max ' + MAX_ZONE_PIPS + ' pips · 1:' + RR_TARGET) + '</span></div>' +
+      (scn.length ? '<table class="sc-table sc-scn"><thead><tr><th>' + T('Arah', 'Side') + '</th><th>' + T('Aktif bila', 'Trigger') + '</th><th>SL</th><th>TP1</th><th>TP2</th><th>R:R</th></tr></thead><tbody>' +
       scn.map(function (x) {
         return '<tr><td><b class="' + (x.dir === 'BUY' ? 'up' : 'dn') + '">' + x.dir + '</b></td>' +
           '<td>M15 ' + T('tutup', 'closes') + ' ' + (x.dir === 'SELL' ? T('di bawah', 'below') : T('di atas', 'above')) + ' <b>' + fmtPrice(x.trigger, m.digits) + '</b></td>' +
-          '<td class="n">' + fmtPrice(x.sl, m.digits) + '</td><td class="n">' + fmtPrice(x.tp1, m.digits) + '</td><td class="n">' + fmtPrice(x.tp2, m.digits) + '</td><td class="n">1:' + x.rr.toFixed(1) + '</td></tr>';
-      }).join('') + '</tbody></table>' +
+          '<td class="n">' + fmtPrice(x.sl, m.digits) + '<br><small class="sc-pip">' + Math.round(x.riskPips) + ' pip' + (x.widened ? '' : ' · M5') + '</small></td>' +
+          '<td class="n">' + fmtPrice(x.tp1, m.digits) + '<br><small class="sc-pip">2R</small></td>' +
+          '<td class="n">' + fmtPrice(x.tp2, m.digits) + '<br><small class="sc-pip">' + x.rr + 'R</small></td>' +
+          '<td class="n">1:' + x.rr + '</td></tr>';
+      }).join('') + '</tbody></table>' : '') +
       '<ul class="sc-reasons"><li>' + T('Skenario baru aktif SETELAH candle M15 ditutup melewati level itu. Sebelum itu tidak ada entry, dan skenario ini bukan order otomatis.',
         'A scenario only activates AFTER an M15 candle closes beyond that level. Before that there is no entry, and this is not an automatic order.') + '</li>' +
-      '<li>' + T('SL = swing berlawanan terdekat + 0,5× ATR M15; TP dihitung 1R dan 2R dari jarak SL. Skenario dengan R:R di bawah 1:1 dibuang.',
-        'SL = nearest opposite swing + 0.5× M15 ATR; TPs are 1R and 2R of the SL distance. Scenarios below 1:1 R:R are discarded.') + '</li></ul></div>'
+      '<li>' + T('Pemicu = swing M5 terdekat; SL 0,75× ATR M5 di balik swing itu, ditarik ke struktur M15 hanya bila totalnya masih ≤ ' + MAX_ZONE_PIPS + ' pip (tanda “M5” = struktur M15 lebih jauh dari batas). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').',
+        'Trigger = nearest M5 swing; SL 0.75× M5 ATR behind it, extended to M15 structure only while the total stays ≤ ' + MAX_ZONE_PIPS + ' pips (the “M5” tag means the M15 structure sits beyond the cap). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').') + '</li>' + skippedHtml + '</ul></div>'
     ) : '';
 
     var checkHtml = '';
@@ -740,17 +794,173 @@
   }
 
   /* ---------- aksi ---------- */
+  /* ---------- v114: animasi layar pindai ----------
+     HUD muncul selama data ditarik, chip timeframe menyala bertahap saat candle-nya
+     tiba, bar terisi, lalu HUD memudar (minimal ~1 detik supaya tidak sekadar berkedip)
+     dan kartu hasil berkilat sekali. Semua animasi mati bila perangkat meminta
+     "kurangi gerakan" (prefers-reduced-motion). */
+  var hudEl = null, hudChips = {}, hudState = {}, hudTotal = TFS.length, hudTimer = null, hudStartAt = 0;
+  var HUD_MIN_MS = 3600, HUD_STAGGER_MS = 220;   // v114c: bolak-balik, tampil lebih lama
+
+  function hudLanded() {
+    var el = hudEl; if (!el) return 0;
+    return el.querySelectorAll('.sc-tf.ok, .sc-tf.bad').length;
+  }
+  function hudPaint() {
+    var pct = hudTotal ? Math.round((hudLanded() / hudTotal) * 100) : 0;
+    var p = $('scHudPct'); if (p) p.textContent = pct + '%';
+    var bar = $('scBar'); if (bar) bar.style.width = pct + '%';
+    return pct;
+  }
+  function hudMsg(txt) { var el = $('scHudMsg'); if (el) el.textContent = txt; }
+  function hudStart(sym) {
+    if (hudEl) hudClose();
+    hudChips = {}; hudState = {}; hudStartAt = Date.now();
+    var wrap = document.createElement('div');
+    wrap.className = 'sc-hud'; wrap.id = 'scHud';
+    wrap.innerHTML =
+      '<div class="sc-hud-veil"></div>' +
+      '<div class="sc-hud-beam"></div><div class="sc-hud-line"></div><div class="sc-hud-node"></div>' +
+      '<div class="sc-hud-pill">' +
+      '<i class="sc-hud-ring"></i>' +
+      '<b class="sc-hud-label" id="scHudLabel">' + esc(T('MEMINDAI ' + sym, 'ANALYZING ' + sym)) + '</b>' +
+      '<span class="sc-hud-pct" id="scHudPct">0%</span>' +
+      '<span class="sc-hud-dots">' + TFS.map(function (tf) {
+        return '<span class="sc-tf" data-tf="' + tf[0] + '" title="' + tf[0] + '"></span>';
+      }).join('') + '</span>' +
+      '<span class="sc-hud-bar"><i id="scBar"></i></span>' +
+      '</div>' +
+      '<div class="sc-hud-msg" id="scHudMsg">' + esc(T('menarik candle…', 'pulling candles…')) + '</div>';
+    document.body.appendChild(wrap);
+    hudEl = wrap;
+    TFS.forEach(function (tf) { var c = wrap.querySelector('.sc-tf[data-tf="' + tf[0] + '"]'); if (c) hudChips[tf[0]] = c; });
+    if (hudChips[TFS[0][0]]) hudChips[TFS[0][0]].classList.add('on');
+    hudPaint();
+    clearTimeout(hudTimer);
+    hudTimer = setTimeout(function () {
+      if (hudEl) hudMsg(T('feed lambat — masih memindai…', 'feed is slow — still analyzing…'));
+    }, 4500);
+  }
+  function hudStep(tf, ok, n) {
+    var chip = hudChips[tf];
+    hudState[tf] = ok ? 'ok' : 'bad';           // hasil sebenarnya, dipakai saat HUD ditutup
+    if (!hudEl || !chip) return;
+    var delay = hudLanded() * HUD_STAGGER_MS;   // nyala bergiliran, bukan serentak
+    setTimeout(function () {
+      if (!hudEl) return;                       // HUD sudah ditutup: jangan timpa angka 100%
+      chip.classList.remove('on');
+      chip.classList.add(ok ? 'ok' : 'bad');
+      var next = TFS.filter(function (t) {
+        var c = hudChips[t[0]];
+        return c && !/(^|\s)(ok|bad)(\s|$)/.test(c.className);
+      })[0];
+      if (next && hudChips[next[0]]) hudChips[next[0]].classList.add('on');
+      hudPaint();
+      hudMsg(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
+        : T(tf + ' kosong — lanjut', tf + ' empty — continuing'));
+    }, delay);
+  }
+  /* cb dipanggil SETELAH HUD benar-benar hilang (untuk kilatan kartu hasil). */
+  function hudClose(cb) {
+    clearTimeout(hudTimer);
+    var el = hudEl; hudEl = null; hudChips = {};
+    if (!el) { if (cb) cb(); return; }
+    var wait = Math.max(0, HUD_MIN_MS - (Date.now() - hudStartAt));
+    setTimeout(function () {
+      // finalisasi: chip yang belum sempat menyala diberi status sebenarnya supaya
+      // angka 100% dan jumlah chip selesai selalu konsisten.
+      el.querySelectorAll('.sc-tf').forEach(function (c) {
+        var tf = c.getAttribute('data-tf'), st2 = hudState[tf];
+        if (st2 && !c.classList.contains(st2)) { c.classList.remove('on'); c.classList.add(st2); }
+      });
+      var p = el.querySelector('#scHudPct'); if (p) p.textContent = '100%';
+      var bar = el.querySelector('#scBar'); if (bar) bar.style.width = '100%';
+      el.querySelectorAll('.sc-tf.on').forEach(function (c) { c.classList.remove('on'); });
+      setTimeout(function () {
+        el.classList.add('out');
+        setTimeout(function () { el.remove(); if (cb) cb(); }, 320);
+      }, 140);
+    }, wait);
+  }
+  /* ---------- v114: sapuan pindai DI DALAM area chart ----------
+     Dipakai tombol "Scan ulang" di tab Chart. Persen mengikuti fase yang benar-benar
+     terjadi: menarik candle → menghitung struktur → menyusun ringkasan. */
+  var cHud = null, cHudT0 = 0, C_HUD_MIN = 5200;   // v114c: hampir satu sapuan penuh di chart
+  function chartHudStart(tf) {
+    if (cHud) { cHud.remove(); cHud = null; }
+    cHudT0 = Date.now();
+    var wrap = document.querySelector('.chart-wrap') || document.querySelector('#chart') || document.body;
+    var w = document.createElement('div');
+    w.className = 'sc-hud on-chart'; w.id = 'scChartHud';
+    w.innerHTML =
+      '<div class="sc-hud-veil"></div>' +
+      '<div class="sc-hud-beam"></div><div class="sc-hud-line"></div><div class="sc-hud-node"></div>' +
+      '<div class="sc-hud-pill"><i class="sc-hud-ring"></i>' +
+      '<b class="sc-hud-label" id="scChartHudLabel">' + esc(T('MEMINDAI CHART ' + (tf || ''), 'ANALYZING CHART ' + (tf || ''))) + '</b>' +
+      '<span class="sc-hud-pct" id="scChartHudPct">5%</span>' +
+      '<span class="sc-hud-dots" id="scChartHudDots"><span class="sc-tf on"></span><span class="sc-tf"></span><span class="sc-tf"></span></span>' +
+      '<span class="sc-hud-bar"><i id="scChartBar"></i></span></div>' +
+      '<div class="sc-hud-msg" id="scChartHudMsg">' + esc(T('menarik candle…', 'pulling candles…')) + '</div>';
+    wrap.appendChild(w);
+    cHud = w;
+    chartHudPhase(1);
+    return true;
+  }
+  function chartHudPhase(n) {
+    if (!cHud) return false;
+    var pct = n === 1 ? 8 : n === 2 ? 45 : n === 3 ? 82 : 100;
+    var msg = n === 1 ? T('menarik candle…', 'pulling candles…')
+      : n === 2 ? T('menghitung struktur…', 'calculating structure…')
+        : n === 3 ? T('menyusun ringkasan…', 'building the summary…') : T('selesai', 'done');
+    var p = cHud.querySelector('#scChartHudPct'); if (p) p.textContent = pct + '%';
+    var bar = cHud.querySelector('#scChartBar'); if (bar) bar.style.width = pct + '%';
+    var m = cHud.querySelector('#scChartHudMsg'); if (m) m.textContent = msg;
+    var dots = cHud.querySelectorAll('#scChartHudDots .sc-tf');
+    for (var i = 0; i < dots.length; i++) {
+      dots[i].classList.remove('on');
+      if (i < n - 1) dots[i].classList.add('ok'); else if (i === n - 1) dots[i].classList.add('on');
+    }
+    return true;
+  }
+  function chartHudClose() {
+    if (!cHud) return false;
+    var elx = cHud; cHud = null;
+    var dots = elx.querySelectorAll('.sc-tf');
+    for (var i = 0; i < dots.length; i++) { dots[i].classList.remove('on'); dots[i].classList.add('ok'); }
+    var p = elx.querySelector('#scChartHudPct'); if (p) p.textContent = '100%';
+    var bar = elx.querySelector('#scChartBar'); if (bar) bar.style.width = '100%';
+    var wait = Math.max(0, C_HUD_MIN - (Date.now() - cHudT0));
+    setTimeout(function () {
+      setTimeout(function () {
+        elx.classList.add('out');
+        setTimeout(function () { elx.remove(); }, 340);
+      }, 620);   // tahan sebentar di 100% sebelum memudar
+    }, wait);
+    return true;
+  }
+  try { window.PPKChartHud = { start: chartHudStart, phase: chartHudPhase, close: chartHudClose }; } catch (e) { }
+
+  function flashResult() {
+    var card = document.querySelector('#scanOut .sc-plan') || document.querySelector('#scanOut .sc-card');
+    if (!card) return;
+    card.classList.add('sc-flash');
+    setTimeout(function () { card.classList.remove('sc-flash'); }, 1100);
+  }
+
   function scan(name, opts) {
     if (busy || !allowed()) return;
     var sym = String(name || '').trim().toUpperCase();
     if (!sym) { setStatus(T('Tulis nama pair dulu, contoh EURUSD.', 'Type a pair first, e.g. EURUSD.'), true); return; }
     busy = true;
     setStatus(T('Memindai ' + sym + ' …', 'Scanning ' + sym + ' …'));
+    hudStart(sym);
     var riskMoney = Number(($('scanRisk') && $('scanRisk').value) || 0);
     loadSymbols().then(function () {
       if (!metaOf(sym)) throw new Error(T('Pair tidak ada di feed. Pakai mode manual di bawah.', 'Pair is not in the feed. Use manual mode below.'));
       return Promise.all(TFS.map(function (tf) {
-        return fetchTf(sym, tf[1]).then(function (b) { return [tf[0], b]; }).catch(function () { return [tf[0], []]; });
+        return fetchTf(sym, tf[1])
+          .then(function (b) { hudStep(tf[0], true, b.length); return [tf[0], b]; })
+          .catch(function () { hudStep(tf[0], false, 0); return [tf[0], []]; });
       }));
     }).then(function (pairs) {
       var data = {};
@@ -760,8 +970,10 @@
       var res = analyzePair(sym, data, riskMoney);
       if (opts && opts.fromShot) { res.fromShot = true; res.shotTf = opts.shotTf || ''; }
       renderResult(res);
+      hudClose(flashResult);
       setStatus(T('Selesai. ', 'Done. ') + T('Level dari feed eksternal — verifikasi harga & spread di MT5 sebelum entry.', 'Levels come from the external feed — verify price & spread in MT5 before any entry.'));
     }).catch(function (err) {
+      hudClose();
       if (err && err.code === 'NO_PLAN') { renderLock(); return; }
       setStatus((err && err.message) || T('Gagal memindai.', 'Scan failed.'), true);
     }).then(function () { busy = false; });
@@ -778,16 +990,24 @@
     var sl = dir === 'BUY' ? lo : hi;
     var risk = Math.abs(price - sl);
     if (!(risk > 0)) { setStatus(T('Harga dan SL tidak boleh sama.', 'Price and SL cannot be equal.'), true); return; }
-    var tps = [risk, 2 * risk, 3 * risk].map(function (r) { return dir === 'BUY' ? price + r : price - r; });
+    var tps = [2, 3, RR_TARGET].map(function (k) { return dir === 'BUY' ? price + k * risk : price - k * risk; });
     var status = 'VALID', reasons = [];
-    if (risk > a * 2.5) { status = 'LEWATI'; reasons.push(T('SL ' + (risk / a).toFixed(1) + '× ATR — terlalu lebar (batas 2,5×).', 'SL is ' + (risk / a).toFixed(1) + '× ATR — too wide (limit 2.5×).')); }
-    else reasons.push(T('SL ' + (risk / a).toFixed(1) + '× ATR, masih dalam batas.', 'SL is ' + (risk / a).toFixed(1) + '× ATR, within the limit.'));
+    var mPip = 0.1, riskPips = risk / mPip;   // input manual memakai skala 2 desimal (1 pip = 0,10)
+    if (riskPips > MAX_ZONE_PIPS) {
+      status = 'LEWATI';
+      reasons.push(T('Jarak SL ' + Math.round(riskPips) + ' pip — melewati batas ' + MAX_ZONE_PIPS + ' pip. Perkecil zona atau tunggu level yang lebih dekat.',
+        'SL distance is ' + Math.round(riskPips) + ' pips — beyond the ' + MAX_ZONE_PIPS + ' pip cap. Tighten the zone or wait for a closer level.'));
+    } else if (risk > a * 2.5) { status = 'LEWATI'; reasons.push(T('SL ' + (risk / a).toFixed(1) + '× ATR — terlalu lebar (batas 2,5×).', 'SL is ' + (risk / a).toFixed(1) + '× ATR — too wide (limit 2.5×).')); }
+    else reasons.push(T('SL ' + Math.round(riskPips) + ' pip (' + (risk / a).toFixed(1) + '× ATR), masih dalam batas ' + MAX_ZONE_PIPS + ' pip.', 'SL is ' + Math.round(riskPips) + ' pips (' + (risk / a).toFixed(1) + '× ATR), within the ' + MAX_ZONE_PIPS + ' pip cap.'));
+    reasons.push(T('Target 1:' + RR_TARGET + ' (TP1 2R, TP2 3R, TP3 ' + RR_TARGET + 'R).', 'Target 1:' + RR_TARGET + ' (TP1 2R, TP2 3R, TP3 ' + RR_TARGET + 'R).'));
     reasons.push(T('Angka ini dari chart MT5 Bang sendiri, bukan feed aplikasi.', 'These numbers come from your own MT5 chart, not the app feed.'));
+    hudStart(T('MANUAL', 'MANUAL'));
     renderResult({
       name: 'MANUAL', manual: true, meta: { digits: 2 },
       rows: [{ tf: '—', bias: dir, note: T('input manual', 'manual input'), atr: a, bars: 0 }],
-      plan: { symbol: T('MANUAL', 'MANUAL'), price: price, bias: dir, status: status, reasons: reasons, entry: price, sl: sl, tps: tps, rr: 3, riskPct: risk / price * 100, atr15: a, lot: null }
+      plan: { symbol: T('MANUAL', 'MANUAL'), price: price, bias: dir, status: status, reasons: reasons, entry: price, sl: sl, tps: tps, rr: RR_TARGET, riskPct: risk / price * 100, riskPips: riskPips, atr15: a, lot: null }
     });
+    hudClose(flashResult);
     setStatus(T('Dihitung dari input manual.', 'Calculated from manual input.'));
   }
 
