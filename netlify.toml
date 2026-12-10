@@ -1,0 +1,29 @@
+# Proxy feed kalender ekonomi. Feed sumber tidak mengirim header CORS, jadi browser
+# tidak bisa memanggilnya langsung; Netlify meneruskannya lewat alamat yang sama-asal.
+[[redirects]]
+  from = "/api/calendar"
+  to = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/api/calendar"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Proxy kalender ekonomi TradingView (rentang tanggal bebas, ada aktual/perkiraan/sebelumnya).
+[[redirects]]
+  from = "/api/econ"
+  to = "https://economic-calendar.tradingview.com/events"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/api/econ"
+  [headers.values]
+    Cache-Control = "public, max-age=300"
