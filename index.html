@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v116 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v117 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v116 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v117 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,17 +235,63 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v116: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v117: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v116: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v117: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
+    /* v117 · MARKET — chart live 6 instrumen × 12 timeframe */
+    .mk-card{padding:0 0 10px;overflow:hidden}
+    .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
+    .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
+    .mk-tf-tag{font:800 9px var(--mono);color:#1e88e5;border:1px solid rgba(13,99,201,.22);border-radius:6px;padding:2px 5px}
+    .mk-dot{display:flex;align-items:center;gap:4px;font:800 8px var(--mono);letter-spacing:.1em;color:#0f9d58;font-style:normal}
+    .mk-dot:before{content:"";width:6px;height:6px;border-radius:50%;background:#0f9d58;box-shadow:0 0 8px rgba(15,157,88,.6);animation:mkPulse 1.6s ease-in-out infinite}
+    .mk-dot.stale{color:#d93025}.mk-dot.stale:before{background:#d93025}
+    @keyframes mkPulse{50%{opacity:.25}}
+    .mk-num{text-align:right;min-width:0}
+    .mk-num b{display:block;font:800 19px/1 var(--mono);color:#0f2a4a;letter-spacing:-.03em;white-space:nowrap}
+    .mk-change{font:800 10px var(--mono)}
+    .mk-change.up{color:#0f9d58}.mk-change.down{color:#d93025}
+    .mk-syms{display:flex;gap:6px;overflow:auto;padding:2px 12px 6px;scrollbar-width:none}
+    .mk-syms::-webkit-scrollbar{display:none}
+    .mk-sym{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(13,99,201,.04);color:#3d5a7d;font:800 10px var(--sans)}
+    .mk-sym i{font:700 7px var(--mono);color:#6b7f99;font-style:normal;letter-spacing:.06em}
+    .mk-sym.active{color:#0f9d58;border-color:rgba(15,157,88,.35);background:rgba(15,157,88,.10)}
+    .mk-sym.active i{color:#0f9d58}
+    .mk-tfs{display:flex;gap:5px;overflow:auto;padding:0 12px 8px;scrollbar-width:none}
+    .mk-tfs::-webkit-scrollbar{display:none}
+    .mk-tf{flex:0 0 auto;min-width:38px;padding:6px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#5468d4;font:800 9px var(--sans)}
+    .mk-tf.active{color:#0f9d58;border-color:rgba(15,157,88,.28);background:rgba(15,157,88,.10)}
+    .mk-wrap{position:relative;height:300px;margin:0 10px;border:1px solid rgba(13,99,201,.16);border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#ffffff,#f8fbff)}
+    .mk-wrap canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+    .mk-zoom{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+    .mk-zoom button{min-width:26px;height:24px;padding:0 6px;border:1px solid var(--line);border-radius:7px;background:rgba(255,255,255,.92);color:#5468d4;font:800 10px var(--sans)}
+    .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
+    #mkState{color:#d93025}
+    #mkState:empty{display:none}
+    @media(max-width:430px){.mk-wrap{height:260px}.mk-num b{font-size:17px}}
+    /* v117 · radar mesin scanner */
+    .scan-head-right{display:flex;align-items:center;gap:7px}
+    .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
+    .scan-sound[aria-pressed="false"]{opacity:.45}
+    .sc-radar{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .28s ease;overflow:hidden;border-radius:16px}
+    .sc-radar.on{opacity:1}
+    .sc-radar .beam{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;transform:translate(-50%,-50%) rotate(0deg);border-radius:50%;
+      background:conic-gradient(from 0deg,rgba(16,185,129,0) 0deg,rgba(16,185,129,.04) 42deg,rgba(16,185,129,.22) 78deg,rgba(16,185,129,.46) 90deg,rgba(16,185,129,0) 95deg);
+      animation:scRadarSpin 2.4s linear infinite}
+    .sc-radar .rings{position:absolute;left:50%;top:50%;width:260px;height:260px;transform:translate(-50%,-50%);border-radius:50%;
+      background:repeating-radial-gradient(circle,rgba(16,185,129,.20) 0 1px,transparent 1px 44px)}
+    .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
+    .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
+    @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+    @keyframes scBlip{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
     @media(max-width:430px){.sc-scanbox{height:200px}}
     /* cadangan: kalau tak ada chart & tak ada kartu, sapuan tetap kotak kecil di tengah — bukan layar penuh */
     .sc-hud.screen{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(90vw,360px);height:min(46vh,260px);border-radius:18px;overflow:hidden}
@@ -292,7 +338,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v116 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v117 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -896,7 +942,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v116</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v117</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -961,7 +1007,95 @@
       <section class="view" id="viewHome" data-view="home"></section>
 
       <section class="view hidden" id="viewChart" data-view="chart">
-        <div class="view-head"><h1>Chart</h1><span class="view-sub" id="chartViewSub">XAUUSD · candle tertutup</span></div>
+        <div class="view-head"><h1>Market</h1><span class="view-sub" id="chartViewSub">chart live + scanner</span></div>
+        <article class="card mk-card" id="mkCard">
+          <div class="mk-top">
+            <div class="mk-id"><b id="mkSymLabel">XAUUSD</b><span class="mk-tf-tag" id="mkTfLabel">M5</span><i class="mk-dot" id="mkLive">LIVE</i></div>
+            <div class="mk-num"><b id="mkPrice">—</b><span class="mk-change" id="mkChange">—</span></div>
+          </div>
+          <div class="mk-syms" id="mkSyms"></div>
+          <div class="mk-tfs" id="mkTfs"></div>
+          <div class="mk-wrap"><canvas id="mktChart" aria-label="Chart live dari feed eksternal"></canvas>
+            <div class="mk-zoom"><button id="mkZoomIn" type="button" aria-label="Perbesar">+</button><button id="mkZoomOut" type="button" aria-label="Perkecil">−</button><button id="mkReset" type="button">Live</button></div>
+          </div>
+          <div class="mk-foot"><span id="mkMeta">menunggu feed…</span><span id="mkState"></span></div>
+        </article>
+
+<div class="view-block" id="scanPanel">
+      <div class="section-head"><h1 class="section-title" id="scannerTitle">Chart Scanner</h1><span class="scan-head-right"><button id="scanSoundBtn" class="scan-sound" type="button" aria-pressed="true" title="Suara mesin scanner">🔊</button><span class="section-note" id="scannerPlanNote">VVIP</span></span></div>
+
+      <div class="card scan-lock hidden" id="scanLock"></div>
+
+      <div id="scanBody" class="hidden">
+        <div class="card sc-tools" id="scanShotCard">
+          <label class="mini-label" data-scan-i18n="shotLabel">SCREENSHOT CHART MT5</label>
+          <label class="sc-shot-drop" id="scanShotDrop" for="scanShotInput">
+            <b data-scan-i18n="shotTitle">Kirim screenshot chart Bang</b>
+            <small data-scan-i18n="shotHint">Ketuk untuk pilih gambar, atau tarik ke sini (JPG/PNG). Nama file yang memuat pair &amp; TF — misal XAUUSD_M15.png — langsung terbaca.</small>
+            <input id="scanShotInput" type="file" accept="image/*" hidden>
+          </label>
+          <div class="sc-shot-prev hidden" id="scanShotPrev">
+            <img id="scanShotImg" alt="Screenshot chart MT5">
+            <div class="sc-shot-meta"><span id="scanShotName">—</span><span id="scanShotGuess">—</span></div>
+          </div>
+          <div class="sc-shot-actions">
+            <select id="scanShotTf" class="mini-field" aria-label="Timeframe">
+              <option value="5">M5</option>
+              <option value="15" selected>M15</option>
+              <option value="30">M30</option>
+              <option value="60">H1</option>
+              <option value="240">H4</option>
+              <option value="1440">D1</option>
+            </select>
+            <button id="scanShotRead" class="mini-primary" type="button" style="flex:1" data-scan-i18n="shotRead">Baca chart &amp; cari sinyal</button>
+          </div>
+          <div id="scanShotMsg" class="tool-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card sc-tools">
+          <label class="mini-label" for="scanSymbol" id="scanSymbolLabel">PAIR / INSTRUMEN</label>
+          <div class="sc-row">
+            <input id="scanSymbol" class="mini-field" list="scanSymList" placeholder="EURUSD · XAUUSD · BTCUSD · NAS100" autocomplete="off">
+            <button id="scanRun" class="mini-primary" type="button">Scan</button>
+          </div>
+          <datalist id="scanSymList"></datalist>
+          <div class="sc-quick" id="scanQuick">
+            <button type="button" class="mini-secondary" data-symbol="XAUUSD">XAUUSD</button>
+            <button type="button" class="mini-secondary" data-symbol="EURUSD">EURUSD</button>
+            <button type="button" class="mini-secondary" data-symbol="GBPUSD">GBPUSD</button>
+            <button type="button" class="mini-secondary" data-symbol="USDJPY">USDJPY</button>
+            <button type="button" class="mini-secondary" data-symbol="BTCUSD">BTCUSD</button>
+            <button type="button" class="mini-secondary" data-symbol="NAS100">NAS100</button>
+          </div>
+          <label class="mini-label" for="scanRisk" style="margin-top:11px" id="scanRiskLabel">RISIKO PER TRADE (USD)</label>
+          <input id="scanRisk" class="mini-field" type="number" min="0" step="1" value="10">
+          <div id="scanStatus" class="tool-msg" role="status" aria-live="polite"></div>
+        </div>
+
+        <!-- v117: KOTAK PINDAI — sapuan hanya di dalam kotak ini (bukan menutupi hasil/layar) -->
+        <div class="sc-scanbox hidden" id="scScanBox" aria-hidden="true">
+          <canvas id="scScanCanvas"></canvas>
+          <span class="sc-scanbox-tag" id="scScanBoxTag">KOTAK PINDAI</span>
+        </div>
+        <div id="scanOut" class="hidden"></div>
+
+        <details class="card sc-manual">
+          <summary id="scanManualSummary">Mode manual — pakai chart MT5 sendiri</summary>
+          <p class="tool-copy" data-scan-i18n="manualNote">Untuk pair yang tidak ada di feed, atau kalau Bang mau pakai angka dari chart MT5 sendiri. Isi 4 angka, sisanya dihitung.</p>
+          <div class="sc-mgrid">
+            <label><span class="mini-label" data-scan-i18n="dir">ARAH</span><select id="smDir" class="mini-field"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
+            <label><span class="mini-label" data-scan-i18n="price">HARGA SEKARANG</span><input id="smPrice" class="mini-field" type="number" step="any" placeholder="1.08740"></label>
+            <label><span class="mini-label" data-scan-i18n="high">SWING HIGH</span><input id="smHigh" class="mini-field" type="number" step="any" placeholder="1.09200"></label>
+            <label><span class="mini-label" data-scan-i18n="low">SWING LOW</span><input id="smLow" class="mini-field" type="number" step="any" placeholder="1.08300"></label>
+            <label style="grid-column:1/-1"><span class="mini-label" data-scan-i18n="atr">ATR (TF yang dipakai)</span><input id="smAtr" class="mini-field" type="number" step="any" placeholder="0.00120"></label>
+          </div>
+          <div class="form-actions"><button id="scanManualRun" class="mini-primary" type="button" data-scan-i18n="manualRun">Hitung manual</button></div>
+        </details>
+
+        <p class="tool-copy" id="scanFootNote" style="margin-top:12px">Level dihitung dari feed eksternal (ScoreCM via BiQuote), bukan harga JustMarkets — selalu cocokkan harga &amp; spread di MT5 sebelum entry. Scanner tidak mengirim order dan tidak menjanjikan hasil. SL selalu di balik zona + buffer ATR; setup dengan SL lebih lebar dari 2,5× ATR M15 ditandai LEWATI, bukan dipersempit.</p>
+      </div>
+      </div>
+
       </section>
 
       <section class="view hidden" id="viewSignals" data-view="signals">
@@ -999,80 +1133,7 @@
       </section>
 
 
-      <section class="view hidden" id="viewScanner" data-view="scanner">
-        <div class="section-head"><h1 class="section-title" id="scannerTitle">Chart Scanner</h1><span class="section-note" id="scannerPlanNote">VVIP</span></div>
-
-        <div class="card scan-lock hidden" id="scanLock"></div>
-
-        <div id="scanBody" class="hidden">
-          <div class="card sc-tools" id="scanShotCard">
-            <label class="mini-label" data-scan-i18n="shotLabel">SCREENSHOT CHART MT5</label>
-            <label class="sc-shot-drop" id="scanShotDrop" for="scanShotInput">
-              <b data-scan-i18n="shotTitle">Kirim screenshot chart Bang</b>
-              <small data-scan-i18n="shotHint">Ketuk untuk pilih gambar, atau tarik ke sini (JPG/PNG). Nama file yang memuat pair &amp; TF — misal XAUUSD_M15.png — langsung terbaca.</small>
-              <input id="scanShotInput" type="file" accept="image/*" hidden>
-            </label>
-            <div class="sc-shot-prev hidden" id="scanShotPrev">
-              <img id="scanShotImg" alt="Screenshot chart MT5">
-              <div class="sc-shot-meta"><span id="scanShotName">—</span><span id="scanShotGuess">—</span></div>
-            </div>
-            <div class="sc-shot-actions">
-              <select id="scanShotTf" class="mini-field" aria-label="Timeframe">
-                <option value="5">M5</option>
-                <option value="15" selected>M15</option>
-                <option value="30">M30</option>
-                <option value="60">H1</option>
-                <option value="240">H4</option>
-                <option value="1440">D1</option>
-              </select>
-              <button id="scanShotRead" class="mini-primary" type="button" style="flex:1" data-scan-i18n="shotRead">Baca chart &amp; cari sinyal</button>
-            </div>
-            <div id="scanShotMsg" class="tool-msg" role="status" aria-live="polite"></div>
-          </div>
-
-          <div class="card sc-tools">
-            <label class="mini-label" for="scanSymbol" id="scanSymbolLabel">PAIR / INSTRUMEN</label>
-            <div class="sc-row">
-              <input id="scanSymbol" class="mini-field" list="scanSymList" placeholder="EURUSD · XAUUSD · BTCUSD · NAS100" autocomplete="off">
-              <button id="scanRun" class="mini-primary" type="button">Scan</button>
-            </div>
-            <datalist id="scanSymList"></datalist>
-            <div class="sc-quick" id="scanQuick">
-              <button type="button" class="mini-secondary" data-symbol="XAUUSD">XAUUSD</button>
-              <button type="button" class="mini-secondary" data-symbol="EURUSD">EURUSD</button>
-              <button type="button" class="mini-secondary" data-symbol="GBPUSD">GBPUSD</button>
-              <button type="button" class="mini-secondary" data-symbol="USDJPY">USDJPY</button>
-              <button type="button" class="mini-secondary" data-symbol="BTCUSD">BTCUSD</button>
-              <button type="button" class="mini-secondary" data-symbol="NAS100">NAS100</button>
-            </div>
-            <label class="mini-label" for="scanRisk" style="margin-top:11px" id="scanRiskLabel">RISIKO PER TRADE (USD)</label>
-            <input id="scanRisk" class="mini-field" type="number" min="0" step="1" value="10">
-            <div id="scanStatus" class="tool-msg" role="status" aria-live="polite"></div>
-          </div>
-
-          <!-- v116: KOTAK PINDAI — sapuan hanya di dalam kotak ini (bukan menutupi hasil/layar) -->
-          <div class="sc-scanbox hidden" id="scScanBox" aria-hidden="true">
-            <canvas id="scScanCanvas"></canvas>
-            <span class="sc-scanbox-tag" id="scScanBoxTag">KOTAK PINDAI</span>
-          </div>
-          <div id="scanOut" class="hidden"></div>
-
-          <details class="card sc-manual">
-            <summary id="scanManualSummary">Mode manual — pakai chart MT5 sendiri</summary>
-            <p class="tool-copy" data-scan-i18n="manualNote">Untuk pair yang tidak ada di feed, atau kalau Bang mau pakai angka dari chart MT5 sendiri. Isi 4 angka, sisanya dihitung.</p>
-            <div class="sc-mgrid">
-              <label><span class="mini-label" data-scan-i18n="dir">ARAH</span><select id="smDir" class="mini-field"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
-              <label><span class="mini-label" data-scan-i18n="price">HARGA SEKARANG</span><input id="smPrice" class="mini-field" type="number" step="any" placeholder="1.08740"></label>
-              <label><span class="mini-label" data-scan-i18n="high">SWING HIGH</span><input id="smHigh" class="mini-field" type="number" step="any" placeholder="1.09200"></label>
-              <label><span class="mini-label" data-scan-i18n="low">SWING LOW</span><input id="smLow" class="mini-field" type="number" step="any" placeholder="1.08300"></label>
-              <label style="grid-column:1/-1"><span class="mini-label" data-scan-i18n="atr">ATR (TF yang dipakai)</span><input id="smAtr" class="mini-field" type="number" step="any" placeholder="0.00120"></label>
-            </div>
-            <div class="form-actions"><button id="scanManualRun" class="mini-primary" type="button" data-scan-i18n="manualRun">Hitung manual</button></div>
-          </details>
-
-          <p class="tool-copy" id="scanFootNote" style="margin-top:12px">Level dihitung dari feed eksternal (ScoreCM via BiQuote), bukan harga JustMarkets — selalu cocokkan harga &amp; spread di MT5 sebelum entry. Scanner tidak mengirim order dan tidak menjanjikan hasil. SL selalu di balik zona + buffer ATR; setup dengan SL lebih lebar dari 2,5× ATR M15 ditandai LEWATI, bukan dipersempit.</p>
-        </div>
-      </section>
+      
       <section class="view hidden" id="viewAnalyzer" data-view="analyzer">
         <div class="view-head"><h1>Analyzer</h1><span class="view-sub">Konfluensi aturan · XAUUSD</span></div>
       </section>
@@ -1085,7 +1146,6 @@
       <button class="tab" type="button" data-view="signals" role="tab" aria-selected="false"><span class="tab-ico">⚡</span><span>Signals</span></button>
       <button class="tab" type="button" data-view="stats" role="tab" aria-selected="false"><span class="tab-ico">◔</span><span>Stats</span></button>
       <button class="tab" type="button" data-view="news" role="tab" aria-selected="false"><span class="tab-ico">◈</span><span>News</span></button>
-      <button class="tab" type="button" data-view="scanner" role="tab" aria-selected="false"><span class="tab-ico">▤</span><span id="tabScannerLabel">Scanner</span><i class="tab-vip" id="tabScannerVip">VVIP</i></button>
     </nav>
 
     <div class="grid">
@@ -1426,7 +1486,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v116</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v117</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4091,7 +4151,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v116: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v117: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4133,6 +4193,7 @@ let zoneSignalState = null;
   <script src="features.js"></script>
   <script src="views.js"></script>
   <script src="news.js"></script>
+  <script src="market.js"></script>
   <script src="scanner.js"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
@@ -4520,7 +4581,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v116: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v117: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
