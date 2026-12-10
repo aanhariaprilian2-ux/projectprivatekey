@@ -990,7 +990,15 @@
     const kicker = $('signalKicker');
     if (kicker) kicker.textContent = T('SINYAL LIVE · ZONA OTOMATIS', 'LIVE SIGNAL · AUTO ZONE');
 
-    moveInto('viewChart', [quoteCard, chartCard, $('chartScannerCard'), warning]);
+    // v117: chart candle lama DIHAPUS dari tampilan — diganti chart live multi-TF (market.js).
+    // Kartunya disembunyikan saja supaya mesin sinyal lama tetap berjalan tanpa error.
+    if (chartCard) chartCard.classList.add('hidden');
+    // kartu ringkasan scanner chart lama ikut hilang bersama chart-nya
+    if ($('chartScannerCard')) $('chartScannerCard').classList.add('hidden');
+    moveInto('viewChart', [quoteCard, warning]);
+    // urutan tab Market: chart live → kartu harga → panel scanner
+    const scanPanel = $('scanPanel');
+    if (quoteCard && scanPanel && scanPanel.parentElement) scanPanel.parentElement.insertBefore(quoteCard, scanPanel);
     prependInto('signalsPane', $('signalCard'));
     moveInto('signalsPane', [$('signalHistoryCard')]);
     moveInto('viewAnalyzer', [$('advCard'), conditionsCard, feedCard, $('guideCard'), $('adminCard')]);
@@ -1002,7 +1010,7 @@
     $('tabBar')?.classList.remove('hidden');
   }
 
-  const VIEWS = ['home', 'chart', 'signals', 'stats', 'news', 'analyzer', 'scanner'];
+  const VIEWS = ['home', 'chart', 'signals', 'stats', 'news', 'analyzer'];
   let currentView = 'home';
 
   function showView(name, opts) {
@@ -1020,6 +1028,8 @@
       btn.setAttribute('aria-selected', active ? 'true' : 'false');
     });
     if (target === 'chart') {
+      try { window.PPKMarket?.mount?.(); window.PPKMarket?.refresh?.(); } catch (err) {}
+      try { window.PPKScanner?.mount?.(); } catch (err) {}
       initChartExtras($('chart')?.closest('.card'));
       renderChartExtras();
       requestAnimationFrame(() => {
@@ -1031,7 +1041,7 @@
     if (target === 'signals') { renderSignalList(); renderZones(); }
     if (target === 'stats') renderStats();
     if (target === 'news') { try { window.PPKNews?.mount?.(); window.PPKNews?.refreshCalendar?.(); window.PPKNews?.renderResult?.($('newsResult')); } catch (err) {} }
-    if (target === 'scanner') { try { window.PPKScanner?.mount?.(); } catch (err) {} }
+    // tab Scanner sudah dilebur ke tab Chart (v117) — tidak ada lagi view sendiri.
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (opts && opts.seg === 'zones') setSignalSeg('zones');
     else if (target === 'signals') setSignalSeg(signalSeg);
