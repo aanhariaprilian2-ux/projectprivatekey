@@ -237,6 +237,8 @@
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
     /* v115: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
+    /* cadangan: kalau tak ada chart & tak ada kartu, sapuan tetap kotak kecil di tengah — bukan layar penuh */
+    .sc-hud.screen{position:fixed;left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:min(90vw,360px);height:min(46vh,260px);border-radius:18px;overflow:hidden}
     .sc-relative{position:relative;min-height:250px}
     .sc-hud.in-card .sc-hud-beam{width:34%;max-width:none;filter:blur(.5px);animation-duration:5.8s}
     .sc-hud.in-card .sc-hud-line{animation-duration:5.8s}
