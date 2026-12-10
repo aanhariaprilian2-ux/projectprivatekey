@@ -805,7 +805,7 @@
   /* v115: sesudah angka keluar, Scanner memantau harga dulu (polling sungguhan) supaya member
      tidak masuk ke level yang sudah basi. Lama pantau bisa disetel dari konsol:
      window.PPKScanDwell = 60000 (maks 60 detik). */
-  var DWELL_DEFAULT = 30000, DWELL_STEP = 3000;
+  var DWELL_DEFAULT = 40000, DWELL_STEP = 3000;   // pantau harga ±40 dtk (bisa disetel s/d 60 dtk lewat window.PPKScanDwell)
   var curSym = '';   // simbol yang sedang dipindai (dipakai di pesan pantau harga)
   function dwellMs() {
     var v = Number(window.PPKScanDwell);
