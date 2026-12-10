@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "ProjectPrivateKey — Member Signals",
+  "short_name": "ProjectPrivateKey",
+  "description": "Private XAUUSD reference signals for members. Manual review only; no automatic orders.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08090d",
+  "theme_color": "#08090d",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
