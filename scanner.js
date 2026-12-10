@@ -182,14 +182,103 @@
     }
     return { highs: highs, lows: lows };
   }
-  function structure(bars) {
+  function structureRaw(bars) {
     var p = pivots(bars, 2, 2);
-    if (p.highs.length < 2 || p.lows.length < 2) return { dir: 'FLAT', note: 'swing kurang' };
+    if (p.highs.length < 2 || p.lows.length < 2) return { dir: 'FLAT', note: 'swing kurang', p: p };
     var h1 = p.highs[p.highs.length - 2], h2 = p.highs[p.highs.length - 1];
     var l1 = p.lows[p.lows.length - 2], l2 = p.lows[p.lows.length - 1];
-    if (h2.price > h1.price && l2.price > l1.price) return { dir: 'BUY', note: 'HH+HL' };
-    if (h2.price < h1.price && l2.price < l1.price) return { dir: 'SELL', note: 'LH+LL' };
-    return { dir: 'FLAT', note: 'campur' };
+    if (h2.price > h1.price && l2.price > l1.price) return { dir: 'BUY', note: 'HH+HL', p: p };
+    if (h2.price < h1.price && l2.price < l1.price) return { dir: 'SELL', note: 'LH+LL', p: p };
+    return { dir: 'FLAT', note: 'campur', p: p };
+  }
+  /* v113: label struktur tidak boleh "basi" setelah struktur patah.
+     Kalau harga sudah menutup melewati swing penopang terakhir (BUY) atau
+     swing penahan terakhir (SELL), label diturunkan ke FLAT dan diberi catatan BOS.
+     Arah TIDAK dibalik hanya karena satu candle — pembalikan butuh pivot LL/HH baru. */
+  function structure(bars) {
+    var raw = structureRaw(bars);
+    if (raw.dir === 'FLAT' || bars.length < 12) return { dir: raw.dir, note: raw.note };
+    var p = raw.p;
+    if (raw.dir === 'BUY') {
+      var hl = p.lows[p.lows.length - 1];
+      if (!hl || hl.i >= bars.length - 3) return { dir: raw.dir, note: raw.note };
+      for (var i = hl.i + 1; i < bars.length; i++) {
+        if (bars[i].close < hl.price) return { dir: 'FLAT', note: T('BOS↓ patah', 'BOS↓ broken') };
+      }
+      return { dir: raw.dir, note: raw.note };
+    }
+    var lh = p.highs[p.highs.length - 1];
+    if (!lh || lh.i >= bars.length - 3) return { dir: raw.dir, note: raw.note };
+    for (var k = lh.i + 1; k < bars.length; k++) {
+      if (bars[k].close > lh.price) return { dir: 'FLAT', note: T('BOS↑ patah', 'BOS↑ broken') };
+    }
+    return { dir: raw.dir, note: raw.note };
+  }
+
+  /* ---------- v113: skor konfluensi, level tunggu, skenario bersyarat ---------- */
+  var TF_MIN = { M5: 5, M15: 15, M30: 30, H1: 60, H4: 240, D1: 1440 };
+  var SCORE_W = { D1: 25, H4: 25, H1: 20, M30: 12, M15: 10, M5: 8 };
+
+  function confluence(rows) {
+    var buy = 0, sell = 0, flat = 0, aligned = 0;
+    (rows || []).forEach(function (r) {
+      var w = SCORE_W[r.tf] || 0;
+      if (r.bias === 'BUY') { buy += w; aligned++; }
+      else if (r.bias === 'SELL') { sell += w; aligned++; }
+      else flat += w;
+    });
+    var dir = buy > sell ? 'BUY' : (sell > buy ? 'SELL' : 'FLAT');
+    return { buy: buy, sell: sell, flat: flat, dir: dir, score: Math.max(buy, sell), aligned: aligned,
+      grade: Math.max(buy, sell) >= 70 ? 'A' : Math.max(buy, sell) >= 45 ? 'B' : 'C' };
+  }
+
+  function watchLevels(data, price) {
+    if (!isFinite(price)) return null;
+    var p15 = pivots(data.M15 || [], 2, 2), p60 = pivots(data.H1 || [], 2, 2);
+    var lows = p15.lows.slice(-6).concat(p60.lows.slice(-3)).map(function (x) { return x.price; });
+    var highs = p15.highs.slice(-6).concat(p60.highs.slice(-3)).map(function (x) { return x.price; });
+    function near(list, below) {
+      var best = null;
+      list.forEach(function (v) {
+        if (!isFinite(v)) return;
+        if (below && v < price && (best == null || v > best)) best = v;
+        if (!below && v > price && (best == null || v < best)) best = v;
+      });
+      return best;
+    }
+    var h4 = (data.H4 || []).slice(-6);
+    return {
+      sellBelow: near(lows, true),
+      buyAbove: near(highs, false),
+      support: lows.length ? Math.min.apply(null, lows) : null,
+      resistance: highs.length ? Math.max.apply(null, highs) : null,
+      range: h4.length ? { low: Math.min.apply(null, h4.map(function (b) { return b.low; })), high: Math.max.apply(null, h4.map(function (b) { return b.high; })) } : null
+    };
+  }
+
+  /* Skenario dua arah BERSYARAT: tidak aktif sebelum candle M15 menutup melewati level.
+     SL selalu di balik swing berlawanan terdekat + 0,5×ATR M15; TP dihitung 1R dan 2R.
+     Skenario dengan R:R di bawah 1:1 dibuang (aturan lama tetap berlaku). */
+  function scenarios(data, price, atr15) {
+    if (!isFinite(price) || !atr15 || atr15 <= 0) return [];
+    var w = watchLevels(data, price);
+    if (!w) return [];
+    var buf = atr15 * 0.5, out = [];
+    function push(dir, trigger, barrier) {
+      if (!isFinite(trigger)) return;
+      var sl = dir === 'SELL' ? trigger + buf : trigger - buf;
+      if (isFinite(barrier)) sl = dir === 'SELL' ? Math.max(sl, barrier + buf) : Math.min(sl, barrier - buf);
+      var risk = Math.abs(trigger - sl);
+      if (!(risk > 0)) return;
+      var tp1 = dir === 'SELL' ? trigger - risk : trigger + risk;
+      var tp2 = dir === 'SELL' ? trigger - 2 * risk : trigger + 2 * risk;
+      var rr = Math.abs(tp1 - trigger) / risk;
+      if (!(rr >= 1)) return;
+      out.push({ dir: dir, trigger: trigger, sl: sl, tp1: tp1, tp2: tp2, risk: risk, rr: rr });
+    }
+    push('SELL', w.sellBelow, w.buyAbove);
+    push('BUY', w.buyAbove, w.sellBelow);
+    return out;
   }
   /* Order block: candle berlawanan arah tepat sebelum impuls.
      Zona = body + wick (sesuai aturan zona aplikasi). */
@@ -228,7 +317,13 @@
       var bars = data[tf[0]] || [];
       var st = structure(bars);
       var a = atr(bars, 14);
-      res.rows.push({ tf: tf[0], bias: st.dir, note: st.note, atr: a, bars: bars.length, last: bars.length ? bars[bars.length - 1] : null });
+      var lastBar = bars.length ? bars[bars.length - 1] : null;
+      var ageMin = lastBar ? Math.max(0, (Date.now() - lastBar.time) / 60000) : null;
+      var tfMin = TF_MIN[tf[0]] || 15;
+      res.rows.push({
+        tf: tf[0], bias: st.dir, note: st.note, atr: a, bars: bars.length, last: lastBar,
+        ageMin: ageMin, tfMin: tfMin, fresh: ageMin != null && ageMin <= tfMin * 2.5
+      });
     });
     var price = (function () {
       var m5 = data.M5 || [];
@@ -237,6 +332,13 @@
       return any ? any.last.close : null;
     })();
     if (!isFinite(price)) return res;
+
+    // v113: tiga panel ini selalu tersedia, termasuk saat arah tidak layak dipakai.
+    var rowM15 = res.rows.filter(function (r) { return r.tf === 'M15'; })[0];
+    var atr15pre = rowM15 ? rowM15.atr : null;
+    res.score = confluence(res.rows);
+    res.watch = watchLevels(data, price);
+    res.scenarios = scenarios(data, price, atr15pre);
 
     var d1 = structure(data.D1 || []), h4 = structure(data.H4 || []), h1 = structure(data.H1 || []);
     var bias = 'FLAT';
@@ -259,7 +361,14 @@
 
     if (bias === 'FLAT') {
       plan.status = 'LEWATI';
-      reason('Struktur D1/H4/H1 belum searah — tidak ada arah yang layak dipakai.', 'D1/H4/H1 structure is not aligned — no usable direction.');
+      var dirs = ['D1', 'H4', 'H1'].map(function (tf) {
+        var row = res.rows.filter(function (r) { return r.tf === tf; })[0];
+        return tf + ' ' + (row ? row.bias + (row.note && row.note !== 'campur' ? ' (' + row.note + ')' : '') : '—');
+      }).join(' · ');
+      reason('Belum ada arah yang layak: ' + dirs + '. Skor konfluensi ' + res.score.score + '/100 (' + res.score.aligned + '/6 TF punya arah).',
+        'No usable direction yet: ' + dirs + '. Confluence score ' + res.score.score + '/100 (' + res.score.aligned + '/6 TFs have a direction).');
+      reason('Ini bukan error — mesin sengaja tidak memilih arah saat timeframe bertabrakan. Lihat panel "Yang ditunggu" untuk level yang harus ditembus lebih dulu.',
+        'This is not an error — the engine deliberately refuses to pick a side when timeframes conflict. See the "Waiting for" panel for the levels that must break first.');
       res.plan = plan; return res;
     }
 
@@ -537,8 +646,11 @@
     lastRes = res;
     var m = res.meta || {};
     var rows = res.rows.map(function (r) {
+      var ageTxt = r.ageMin == null ? '—'
+        : (r.ageMin < 1 ? T('baru', 'now') : r.ageMin < 60 ? Math.round(r.ageMin) + 'm' : (r.ageMin / 60).toFixed(1) + 'j');
       return '<tr><td class="n">' + r.tf + '</td><td>' + (r.bias === 'BUY' ? '<span class="up">BUY</span>' : r.bias === 'SELL' ? '<span class="dn">SELL</span>' : '<span class="fl">FLAT</span>') +
-        ' <small>' + esc(r.note) + '</small></td><td class="n">' + (r.atr ? fmtPrice(r.atr, m.digits) : '—') + '</td><td class="n">' + r.bars + '</td></tr>';
+        ' <small>' + esc(r.note) + '</small></td><td class="n">' + (r.atr ? fmtPrice(r.atr, m.digits) : '—') + '</td><td class="n">' + r.bars + '</td>' +
+        '<td class="n sc-age' + (r.fresh ? '' : ' stale') + '" title="' + T('umur candle terakhir', 'age of the newest candle') + '">' + ageTxt + '</td></tr>';
     }).join('');
 
     var p = res.plan;
@@ -566,6 +678,38 @@
         '</div>';
     }
 
+    var sc = res.score, w = res.watch, scn = res.scenarios || [];
+    var confHtml = sc ? (
+      '<div class="sc-conf"><span class="sc-conf-label">' + T('KONFLUENSI', 'CONFLUENCE') + '</span>' +
+      '<b class="sc-conf-score">' + sc.score + '/100</b>' +
+      '<span class="sc-conf-meta">' + sc.aligned + '/6 TF · ' + (sc.dir === 'FLAT' ? T('seri', 'tie') : sc.dir) + ' · ' + sc.grade + '</span>' +
+      '<span class="sc-conf-bar"><i style="width:' + Math.max(2, Math.min(100, sc.score)) + '%"></i></span>' +
+      '</div>'
+    ) : '';
+
+    var watchHtml = w ? (
+      '<div class="card sc-card"><div class="sc-head"><b>' + T('Yang ditunggu', 'Waiting for') + '</b><span>' + T('level dari candle', 'levels from candles') + '</span></div>' +
+      '<div class="sc-watch">' +
+      '<div><span>' + T('SELL aktif bila candle M15 tutup di bawah', 'SELL active if an M15 candle closes below') + '</span><b class="dn">' + (isFinite(w.sellBelow) ? fmtPrice(w.sellBelow, m.digits) : '—') + '</b></div>' +
+      '<div><span>' + T('BUY aktif bila candle M15 tutup di atas', 'BUY active if an M15 candle closes above') + '</span><b class="up">' + (isFinite(w.buyAbove) ? fmtPrice(w.buyAbove, m.digits) : '—') + '</b></div>' +
+      '<div><span>' + T('Rentang H4 (6 candle terakhir)', 'H4 range (last 6 bars)') + '</span><b>' + (w.range ? fmtPrice(w.range.low, m.digits) + ' – ' + fmtPrice(w.range.high, m.digits) : '—') + '</b></div>' +
+      '</div></div>'
+    ) : '';
+
+    var scnHtml = scn.length ? (
+      '<div class="card sc-card"><div class="sc-head"><b>' + T('Skenario bersyarat', 'Conditional scenarios') + '</b><span>' + T('bukan order', 'not an order') + '</span></div>' +
+      '<table class="sc-table sc-scn"><thead><tr><th>' + T('Arah', 'Side') + '</th><th>' + T('Aktif bila', 'Trigger') + '</th><th>SL</th><th>TP1</th><th>TP2</th><th>R:R</th></tr></thead><tbody>' +
+      scn.map(function (x) {
+        return '<tr><td><b class="' + (x.dir === 'BUY' ? 'up' : 'dn') + '">' + x.dir + '</b></td>' +
+          '<td>M15 ' + T('tutup', 'closes') + ' ' + (x.dir === 'SELL' ? T('di bawah', 'below') : T('di atas', 'above')) + ' <b>' + fmtPrice(x.trigger, m.digits) + '</b></td>' +
+          '<td class="n">' + fmtPrice(x.sl, m.digits) + '</td><td class="n">' + fmtPrice(x.tp1, m.digits) + '</td><td class="n">' + fmtPrice(x.tp2, m.digits) + '</td><td class="n">1:' + x.rr.toFixed(1) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<ul class="sc-reasons"><li>' + T('Skenario baru aktif SETELAH candle M15 ditutup melewati level itu. Sebelum itu tidak ada entry, dan skenario ini bukan order otomatis.',
+        'A scenario only activates AFTER an M15 candle closes beyond that level. Before that there is no entry, and this is not an automatic order.') + '</li>' +
+      '<li>' + T('SL = swing berlawanan terdekat + 0,5× ATR M15; TP dihitung 1R dan 2R dari jarak SL. Skenario dengan R:R di bawah 1:1 dibuang.',
+        'SL = nearest opposite swing + 0.5× M15 ATR; TPs are 1R and 2R of the SL distance. Scenarios below 1:1 R:R are discarded.') + '</li></ul></div>'
+    ) : '';
+
     var checkHtml = '';
     if (res.fromShot && p) {
       checkHtml =
@@ -582,8 +726,9 @@
     host.innerHTML =
       '<div class="card sc-card">' +
       '<div class="sc-head"><b>' + esc(res.name) + '</b><span>' + (res.manual ? T('input manual', 'manual input') : T('pindai 6 timeframe', '6-timeframe scan')) + '</span></div>' +
-      '<table class="sc-table"><thead><tr><th>TF</th><th>' + T('Struktur', 'Structure') + '</th><th>ATR14</th><th>' + T('Candle', 'Bars') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '</div>' + planHtml + checkHtml;
+      '<table class="sc-table"><thead><tr><th>TF</th><th>' + T('Struktur', 'Structure') + '</th><th>ATR14</th><th>' + T('Candle', 'Bars') + '</th><th>' + T('Update', 'Updated') + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      confHtml +
+      '</div>' + planHtml + watchHtml + scnHtml + checkHtml;
     host.classList.remove('hidden');
   }
 
