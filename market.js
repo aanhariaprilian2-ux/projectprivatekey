@@ -13,7 +13,7 @@
     { id: 'BTCUSD', label: 'BTC', tag: 'BTCUSD' },
     { id: 'USDJPY', label: 'USDJPY', tag: 'JPY' },
     { id: 'EURUSD', label: 'EURUSD', tag: 'EUR' },
-    { id: 'NAS100', label: 'NASDAQ', tag: 'US100' },
+    { id: 'USTEC', label: 'NASDAQ', tag: 'US100' },
     { id: 'US500', label: 'SNP', tag: 'S&P 500' }
   ];
 
@@ -237,7 +237,7 @@
     if (s === 'XAUUSD') return 2;
     if (s === 'USDJPY') return 3;
     if (s === 'BTCUSD') return 1;
-    if (s === 'NAS100' || s === 'US500') return 2;
+    if (s === 'USTEC' || s === 'US500') return 2;
     return 5;
   }
   function fmt(p, d) {
