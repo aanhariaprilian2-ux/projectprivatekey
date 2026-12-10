@@ -800,7 +800,18 @@
      dan kartu hasil berkilat sekali. Semua animasi mati bila perangkat meminta
      "kurangi gerakan" (prefers-reduced-motion). */
   var hudEl = null, hudChips = {}, hudState = {}, hudTotal = TFS.length, hudTimer = null, hudStartAt = 0;
+  var hudPhaseNow = 'fetch';   // 'fetch' = menarik candle, 'dwell' = memantau harga
   var HUD_MIN_MS = 3600, HUD_STAGGER_MS = 220;   // v114c: bolak-balik, tampil lebih lama
+  /* v115: sesudah angka keluar, Scanner memantau harga dulu (polling sungguhan) supaya member
+     tidak masuk ke level yang sudah basi. Lama pantau bisa disetel dari konsol:
+     window.PPKScanDwell = 60000 (maks 60 detik). */
+  var DWELL_DEFAULT = 30000, DWELL_STEP = 3000;
+  var curSym = '';   // simbol yang sedang dipindai (dipakai di pesan pantau harga)
+  function dwellMs() {
+    var v = Number(window.PPKScanDwell);
+    if (!isFinite(v) || v < 0) return DWELL_DEFAULT;
+    return Math.min(60000, v);
+  }
 
   function hudLanded() {
     var el = hudEl; if (!el) return 0;
@@ -813,11 +824,37 @@
     return pct;
   }
   function hudMsg(txt) { var el = $('scHudMsg'); if (el) el.textContent = txt; }
+  /* v115: cari kotak yang paling masuk akal untuk menyapu — kotak chart kalau sedang terlihat,
+     kalau tidak kartu hasil scan. Layar penuh hanya dipakai kalau dua-duanya tidak ada. */
+  function hudTarget() {
+    var visible = function (el) { return !!(el && el.offsetParent !== null && el.getBoundingClientRect().height > 40); };
+    var chart = document.querySelector('.chart-wrap');
+    if (visible(chart)) return { el: chart, cls: 'on-chart' };
+    // Tidak ada chart (mis. sedang di tab Scanner): sapuan dipasang di KARTU HASIL,
+    // bukan menutupi seluruh layar — dan kartunya dibuka supaya sapuan terlihat.
+    var out = $('scanOut');
+    if (out) {
+      // pakai kartu hasil hanya kalau tab-nya memang sedang terbuka (tidak ada induk .hidden)
+      var anc = out.parentElement, blocked = false;
+      while (anc && anc !== document.body) {
+        if (anc.classList && anc.classList.contains('hidden')) { blocked = true; break; }
+        anc = anc.parentElement;
+      }
+      if (!blocked) {
+        out.classList.add('sc-relative');
+        out.classList.remove('hidden');
+        try { out.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
+        return { el: out, cls: 'in-card' };
+      }
+    }
+    return { el: document.body, cls: 'screen' };
+  }
   function hudStart(sym) {
     if (hudEl) hudClose();
-    hudChips = {}; hudState = {}; hudStartAt = Date.now();
+    hudChips = {}; hudState = {}; hudStartAt = Date.now(); hudPhaseNow = 'fetch';
     var wrap = document.createElement('div');
-    wrap.className = 'sc-hud'; wrap.id = 'scHud';
+    var tgt = hudTarget();
+    wrap.className = 'sc-hud ' + tgt.cls; wrap.id = 'scHud';
     wrap.innerHTML =
       '<div class="sc-hud-veil"></div>' +
       '<div class="sc-hud-beam"></div><div class="sc-hud-line"></div><div class="sc-hud-node"></div>' +
@@ -831,7 +868,7 @@
       '<span class="sc-hud-bar"><i id="scBar"></i></span>' +
       '</div>' +
       '<div class="sc-hud-msg" id="scHudMsg">' + esc(T('menarik candle…', 'pulling candles…')) + '</div>';
-    document.body.appendChild(wrap);
+    tgt.el.appendChild(wrap);
     hudEl = wrap;
     TFS.forEach(function (tf) { var c = wrap.querySelector('.sc-tf[data-tf="' + tf[0] + '"]'); if (c) hudChips[tf[0]] = c; });
     if (hudChips[TFS[0][0]]) hudChips[TFS[0][0]].classList.add('on');
@@ -856,11 +893,53 @@
       })[0];
       if (next && hudChips[next[0]]) hudChips[next[0]].classList.add('on');
       hudPaint();
-      hudMsg(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
-        : T(tf + ' kosong — lanjut', tf + ' empty — continuing'));
+      if (hudPhaseNow === 'fetch') {
+        hudMsg(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
+          : T(tf + ' kosong — lanjut', tf + ' empty — continuing'));
+      }
     }, delay);
   }
   /* cb dipanggil SETELAH HUD benar-benar hilang (untuk kilatan kartu hasil). */
+  /* v115: fase "pantau harga" — setiap 3 detik candle M5 ditarik ulang dan harga
+     dibandingkan dengan harga awal. Ini pekerjaan nyata: kalau harga lari lebih dari
+     0,6× ATR M5, level dianggap basi dan alasan itu ikut ditulis di hasil scan. */
+  function hudDwellMsg(leftMs, pips, price, stale) {
+    if (!hudEl) return;
+    var el = $('scHudMsg');
+    if (el) el.textContent = T(
+      'pantau harga ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · geser ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + ' dtk' + (stale ? ' · harga bergerak' : ''),
+      'watching ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · moved ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · price moving' : ''));
+  }
+  function dwellPhase(sym, data, atr5) {
+    var total = dwellMs();
+    if (!total) return Promise.resolve({ pips: 0, stale: false, price: null });
+    var m5 = data.M5 || [];
+    var base = m5.length ? m5[m5.length - 1].close : null;
+    if (!isFinite(base)) return Promise.resolve({ pips: 0, stale: false, price: null });
+    var pip = pipOf(sym), start = Date.now();
+    var worst = 0, last = base;
+    hudPhaseNow = 'dwell';
+    hudMsg(T('memantau harga…', 'watching price…'));
+    return new Promise(function (resolve) {
+      var tick = function () {
+        fetchTf(sym, '5m').then(function (bars) {
+          if (bars && bars.length) {
+            last = bars[bars.length - 1].close;
+            var pips = Math.abs(last - base) / pip;
+            worst = Math.max(worst, pips);
+            hudDwellMsg(Math.max(0, total - (Date.now() - start)), pips, last, pips > (atr5 || 0) / pip * 0.6);
+          }
+        }).catch(function () { });
+        if (Date.now() - start >= total) {
+          clearInterval(id);
+          resolve({ pips: worst, stale: worst > (atr5 || 0) / pip * 0.6, price: last });
+        }
+      };
+      var id = setInterval(tick, Math.min(DWELL_STEP, total));
+      setTimeout(tick, 200);
+    });
+  }
+
   function hudClose(cb) {
     clearTimeout(hudTimer);
     var el = hudEl; hudEl = null; hudChips = {};
@@ -952,22 +1031,39 @@
     var sym = String(name || '').trim().toUpperCase();
     if (!sym) { setStatus(T('Tulis nama pair dulu, contoh EURUSD.', 'Type a pair first, e.g. EURUSD.'), true); return; }
     busy = true;
+    curSym = sym;
     setStatus(T('Memindai ' + sym + ' …', 'Scanning ' + sym + ' …'));
     hudStart(sym);
     var riskMoney = Number(($('scanRisk') && $('scanRisk').value) || 0);
     loadSymbols().then(function () {
       if (!metaOf(sym)) throw new Error(T('Pair tidak ada di feed. Pakai mode manual di bawah.', 'Pair is not in the feed. Use manual mode below.'));
-      return Promise.all(TFS.map(function (tf) {
-        return fetchTf(sym, tf[1])
-          .then(function (b) { hudStep(tf[0], true, b.length); return [tf[0], b]; })
-          .catch(function () { hudStep(tf[0], false, 0); return [tf[0], []]; });
-      }));
+      // v115: ditarik BERURUTAN (M5 → D1) supaya titik timeframe menyala satu per satu
+      // mengikuti pekerjaan nyata, bukan berkedip serentak.
+      var acc = [];
+      var chain = Promise.resolve();
+      TFS.forEach(function (tf) {
+        chain = chain.then(function () {
+          return fetchTf(sym, tf[1])
+            .then(function (b) { hudStep(tf[0], true, b.length); acc.push([tf[0], b]); })
+            .catch(function () { hudStep(tf[0], false, 0); acc.push([tf[0], []]); });
+        });
+      });
+      return chain.then(function () { return acc; });
     }).then(function (pairs) {
       var data = {};
       pairs.forEach(function (p) { data[p[0]] = p[1]; });
       var empty = TFS.filter(function (tf) { return !(data[tf[0]] || []).length; });
       if (empty.length === TFS.length) throw new Error(T('Feed tidak mengembalikan candle untuk pair ini.', 'The feed returned no candles for this pair.'));
+      var m5b = data.M5 || [], atr5b = atr(m5b, 14);
+      return dwellPhase(sym, data, atr5b).then(function (dw) { return { data: data, dw: dw, atr5: atr5b }; });
+    }).then(function (pack) {
+      var data = pack.data, dw = pack.dw;
       var res = analyzePair(sym, data, riskMoney);
+      if (dw && dw.stale) {
+        res.warn = T('Harga bergerak ' + Math.round(dw.pips) + ' pip selama pemindaian — level bisa basi, cocokkan lagi dengan harga MT5 sebelum entry.',
+          'Price moved ' + Math.round(dw.pips) + ' pips during the scan — levels may be stale, re-check against your MT5 price before any entry.');
+        if (res.plan && res.plan.reasons) res.plan.reasons.unshift(res.warn);
+      }
       if (opts && opts.fromShot) { res.fromShot = true; res.shotTf = opts.shotTf || ''; }
       renderResult(res);
       hudClose(flashResult);
