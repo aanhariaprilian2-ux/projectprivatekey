@@ -115,6 +115,7 @@
       var closed = bars.filter(function (b) { return !b.isOpen; });
       if (closed.length >= 20) bars = closed;
       else bars = bars.slice(0, -1);
+      if (!bars.length) throw new Error('NO_DATA');
       state.bars = bars;
       state.err = '';
       cache[key] = { at: Date.now(), bars: bars };
@@ -127,7 +128,9 @@
       state.err = msg;
       state.bars = [];
       draw();
-      setState(msg === 'NO_PLAN' ? T('Chart live hanya untuk paket VVIP.', 'Live chart is VVIP only.')
+      setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
+        'The feed has no ' + state.tf + ' for ' + sym.label + ' — pick another timeframe (M5 and up usually exist).')
+        : msg === 'NO_PLAN' ? T('Chart live hanya untuk paket VVIP.', 'Live chart is VVIP only.')
         : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
           : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
     });
