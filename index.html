@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v113 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v114 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -210,6 +210,45 @@
     .sc-scn td,.sc-scn th{font-size:8.5px}
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
+    .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
+    /* v114 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
+    .sc-hud.out{opacity:0}
+    .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
+    .sc-hud-beam{position:absolute;top:0;bottom:0;width:26vw;max-width:200px;left:2%;transform:translateX(-50%);background:linear-gradient(90deg,rgba(16,185,129,0) 0%,rgba(16,185,129,.10) 35%,rgba(52,211,153,.22) 50%,rgba(16,185,129,.10) 65%,rgba(16,185,129,0) 100%);animation:scSweep 4.6s cubic-bezier(.42,0,.58,1) infinite alternate;filter:blur(.4px)}
+    .sc-hud-line{position:absolute;top:0;bottom:0;width:2px;left:2%;transform:translateX(-50%);background:linear-gradient(180deg,rgba(167,243,208,0) 0%,#34d399 14%,#a7f3d0 50%,#34d399 86%,rgba(167,243,208,0) 100%);box-shadow:0 0 18px 3px rgba(52,211,153,.5);animation:scSweep 4.6s cubic-bezier(.42,0,.58,1) infinite alternate}
+    .sc-hud-node{position:absolute;top:52%;left:2%;width:10px;height:10px;border-radius:50%;background:#ecfdf5;box-shadow:0 0 12px 5px rgba(52,211,153,.85),0 0 34px 14px rgba(16,185,129,.35);animation:scSweep 4.6s cubic-bezier(.42,0,.58,1) infinite alternate}
+    @keyframes scSweep{0%{left:2%}100%{left:98%}}
+    .sc-hud-dots{display:flex;gap:4px;align-items:center;flex:0 0 auto;margin-left:2px}
+    .sc-tf{width:6px;height:6px;border-radius:50%;background:rgba(100,116,139,.45);transition:background .25s ease,box-shadow .25s ease}
+    .sc-tf.on{background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.18);animation:scTfPulse .8s ease-in-out infinite}
+    .sc-tf.ok{background:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.16)}
+    .sc-tf.bad{background:#f87171;box-shadow:0 0 0 3px rgba(248,113,113,.16)}
+    @keyframes scTfPulse{0%,100%{opacity:.55}50%{opacity:1}}
+    .sc-hud-pill{position:absolute;right:14px;bottom:calc(96px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);padding:9px 13px 10px 11px;overflow:hidden;border-radius:999px;background:rgba(6,26,22,.86);border:1px solid rgba(52,211,153,.45);color:#d1fae5;font:800 10px/1 var(--mono);letter-spacing:.06em;box-shadow:0 12px 30px rgba(0,0,0,.38),0 0 0 1px rgba(52,211,153,.12) inset;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+    .sc-hud-ring{width:15px;height:15px;border-radius:50%;border:2px solid rgba(52,211,153,.25);border-top-color:#34d399;animation:scSpin .8s linear infinite;flex:0 0 auto}
+    @keyframes scSpin{to{transform:rotate(360deg)}}
+    .sc-hud-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .sc-hud-pct{color:#6ee7b7;font-variant-numeric:tabular-nums;flex:0 0 auto}
+    .sc-hud-bar{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(52,211,153,.16)}
+    .sc-hud-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#34d399,#a7f3d0);transition:width .3s ease}
+    .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+    /* varian HUD yang menempel DI DALAM area chart */
+    .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
+    .sc-hud.on-chart .sc-hud-beam{width:34%;max-width:none;filter:blur(.5px);animation-duration:5.8s}
+    .sc-hud.on-chart .sc-hud-line{animation-duration:5.8s}
+    .sc-hud.on-chart .sc-hud-node{animation-duration:5.8s}
+    .sc-hud.on-chart .sc-hud-pill{right:8px;bottom:8px;padding:6px 9px 7px 8px;gap:6px;font-size:8.5px;border-radius:999px}
+    .sc-hud.on-chart .sc-hud-ring{width:12px;height:12px;border-width:1.6px}
+    .sc-hud.on-chart .sc-hud-pct{font-size:8.5px}
+    .sc-hud.on-chart .sc-hud-msg{right:10px;bottom:38px;font-size:7.5px;letter-spacing:.05em}
+    .sc-hud.on-chart .sc-tf{width:5px;height:5px}
+    .sc-flash{position:relative;overflow:hidden}
+    .sc-flash::after{content:'';position:absolute;top:0;bottom:0;left:0;width:45%;pointer-events:none;background:linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,.28),rgba(56,189,248,0));animation:scFlash .95s ease-out 1}
+    @keyframes scFlash{0%{transform:translateX(-130%)}100%{transform:translateX(320%)}}
+    @media (prefers-reduced-motion: reduce){.sc-hud-beam,.sc-hud-line,.sc-hud-node,.sc-tf.on,.sc-hud-ring,.sc-flash::after{animation:none}.sc-hud{transition:none}}
+
+    .sc-skip{color:#d93025}
     .sc-plan{margin-top:12px;border:1px solid rgba(13,99,201,.22);border-radius:14px;background:#fff;padding:13px 14px;box-shadow:0 8px 22px rgba(9,40,80,.07)}
     .sc-plan-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
     .sc-plan-sym{font:850 15px var(--mono);color:#0f2a4a}
@@ -233,7 +272,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v113 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v114 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -837,7 +876,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v113</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v114</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1362,7 +1401,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v113</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v114</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4022,8 +4061,21 @@ let zoneSignalState = null;
       ['aiModal','profileModal'].forEach(id=>{const el=$(id);if(el&&!el.classList.contains('hidden'))el.classList.add('hidden');});
     });
     $('refreshBtn').addEventListener('click',()=>{const b=$('refreshBtn');b.classList.add('rotate');refreshAll().finally(()=>b.classList.remove('rotate'));});
-    $('chartScanNowBtn').addEventListener('click',()=>{const btn=$('chartScanNowBtn'),summary=$('chartScanSummary');btn.disabled=true;btn.setAttribute('aria-busy','true');summary.className='chart-scan-summary wait';summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');refreshAll().finally(()=>{btn.disabled=false;btn.setAttribute('aria-busy','false');renderChartScanner();});});
-    document.querySelectorAll('.tf-btn').forEach(btn=>btn.addEventListener('click',()=>{selectedTf=btn.dataset.tf;chartOffset=0;chartPriceShift=0;chartDrawingMode=null;chartDraftPoint=null;loadChartDrawings();document.querySelectorAll('.tf-btn').forEach(x=>x.classList.toggle('active',x===btn));drawChart();}));
+    $('chartScanNowBtn').addEventListener('click',()=>{
+      const btn=$('chartScanNowBtn'),summary=$('chartScanSummary');
+      btn.disabled=true;btn.setAttribute('aria-busy','true');
+      summary.className='chart-scan-summary wait';
+      summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
+      // v114: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
+      refreshAll().finally(()=>{
+        try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
+        btn.disabled=false;btn.setAttribute('aria-busy','false');
+        renderChartScanner();
+        try{window.PPKChartHud&&window.PPKChartHud.close();}catch(e){}
+      });
+    });
+    document.querySelectorAll('.tf-btn').forEach(btn=>btn.addEventListener('click',()=>{selectedTf=btn.dataset.tf;chartOffset=0;chartPriceShift=0;chartDrawingMode=null;chartDraftPoint=null;loadChartDrawings();document.querySelectorAll('.tf-btn').forEach(x=>x.classList.toggle('active',x===btn));drawChart();try{window.PPKChartHud&&(window.PPKChartHud.start(selectedTf),window.PPKChartHud.phase(2),window.PPKChartHud.phase(3),window.PPKChartHud.close());}catch(e){}}));
     $('chartZoomInBtn').addEventListener('click',()=>setChartZoom(chartVisibleBars*.8));
     $('chartZoomOutBtn').addEventListener('click',()=>setChartZoom(chartVisibleBars*1.25));
     $('chartResetBtn').addEventListener('click',resetChartView);
@@ -4170,7 +4222,7 @@ let zoneSignalState = null;
         alSound:'Bunyi saat sinyal baru terbit', alNews:'Alarm news H-15 menit', alPush:'Notifikasi browser',
         on:'Hidup', off:'Mati', ask:'Minta izin', granted:'Izin aktif',
         vipTitle:'Membership VVIP',
-        vipStatusLbl:'Status Bang sekarang:', vipMember:'Member aktif', vipGuest:'Tamu / gratis',
+        vipStatusLbl:'Status Bang sekarang:', vipAdmin:'Admin · akses penuh', vipMember:'Member aktif', vipGuest:'Tamu / gratis',
         vipDesc:'Semua fitur sinyal, chart, analyzer, news, dan kalkulator tetap bisa dipakai. VVIP menambah kelas bimbingan, bukan sinyal yang dijamin profit.',
         vipB1:'Sesi bimbingan cara baca zona & likuiditas (manual chart review).',
         vipB2:'Penjelasan ulang setiap sinyal yang kena SL — apa yang salah.',
@@ -4216,7 +4268,7 @@ let zoneSignalState = null;
         alSound:'Sound on a new signal', alNews:'News alarm at T-15 min', alPush:'Browser notification',
         on:'On', off:'Off', ask:'Allow', granted:'Allowed',
         vipTitle:'VVIP Membership',
-        vipStatusLbl:'Your status:', vipMember:'Active member', vipGuest:'Guest / free',
+        vipStatusLbl:'Your status:', vipAdmin:'Admin · full access', vipMember:'Active member', vipGuest:'Guest / free',
         vipDesc:'Every signal, chart, analyzer, news and calculator feature stays available. VVIP adds coaching — not guaranteed-profit signals.',
         vipB1:'Coaching on reading zones & liquidity (manual chart review).',
         vipB2:'A walkthrough of every signal that hit SL — what went wrong.',
@@ -4431,10 +4483,14 @@ let zoneSignalState = null;
     /* ---------- vvip ---------- */
     function vvipSync(){
       const st=$('vvipStatus'),wa=$('vvipWa'),plan=$('acctPlan');
-      const badge=$('roleBadge');
-      const member=!!badge&&!badge.classList.contains('hidden');
-      if(st)st.textContent=member?t('vipMember'):t('vipGuest');
-      if(plan)plan.textContent=member?'MEMBER':'FREE';
+      // v114: badge paket mengikuti paket + peran, bukan sekadar ada/tidaknya chip peran.
+      // Sebelumnya admin (plan 'free') ikut tampil "MEMBER" karena chip ADMIN dianggap "member".
+      const prof=(()=>{try{return (window.memberApp&&window.memberApp.profile)||null;}catch(e){return null;}})();
+      const isAdmin=!!(prof&&prof.role==='admin'&&prof.active!==false);
+      const planName=String((prof&&prof.plan)||'free').toLowerCase();
+      const isVvip=planName==='vvip';
+      if(st)st.textContent=isAdmin?t('vipAdmin'):(isVvip?t('vipMember'):t('vipGuest'));
+      if(plan)plan.textContent=isAdmin?'ADMIN':(isVvip?'VVIP':'FREE');
       if(wa){
         wa.textContent=t('vipWa');
         let link='';
