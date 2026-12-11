@@ -946,8 +946,12 @@
     if (FFCAL.windows.includes(key) && FFCAL.status === 'live' && Date.now() - FFCAL.at < FFCAL_TTL) return 0;
     const collected = [];
 
-    // 1) Proxy Netlify ke kalender TradingView
+    // 1) Proxy Netlify ke kalender TradingView.
+    // v142: di GitHub Pages rute /api/econ tidak ada, jadi jangan dipanggil sama sekali —
+    // dulu selalu 404 dan membuat tab Network penuh merah walau datanya tetap masuk lewat econ-proxy.
+    const noNetlify = /github\.io$/i.test(location.hostname);
     try {
+      if (noNetlify) throw new Error('bukan Netlify — langsung ke econ-proxy');
       const res = await fetch(`/api/econ?from=${startISO}&to=${endISO}&countries=US`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json();
