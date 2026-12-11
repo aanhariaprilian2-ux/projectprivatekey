@@ -274,62 +274,100 @@
     var r2 = ssTot > 0 ? Math.max(0, 1 - ssRes / ssTot) : 0;
     return { a: a, b: b, r2: r2 };
   }
+  /* v132: garis tren yang "pas" — dicari dari pasangan swing NYATA, lalu diperiksa:
+     garis penopang tidak boleh terpotong candle di antaranya (low < garis),
+     garis penahan tidak boleh ditembus candle (high > garis). Garis yang menembus
+     harga ditolak, jadi yang tampil di chart benar-benar garis struktur, bukan garis rata-rata. */
+  function anchorLine(bars, pivs, kind, atrV) {
+    var pts = pivs.slice(-8);
+    if (pts.length < 2) return null;
+    var tol = Math.max(atrV * 0.22, 1e-9);
+    var best = null;
+    for (var a = 0; a < pts.length - 1; a++) {
+      for (var b2 = a + 1; b2 < pts.length; b2++) {
+        var p1 = pts[a], p2 = pts[b2];
+        if (p2.i - p1.i < 3) continue;                       // swing terlalu berdekatan
+        var slope = (p2.price - p1.price) / (p2.i - p1.i);
+        var at = function (i) { return p1.price + slope * (i - p1.i); };
+        var viol = 0, k;
+        for (k = p1.i; k < bars.length; k++) {
+          var bar = bars[k];
+          if (!bar) continue;
+          if (kind === 'support' ? bar.low < at(k) - tol : bar.high > at(k) + tol) viol++;
+        }
+        var touch = 2;
+        pts.forEach(function (o) {
+          if (o === p1 || o === p2) return;
+          if (Math.abs(o.price - at(o.i)) <= tol) touch++;
+        });
+        var span = p2.i - p1.i;
+        var score = touch * 3 - viol * 2.5 + span * 0.10 - (bars.length - 1 - p2.i) * 0.20;
+        if (!best || score > best.score) best = { score: score, p1: p1, p2: p2, slope: slope, at: at, viol: viol, touch: touch, span: span };
+      }
+    }
+    if (!best) return null;
+    if (best.viol > Math.max(2, Math.round(bars.length * 0.02))) return null;   // menembus candle → tolak
+    return best;
+  }
   function trendFor(bars, tf) {
     var out = { tf: tf, dir: 'FLAT', quality: 0, r2: 0, touches: 0, upper: null, lower: null, note: 'candle kurang' };
     if (!bars || bars.length < 20) return out;
     var p = pivots(bars, 2, 2);
     var lastIdx = bars.length - 1;
     var atrV = atr(bars, 14) || 0;
-    var look = Math.min(6, bars.length);
+    var look = Math.min(8, bars.length);
     var lows = p.lows.slice(-look), highs = p.highs.slice(-look);
     if (lows.length < 2 || highs.length < 2) { out.note = 'swing kurang'; return out; }
-    var supF = fitLine(lows), resF = fitLine(highs);
-    if (!supF || !resF) { out.note = 'garis gagal'; return out; }
+    var supB = anchorLine(bars, lows, 'support', atrV);
+    var resB = anchorLine(bars, highs, 'resistance', atrV);
+    if (!supB || !resB) { out.note = 'garis gagal'; return out; }
 
-    function touchesOf(piv, f) {
-      var tol = Math.max(atrV * 0.3, 1e-9), n = 0;
-      piv.forEach(function (x) { if (Math.abs(f.a * x.i + f.b - x.price) <= tol) n++; });
-      return n;
-    }
-    var tS = touchesOf(lows, supF), tR = touchesOf(highs, resF);
-    var touches = tS + tR;
-    var r2 = (supF.r2 + resF.r2) / 2;
-
-    // arah: dua garis harus searah. Ambang 0,06×ATR per bar supaya garis nyaris datar = RANGE.
+    var touches = supB.touch + resB.touch;
     var thr = atrV * 0.06;
-    var upS = supF.a > thr, dnS = supF.a < -thr, upR = resF.a > thr, dnR = resF.a < -thr;
+    var upS = supB.slope > thr, dnS = supB.slope < -thr, upR = resB.slope > thr, dnR = resB.slope < -thr;
     var dir = (upS && upR) ? 'UP' : (dnS && dnR) ? 'DOWN' : 'RANGE';
-    // segitiga: garis atas turun sementara garis bawah naik
     if (dnR && upS) dir = 'TRIANGLE';
     if (upR && dnS) dir = 'WEDGE';
 
-    var span = (lows[lows.length - 1].i - lows[0].i) + (highs[highs.length - 1].i - highs[0].i);
-    var spanScore = Math.max(0, Math.min(100, span / Math.max(6, bars.length * 0.5) * 100));
-    var quality = Math.round(Math.max(0, Math.min(100, r2 * 52 + Math.min(touches, 6) * 7 + spanScore * 0.12)));
+    var spanBars = Math.min(supB.span, resB.span);
+    var clean = Math.max(0, 4 - (supB.viol + resB.viol)) / 4;         // 1 = tidak ada candle yang ditembus
+    var quality = Math.round(Math.max(0, Math.min(100,
+      Math.min(touches, 7) * 9 + Math.min(spanBars, 48) * 0.55 + clean * 18)));
+    var r2approx = Math.round(clean * Math.min(touches, 4) / 4 * 100) / 100;
 
     var last = bars[lastIdx];
-    var supNow = supF.a * lastIdx + supF.b, resNow = resF.a * lastIdx + resF.b;
+    var supNow = supB.at(lastIdx), resNow = resB.at(lastIdx);
     var note = 'aman';
     if (last.close > resNow + atrV * 0.15) note = 'tembus atas';
     else if (last.close < supNow - atrV * 0.15) note = 'tembus bawah';
     else if (Math.abs(last.close - resNow) < atrV * 0.35) note = 'di garis atas';
     else if (Math.abs(last.close - supNow) < atrV * 0.35) note = 'di garis bawah';
 
-    var l0 = lows[0], l1 = lows[lows.length - 1], h0 = highs[0], h1 = highs[highs.length - 1];
+    // v132: garis struktur yang sudah DITEMBUS memberi arah yang lebih jujur daripada
+    // garis yang nyaris datar. RANGE + tembus bawah = TURUN (dan sebaliknya), dengan
+    // penanda breakOnly supaya bobotnya tidak dilebih-lebihkan.
+    var breakOnly = false;
+    if (dir === 'RANGE') {
+      if (note === 'tembus bawah') { dir = 'DOWN'; breakOnly = true; }
+      else if (note === 'tembus atas') { dir = 'UP'; breakOnly = true; }
+    }
+    if (breakOnly) quality = Math.round(quality * 0.8);
+
     var barsMs = Math.max(60000, (bars[bars.length - 1].time - bars[bars.length - 2].time));
-    out.dir = dir; out.quality = quality; out.r2 = +r2.toFixed(2); out.touches = touches; out.note = note;
+    out.dir = dir; out.quality = quality; out.breakOnly = breakOnly; out.r2 = r2approx; out.touches = touches; out.note = note;
     out.supNow = supNow; out.resNow = resNow;
+    out.violations = supB.viol + resB.viol;
     out.lower = {
       kind: 'support', tf: tf,
-      t1: l0.time, p1: supF.a * l0.i + supF.b,
-      t2: bars[lastIdx].time, p2: supF.a * lastIdx + supF.b,
-      a: supF.a, barsMs: barsMs
+      t1: bars[supB.p1.i].time, p1: supB.p1.price,        // tepat di swing low
+      t2: bars[lastIdx].time, p2: supB.at(lastIdx),
+      a: supB.slope, barsMs: barsMs
     };
     out.upper = {
       kind: 'resistance', tf: tf,
-      t1: h0.time, p1: resF.a * h0.i + resF.b,
-      t2: bars[lastIdx].time, p2: resF.a * lastIdx + resF.b,
-      a: resF.a, barsMs: barsMs
+      t1: bars[resB.p1.i].time, p1: resB.p1.price,        // tepat di swing high
+      t2: bars[lastIdx].time, p2: resB.at(lastIdx),
+      a: resB.slope, barsMs: barsMs
     };
     return out;
   }
