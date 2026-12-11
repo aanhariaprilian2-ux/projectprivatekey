@@ -365,11 +365,17 @@
     else if (tr.dir === 'DOWN' && bias === 'BUY') trAgree = 'CONFLICT';
     d.trendAgree = trAgree;
 
-    var side = bias;
+    // v121: kalau TF besar belum sepakat, mesin tetap menyebut KECENDERUNGAN (lean),
+    // supaya member dapat arah + tingkat risiko, bukan sekadar "netral".
+    var side = bias, lean = false;
+    var cdir = (sc.dir === 'BUY' || sc.dir === 'SELL') ? sc.dir : null;
+    var tdir = tr.dir === 'UP' ? 'BUY' : tr.dir === 'DOWN' ? 'SELL' : null;
     if (side === 'FLAT') {
-      if (tr.dir === 'UP' && tr.score >= 55) side = 'BUY';
-      else if (tr.dir === 'DOWN' && tr.score >= 55) side = 'SELL';
+      if (tdir && (tr.score || 0) >= 45 && (!cdir || cdir === tdir)) { side = tdir; lean = true; }
+      else if (tdir && (tr.score || 0) >= 55) { side = tdir; lean = true; }
+      else if (cdir && (sc.score || 0) >= 45) { side = cdir; lean = true; }
     }
+    d.lean = lean;
     d.side = side === 'FLAT' ? 'NETRAL' : side;
 
     var risk = 60, why = [];
@@ -403,6 +409,7 @@
     if (p && p.zone && p.zone.fresh) { risk -= 6; why.push('zona masih segar'); }
     else if (p && p.zone) { risk += 8; why.push('zona sudah pernah diuji'); }
 
+    if (lean) { risk += 8; why.push('arah belum dikonfirmasi TF besar (kecenderungan saja)'); }
     risk = Math.max(3, Math.min(100, risk));
     d.riskScore = risk;
     d.risk = risk <= 35 ? 'LOW' : risk <= 62 ? 'MID' : 'HIGH';
@@ -423,6 +430,7 @@
     else if (p.status === 'VALID') d.action = 'ENTRY KECIL / TUNGGU TURUN';
     else if (p.status === 'TUNGGU') d.action = 'SIAP — TUNGGU PICU';
     else d.action = 'LEWATI';
+    if (lean && d.action !== 'LEWATI') d.action = T('KECENDERUNGAN ' + d.side + ' — TUNGGU PICU', 'LEAN ' + d.side + ' — WAIT FOR TRIGGER');
     return d;
   }
 
