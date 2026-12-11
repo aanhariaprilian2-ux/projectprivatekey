@@ -591,6 +591,9 @@
         d.risk = d.riskScore <= 35 ? 'LOW' : d.riskScore <= 62 ? 'MID' : 'HIGH';
         d.riskReasons.push('level belum ditembus candle M5 — jangan entry di sentuhan');
       }
+      // v138: kalau mesin sudah memberi skenario arah, label sisi jangan tetap NETRAL —
+      // "NETRAL + TUNGGU BUY DI ZONA" bikin member bingung.
+      if (d.side === 'NETRAL') d.side = d.scn.dir;
       if (d.scn.be != null && isFinite(d.scn.be)) {
         d.manage = 'aman: setelah +1R (' + fmtPrice(d.scn.be, digv) + ') SL pindah ke harga masuk';
       }
