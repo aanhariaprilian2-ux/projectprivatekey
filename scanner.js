@@ -27,20 +27,61 @@
       return { apikey: cfg().supabaseAnonKey || '', Authorization: 'Bearer ' + tok };
     });
   }
+  /* v141 — KELUHAN MEMBER: "API eror terus".
+     Dua sebab nyata: (1) token sesi kedaluwarsa (1 jam) lalu semua permintaan 401;
+     (2) satu gangguan jaringan sesaat langsung dianggap gagal total.
+     Sekarang: 401/403 dicoba sekali lagi setelah sesi diperbarui, dan gangguan
+     jaringan/5xx dicoba sampai 3x dengan jeda naik. Kegagalan dicatat untuk audit. */
+  var feedFails = [];
+  function noteFail(where, err) {
+    try {
+      feedFails.push({ at: new Date().toISOString(), where: where, msg: String((err && err.message) || err).slice(0, 120) });
+      if (feedFails.length > 12) feedFails.shift();
+    } catch (e) { }
+  }
+  function refreshSession() {
+    try {
+      var api = window.memberApp;
+      if (!api || !api.client || !api.client.auth) return Promise.resolve(false);
+      return api.client.auth.refreshSession().then(function () { return true; }).catch(function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
   function fetchJson(pathAndQuery) {
     var url = fnUrl();
     if (!url) return Promise.reject(Object.assign(new Error(T('Konfigurasi Supabase belum diisi.', 'Supabase configuration is missing.')), { code: 'NO_CONFIG' }));
-    return authHeaders().then(function (h) {
-      return fetch(url + pathAndQuery, { headers: h, cache: 'no-store' });
-    }).then(function (r) {
-      if (r.status === 401 || r.status === 403) {
-        return r.json().catch(function () { return {}; }).then(function (j) {
-          throw Object.assign(new Error(j.error || T('Akses scanner hanya untuk paket VVIP.', 'Scanner access is VVIP only.')), { code: 'NO_PLAN' });
-        });
-      }
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.json();
-    });
+    function attempt(n, refreshed) {
+      return authHeaders().then(function (h) {
+        return fetch(url + pathAndQuery, { headers: h, cache: 'no-store' });
+      }).then(function (r) {
+        if (r.status === 401) {
+          // token basi: perbarui sesi sekali, lalu ulangi permintaan yang sama
+          if (!refreshed) {
+            return refreshSession().then(function (ok) {
+              if (ok) return attempt(n, true);
+              return r.json().catch(function () { return {}; }).then(function (j) {
+                throw Object.assign(new Error(j.error || T('Sesi berakhir. Masuk lagi untuk melanjutkan.', 'Session ended. Sign in again to continue.')), { code: 'NO_SESSION' });
+              });
+            });
+          }
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            throw Object.assign(new Error(j.error || T('Sesi berakhir. Masuk lagi untuk melanjutkan.', 'Session ended. Sign in again to continue.')), { code: 'NO_SESSION' });
+          });
+        }
+        if (r.status === 403) {
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            throw Object.assign(new Error(j.error || T('Akses scanner hanya untuk paket VVIP.', 'Scanner access is VVIP only.')), { code: 'NO_PLAN' });
+          });
+        }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).catch(function (err) {
+        if (err && (err.code === 'NO_PLAN' || err.code === 'NO_SESSION' || err.code === 'NO_CONFIG')) throw err;
+        noteFail('scanner ' + pathAndQuery.slice(0, 40), err);
+        if (n < 3) return new Promise(function (res) { setTimeout(res, 700 * n); }).then(function () { return attempt(n + 1, refreshed); });
+        throw err;
+      });
+    }
+    return attempt(1, false);
   }
   var TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h'], ['D1', '1d']];
   var ALLOWED_TYPES = { Forex: 1, Crypto: 1, Commodity: 1, Index: 1, Future: 1 };
@@ -2038,6 +2079,10 @@
     else setTimeout(function () { try { watch(); gate(); } catch (e) { } }, 0);
   }
 
+  function feedAudit() {
+    return { fails: feedFails.slice(-8), at: new Date().toISOString() };
+  }
+  window.PPKFeedAudit = feedAudit;
   window.PPKScanner = { mount: mount, scan: scan, analyze: analyzePair, allowed: allowed, gate: gate, decide: decide, symbols: loadSymbols, last: function () { return lastDecision; } };
   // untuk uji otomatis: bukti bunyi benar-benar diputar (bukan hanya 'ada API audio')
   window.PPKScanFx = {
