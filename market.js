@@ -63,7 +63,7 @@
   function T(id, en) { return isEN() ? en : id; }
 
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1,
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1,
     busy: false, timer: null, mounted: false, err: ''
   };
   var reqSeq = 0;
@@ -218,6 +218,35 @@
       g.fillRect(x - bw / 2, y0, bw, hh);
     });
 
+    // v120: garis tren hasil pemindai (digambar menyeret dari kiri ke kanan)
+    if (state.trends && state.trends.length) {
+      var t00 = view[0].time, t99 = view[view.length - 1].time;
+      var dtv = view.length > 1 ? (t99 - t00) / (view.length - 1) : 300000;
+      var tx = function (t) { return left + step * ((t - t00) / dtv + 0.5); };
+      state.trends.forEach(function (L) {
+        if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return;
+        var slope = (L.p2 - L.p1) / (L.t2 - L.t1);
+        var xa = Math.max(left + 2, tx(L.t1));
+        // garis diteruskan sampai tepi kanan (seperti garis tren di MT5), bukan berhenti di pivot
+        var prog = Math.max(0, Math.min(1, state.trendProg));
+        var xEnd = xa + (right - xa) * prog;
+        var px = function (x) { return y(L.p2 + slope * ((x - tx(L.t2)) / step * dtv)); };
+        var sup = L.kind === 'support';
+        g.save();
+        g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
+        g.strokeStyle = sup ? 'rgba(15,157,88,0.8)' : 'rgba(217,48,37,0.75)';
+        g.lineWidth = 1.8; g.setLineDash([7, 4]);
+        g.beginPath(); g.moveTo(xa, px(xa)); g.lineTo(xEnd, px(xEnd)); g.stroke();
+        g.setLineDash([]);
+        if (prog > 0.98) {
+          g.fillStyle = sup ? 'rgba(15,157,88,.95)' : 'rgba(217,48,37,.9)';
+          g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
+          g.fillText(sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND'), xa + 2, px(xa) + (sup ? 10 : -4));
+        }
+        g.restore();
+      });
+    }
+
     // garis harga terakhir + label
     var last = view[view.length - 1].close, ly = y(last);
     var chg = view[0].open ? (last - view[0].open) / view[0].open * 100 : 0;
@@ -294,14 +323,14 @@
   /* ---------- kendali ---------- */
   function setSym(id) {
     if (state.sym === id) return;
-    state.sym = id; state.offset = 0; state.priceZoom = 1;
+    state.sym = id; state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1;
     paintChips(); cache = {};
     load(true);
   }
   function setTf(id) {
     if (state.tf === id) return;
     state.tf = id;
-    state.offset = 0; state.priceZoom = 1;
+    state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1;
     state.zoom = (id === 'M1' || id === 'M3') ? 90 : 70;
     paintChips();
     load(true);
@@ -475,10 +504,23 @@
     zoomTime: function (f) { zoomTime(f); },
     zoomPrice: function (f) { zoomPrice(f); },
     scanHere: function () { startScan(); },
+    setTrendlines: function (list) {
+      state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
+      state.trendProg = 0;
+      var t0 = Date.now(), dur = 900;
+      (function step() {
+        var k = Math.min(1, (Date.now() - t0) / dur);
+        state.trendProg = k;
+        draw();
+        if (k < 1) requestAnimationFrame(step);
+      })();
+      return state.trends.length;
+    },
+    clearTrendlines: function () { state.trends = []; state.trendProg = 1; draw(); },
     state: function () {
       return {
         sym: state.sym, tf: state.tf, bars: state.bars.length,
-        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), err: state.err
+        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length, err: state.err
       };
     },
     TIMEFRAMES: TFS.map(function (t) { return t.id; }),
