@@ -1867,7 +1867,16 @@
     resetDecision(T('Memindai ' + sym + ' · candle + garis tren…', 'Scanning ' + sym + ' · candles + trendlines…'));
     setStatus(T('Memindai ' + sym + ' …', 'Scanning ' + sym + ' …'));
     hudStart(sym);
-    var riskMoney = Number(($('scanRisk') && $('scanRisk').value) || 0);
+    // v139: risiko uang diambil dari SALDO x %risiko (kartu Saldo & Rem) kalau saldo sudah diisi.
+    // Angka manual di #scanRisk hanya dipakai bila saldo masih kosong.
+    var riskMoney = (function () {
+      try {
+        var g = window.PPKMoney && window.PPKMoney.state ? window.PPKMoney.state() : null;
+        if (g && g.balance > 0 && g.riskUsd > 0) return g.riskUsd;
+      } catch (e) { }
+      return Number(($('scanRisk') && $('scanRisk').value) || 0);
+    })();
+    try { window.PPKScanRiskMoney = riskMoney; } catch (e) { }   // alat audit: risiko USD yang benar-benar dipakai
     loadSymbols().then(function () {
       if (!metaOf(sym)) throw new Error(T('Pair tidak ada di feed. Pakai mode manual di bawah.', 'Pair is not in the feed. Use manual mode below.'));
       // v115: ditarik BERURUTAN (M5 → D1) supaya titik timeframe menyala satu per satu
