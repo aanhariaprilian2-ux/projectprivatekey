@@ -278,39 +278,64 @@
       }
     }
 
-    // v120: garis tren hasil pemindai (digambar menyeret dari kiri ke kanan)
+    // v132: harga terakhir dihitung lebih awal — dipakai label tren untuk menghindar
+    var lastBar = view[view.length - 1];
+    var lastPx = lastBar.close, chg = 0;
+    if (state.offset <= 0) {
+      var tk0 = state.tick || {}, a0 = tickAge();
+      if (isFinite(tk0.mid) && a0 != null && a0 <= 120) lastPx = tk0.mid;
+    }
+    if (view[0].open) chg = (lastPx - view[0].open) / view[0].open * 100;
+    var ly = Math.max(top + 9, Math.min(bottom - 9, y(lastPx)));
+
+    /* v132: garis tren digambar dari swing NYATA lalu diteruskan ke tepi kanan
+       (seperti garis tren MT5). Label ditaruh di ujung kanan supaya tidak menimpa candle. */
     if (state.trends && state.trends.length) {
       var t00 = view[0].time, t99 = view[view.length - 1].time;
       var dtv = view.length > 1 ? (t99 - t00) / (view.length - 1) : 300000;
       var tx = function (t) { return left + step * ((t - t00) / dtv + 0.5); };
+      var prog = Math.max(0, Math.min(1, state.trendProg));
+      var takenX = [ly];                                  // hindari label harga & label lain
       state.trends.forEach(function (L) {
         if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return;
-        var slope = (L.p2 - L.p1) / (L.t2 - L.t1);
-        var xa = Math.max(left + 2, tx(L.t1));
-        // garis diteruskan sampai tepi kanan (seperti garis tren di MT5), bukan berhenti di pivot
-        var prog = Math.max(0, Math.min(1, state.trendProg));
-        var xEnd = xa + (right - xa) * prog;
-        var px = function (x) { return y(L.p2 + slope * ((x - tx(L.t2)) / step * dtv)); };
+        var k = (L.p2 - L.p1) / (L.t2 - L.t1);              // harga per milidetik
+        var priceAtX = function (x) { var t = t00 + ((x - left) / step - 0.5) * dtv; return L.p2 + k * (t - L.t2); };
         var sup = L.kind === 'support';
+        var xa = Math.max(left + 1, Math.min(right, tx(L.t1)));
+        var xEnd = xa + (right - xa) * prog;
         g.save();
         g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.strokeStyle = sup ? 'rgba(15,157,88,0.8)' : 'rgba(217,48,37,0.75)';
-        g.lineWidth = 1.8; g.setLineDash([7, 4]);
-        g.beginPath(); g.moveTo(xa, px(xa)); g.lineTo(xEnd, px(xEnd)); g.stroke();
+        g.strokeStyle = sup ? 'rgba(15,157,88,0.85)' : 'rgba(217,48,37,0.8)';
+        g.lineWidth = 1.9; g.setLineDash([7, 4]); g.lineCap = 'round';
+        g.beginPath(); g.moveTo(xa, y(priceAtX(xa))); g.lineTo(xEnd, y(priceAtX(xEnd))); g.stroke();
         g.setLineDash([]);
-        if (prog > 0.98) {
-          var tlbl = sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND');
-          g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
-          var tlw = g.measureText(tlbl).width + 8;
-          var tlx = Math.max(left + 2, Math.min(right - tlw - 2, xa + 2));
-          var tly = px(xa) + (sup ? 10 : -4);
-          tly = Math.max(top + 10, Math.min(bottom - 2, tly));
-          g.fillStyle = 'rgba(255,255,255,.86)';
-          g.fillRect(tlx - 2, tly - 8, tlw, 10);
-          g.fillStyle = sup ? 'rgba(15,120,68,.98)' : 'rgba(190,40,30,.98)';
-          g.fillText(tlbl, tlx + 2, tly);
+        // titik jangkar di swing yang dipakai
+        if (prog > 0.05) {
+          g.fillStyle = sup ? 'rgba(15,157,88,.95)' : 'rgba(217,48,37,.92)';
+          g.beginPath(); g.arc(xa, y(priceAtX(xa)), 2.2, 0, Math.PI * 2); g.fill();
         }
         g.restore();
+        if (prog > 0.96) {
+          // label di ujung kanan garis, dijepit di dalam plot & tidak menimpa label lain
+          g.font = '800 7px ui-monospace,monospace';
+          var txt = sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND');
+          var lw2 = g.measureText(txt).width + 8;
+          var lx2 = right - lw2 - 1;
+          var lpy = Math.max(top + 7, Math.min(bottom - 2, y(priceAtX(right)) - 5));
+          for (var guard = 0; guard < 6; guard++) {
+            var hit = false;
+            takenX.forEach(function (oy) { if (Math.abs(oy - (lpy - 3)) < 12) hit = true; });
+            if (!hit) break;
+            lpy = lpy + 13 > bottom - 2 ? lpy - 13 : lpy + 13;
+          }
+          lpy = Math.max(top + 7, Math.min(bottom - 2, lpy));
+          takenX.push(lpy - 3);
+          g.fillStyle = sup ? 'rgba(15,157,88,.92)' : 'rgba(217,48,37,.9)';
+          if (g.roundRect) { g.beginPath(); g.roundRect(lx2, lpy - 7.5, lw2, 10, 3); g.fill(); }
+          else g.fillRect(lx2, lpy - 7.5, lw2, 10);
+          g.fillStyle = '#fff'; g.textAlign = 'center';
+          g.fillText(txt, lx2 + lw2 / 2, lpy);
+        }
       });
     }
 
@@ -356,14 +381,7 @@
     }
 
     // garis harga terakhir + label  (v130: = harga tick live, dijepit di dalam chart)
-    var lastBar = view[view.length - 1];
-    var last = lastBar.close, chg = 0;
-    if (state.offset <= 0) {
-      var tkNow = state.tick || {}, aNow = tickAge();
-      if (isFinite(tkNow.mid) && aNow != null && aNow <= 120) last = tkNow.mid;   // selalu harga sekarang
-    }
-    if (view[0].open) chg = (last - view[0].open) / view[0].open * 100;
-    var ly = Math.max(top + 9, Math.min(bottom - 9, y(last)));
+    var last = lastPx;
     state.drawn = { price: last, live: !!lastBar.live, at: Date.now(), hi: pb.hi, lo: pb.lo, plotTop: top, plotBottom: bottom, y: ly };
     g.strokeStyle = 'rgba(30,136,229,0.85)'; g.setLineDash([4, 4]);
     g.beginPath(); g.moveTo(left, ly); g.lineTo(right, ly); g.stroke(); g.setLineDash([]);
