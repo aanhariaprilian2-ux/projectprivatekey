@@ -63,7 +63,7 @@
   function T(id, en) { return isEN() ? en : id; }
 
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1,
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, scan: { on: false, prog: 0, dir: 1, raf: 0 },
     busy: false, timer: null, mounted: false, err: ''
   };
   var reqSeq = 0;
@@ -217,6 +217,47 @@
       var y0 = Math.min(yo, yc), hh = Math.max(1.2, Math.abs(yc - yo));
       g.fillRect(x - bw / 2, y0, bw, hh);
     });
+
+    // v124: SCAN CANDLE — penanda berjalan mengikuti CANDLE satu per satu (bukan garis layar)
+    if (state.scan && state.scan.on) {
+      var nScan = view.length;
+      if (nScan > 2) {
+        var pi = Math.max(0, Math.min(nScan - 1, Math.round(state.scan.prog * (nScan - 1))));
+        var cx = function (i2) { return left + step * (i2 + 0.5); };
+        // jejak pola harga yang sudah dipindai
+        g.save();
+        g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
+        g.strokeStyle = 'rgba(251,191,36,.85)'; g.lineWidth = 1.6; g.setLineDash([]);
+        g.beginPath();
+        for (var si = 0; si <= pi; si++) {
+          var yy = y(view[si].close);
+          if (si === 0) g.moveTo(cx(si), yy); else g.lineTo(cx(si), yy);
+        }
+        g.stroke();
+        // garis bantu tipis di candle yang sedang dipindai
+        var mx = cx(pi), my = y(view[pi].close);
+        g.strokeStyle = 'rgba(251,191,36,.45)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(mx, top); g.lineTo(mx, bottom); g.stroke();
+        g.setLineDash([]);
+        // sorotan candle aktif
+        var bwS = Math.max(3, Math.min(14, step * 0.8));
+        g.strokeStyle = 'rgba(232,163,61,.95)'; g.lineWidth = 1.4;
+        g.strokeRect(mx - bwS / 2, y(view[pi].high) - 2, bwS, Math.max(4, y(view[pi].low) - y(view[pi].high) + 4));
+        // titik + cincin berdenyut
+        var pulse = 6 + 5 * (0.5 + 0.5 * Math.sin(Date.now() / 220));
+        g.fillStyle = 'rgba(251,191,36,.22)';
+        g.beginPath(); g.arc(mx, my, pulse, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#fbbf24';
+        g.beginPath(); g.arc(mx, my, 3.2, 0, Math.PI * 2); g.fill();
+        g.restore();
+        // label kecil menempel pada candle yang sedang dipindai
+        g.save(); g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
+        g.fillStyle = 'rgba(138,97,0,.95)'; g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
+        var lbl = T('PINDAI CANDLE ' + (pi + 1) + '/' + nScan, 'CANDLE SCAN ' + (pi + 1) + '/' + nScan);
+        g.fillText(lbl, Math.min(right - 90, mx + 7), Math.max(top + 9, my - 8));
+        g.restore();
+      }
+    }
 
     // v120: garis tren hasil pemindai (digambar menyeret dari kiri ke kanan)
     if (state.trends && state.trends.length) {
@@ -504,6 +545,29 @@
     zoomTime: function (f) { zoomTime(f); },
     zoomPrice: function (f) { zoomPrice(f); },
     scanHere: function () { startScan(); },
+    candleScanStart: function (ms) {
+      if (!state.scan) state.scan = { on: false, prog: 0, dir: 1, raf: 0 };
+      var sc = state.scan;
+      sc.on = true; sc.prog = 0; sc.dir = 1;
+      var dur = Math.max(1200, Number(ms) || 9000);
+      var t0 = performance.now();
+      if (sc.raf) cancelAnimationFrame(sc.raf);
+      (function step(now) {
+        if (!sc.on) return;
+        var k = Math.min(1, (now - t0) / dur);
+        sc.prog = k < 0.5 ? k * 2 : (1 - k) * 2;   // bolak-balik: kiri → kanan → kiri
+        draw();
+        if (k < 1) sc.raf = requestAnimationFrame(step); else { sc.on = false; sc.raf = 0; draw(); }
+      })(t0);
+      return true;
+    },
+    candleScanStop: function () {
+      if (!state.scan) return false;
+      state.scan.on = false;
+      if (state.scan.raf) { cancelAnimationFrame(state.scan.raf); state.scan.raf = 0; }
+      draw();
+      return true;
+    },
     setTrendlines: function (list) {
       state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
       state.trendProg = 0;
@@ -520,7 +584,7 @@
     state: function () {
       return {
         sym: state.sym, tf: state.tf, bars: state.bars.length,
-        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length, err: state.err
+        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length, scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
       };
     },
     TIMEFRAMES: TFS.map(function (t) { return t.id; }),
