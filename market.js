@@ -63,7 +63,7 @@
   function T(id, en) { return isEN() ? en : id; }
 
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, scan: { on: false, prog: 0, dir: 1, raf: 0 },
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
     busy: false, timer: null, mounted: false, err: ''
   };
   var reqSeq = 0;
@@ -323,6 +323,50 @@
     paintHead(last, chg);
   }
 
+  /* ---------- v129: harga TICK live (bukan cuma candle tertutup) ----------
+     Chart sebelumnya hanya menggambar candle tertutup, jadi angka kepala chart bisa
+     ketinggalan 1-3 menit. Sekarang kepala chart memakai quote tick dari feed
+     (umur tick ditampilkan), dan angka ini juga dipakai kartu keputusan. */
+  var FEED_BASE = 'https://biquote.io/api';
+  function tickAge() {
+    var tk = state.tick || {};
+    if (!tk.at) return null;
+    return Math.max(0, Math.round((Date.now() - tk.at) / 1000));
+  }
+  function pollTick() {
+    var sym = state.sym;
+    var url = FEED_BASE + '/' + encodeURIComponent(sym) + '?allowStale=false&t=' + Date.now();
+    fetch(url, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (j) {
+        if (state.sym !== sym) return;
+        var mid = Number(j && j.mid);
+        if (!isFinite(mid) || mid <= 0) return;
+        state.tick = { mid: mid, bid: Number(j.bid), ask: Number(j.ask), at: Date.now() };
+        draw();
+        paintTickAge();
+      })
+      .catch(function () { });
+  }
+  function paintTickAge() {
+    var el = $('mkTick');
+    if (!el) return;
+    var a = tickAge();
+    if (a == null) { el.textContent = ''; return; }
+    el.textContent = T(a + 's lalu', a + 's ago');
+    el.className = 'mk-tick' + (a <= 30 ? ' ok' : a <= 120 ? ' warn' : ' bad');
+  }
+  var tickTimer = 0;
+  function startTick() {
+    if (tickTimer) return;
+    pollTick();
+    tickTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (!$('mkCard')) return;
+      pollTick();
+    }, 5000);
+  }
+
   function digitsOf() {
     var s = state.sym;
     if (s === 'XAUUSD') return 2;
@@ -348,7 +392,9 @@
   function paintHead(last, chg) {
     var p = $('mkPrice'), c = $('mkChange'), s = $('mkSymLabel'), t = $('mkTfLabel'), m = $('mkMeta');
     var bars = state.bars;
-    var price = isFinite(last) ? last : (bars.length ? bars[bars.length - 1].close : NaN);
+    var tk = state.tick || {};
+    var liveOk = isFinite(tk.mid) && tk.at && (Date.now() - tk.at) < 120000;
+    var price = liveOk ? tk.mid : (isFinite(last) ? last : (bars.length ? bars[bars.length - 1].close : NaN));
     if (p) p.textContent = fmt(price, digitsOf());
     if (c) {
       var v = isFinite(chg) ? chg : 0;
@@ -372,7 +418,7 @@
   /* ---------- kendali ---------- */
   function setSym(id) {
     if (state.sym === id) return;
-    state.sym = id; state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1;
+    state.sym = id; state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1; state.tick = { mid: null, bid: null, ask: null, at: 0 };
     paintChips(); cache = {};
     load(true);
   }
@@ -533,6 +579,7 @@
       });
     }
     bindChart();
+    startTick();
     paintChips();
     draw();
     load(false);
@@ -576,6 +623,12 @@
       draw();
       return true;
     },
+    tick: function () {
+      var a = tickAge();
+      return { sym: state.sym, mid: state.tick && state.tick.mid, bid: state.tick && state.tick.bid,
+        ask: state.tick && state.tick.ask, ageSec: a, fresh: a != null && a <= 120 };
+    },
+    refreshTick: pollTick,
     setTrendlines: function (list) {
       state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
       state.trendProg = 0;
