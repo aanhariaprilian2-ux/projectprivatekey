@@ -227,7 +227,7 @@
         // jejak pola harga yang sudah dipindai
         g.save();
         g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.strokeStyle = 'rgba(251,191,36,.85)'; g.lineWidth = 1.6; g.setLineDash([]);
+        g.strokeStyle = 'rgba(232,163,61,.62)'; g.lineWidth = 1.25; g.setLineDash([]);
         g.beginPath();
         for (var si = 0; si <= pi; si++) {
           var yy = y(view[si].close);
@@ -236,25 +236,33 @@
         g.stroke();
         // garis bantu tipis di candle yang sedang dipindai
         var mx = cx(pi), my = y(view[pi].close);
-        g.strokeStyle = 'rgba(251,191,36,.45)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.strokeStyle = 'rgba(232,163,61,.34)'; g.lineWidth = 1; g.setLineDash([3, 3]);
         g.beginPath(); g.moveTo(mx, top); g.lineTo(mx, bottom); g.stroke();
         g.setLineDash([]);
         // sorotan candle aktif
         var bwS = Math.max(3, Math.min(14, step * 0.8));
-        g.strokeStyle = 'rgba(232,163,61,.95)'; g.lineWidth = 1.4;
+        g.strokeStyle = 'rgba(232,163,61,.8)'; g.lineWidth = 1.2;
         g.strokeRect(mx - bwS / 2, y(view[pi].high) - 2, bwS, Math.max(4, y(view[pi].low) - y(view[pi].high) + 4));
         // titik + cincin berdenyut
-        var pulse = 6 + 5 * (0.5 + 0.5 * Math.sin(Date.now() / 220));
-        g.fillStyle = 'rgba(251,191,36,.22)';
+        var pulse = 5 + 4 * (0.5 + 0.5 * Math.sin(Date.now() / 240));
+        g.fillStyle = 'rgba(251,191,36,.16)';
         g.beginPath(); g.arc(mx, my, pulse, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#fbbf24';
-        g.beginPath(); g.arc(mx, my, 3.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#f0a825';
+        g.beginPath(); g.arc(mx, my, 2.6, 0, Math.PI * 2); g.fill();
         g.restore();
-        // label kecil menempel pada candle yang sedang dipindai
+        // label kecil dengan latar bulat supaya terbaca di atas candle
         g.save(); g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.fillStyle = 'rgba(138,97,0,.95)'; g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
+        g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
         var lbl = T('PINDAI CANDLE ' + (pi + 1) + '/' + nScan, 'CANDLE SCAN ' + (pi + 1) + '/' + nScan);
-        g.fillText(lbl, Math.min(right - 90, mx + 7), Math.max(top + 9, my - 8));
+        var lw = g.measureText(lbl).width + 10, lh = 13;
+        var lx = Math.max(left + 1, Math.min(right - lw - 1, mx - lw / 2));
+        var ly = my - 9 - lh < top + 2 ? my + 10 : my - 9 - lh;
+        g.fillStyle = 'rgba(255,248,232,.96)';
+        g.strokeStyle = 'rgba(232,163,61,.55)'; g.lineWidth = 1;
+        if (g.roundRect) { g.beginPath(); g.roundRect(lx, ly, lw, lh, 5); g.fill(); g.stroke(); }
+        else { g.fillRect(lx, ly, lw, lh); g.strokeRect(lx, ly, lw, lh); }
+        g.fillStyle = 'rgba(150,104,0,.98)';
+        g.fillText(lbl, lx + 5, ly + 9.4);
         g.restore();
       }
     }
