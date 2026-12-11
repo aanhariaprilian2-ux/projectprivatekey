@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v124 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v125 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v124 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v125 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,18 +235,18 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v124: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v125: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v124: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v125: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
-    /* v124 · MARKET — chart live 6 instrumen × 12 timeframe */
+    /* v125 · MARKET — chart live 6 instrumen × 12 timeframe */
     .mk-card{padding:0 0 10px;overflow:hidden}
     .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
     .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
@@ -276,7 +276,7 @@
     .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
     #mkState{color:#d93025}
     #mkState:empty{display:none}
-    /* ---------- v124: kartu KEPUTUSAN ENTRY ---------- */
+    /* ---------- v125: kartu KEPUTUSAN ENTRY ---------- */
     .dc-card{margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(13,99,201,.16);background:linear-gradient(180deg,#ffffff,#f6faff)}
     .mk-card .dc-card{margin:4px 10px 10px;padding:13px 12px 11px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
     .dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -337,7 +337,7 @@
     .sc-hud.in-chart .sc-hud-line,.sc-hud.in-chart .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-chart .sc-hud-msg{left:10px;right:auto;top:auto;bottom:44px;max-width:64%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.86);border-radius:7px;padding:3px 6px;box-shadow:0 4px 12px rgba(9,32,63,.10)}
-    /* v124 · radar mesin scanner */
+    /* v125 · radar mesin scanner */
     .scan-head-right{display:flex;align-items:center;gap:7px}
     .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
     .scan-sound[aria-pressed="false"]{opacity:.45}
@@ -351,7 +351,7 @@
     .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
     .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
     @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-    /* ---------- v124: animasi pindai (dua sapuan: candle + garis tren) ---------- */
+    /* ---------- v125: animasi pindai (dua sapuan: candle + garis tren) ---------- */
     .sc-hud-beam2{position:absolute;top:0;bottom:0;width:22vw;max-width:170px;left:2%;transform:translateX(-50%);
       background:linear-gradient(90deg,rgba(232,163,61,0) 0%,rgba(232,163,61,.07) 35%,rgba(251,191,36,.16) 50%,rgba(232,163,61,.07) 65%,rgba(232,163,61,0) 100%);
       animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;filter:blur(.5px)}
@@ -431,7 +431,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v124 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v125 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -926,6 +926,177 @@
       .copy-btn,.signal-disclaimer,.signal-sens button,.signal-sens small{font-size:9.5px}
       .levels .level-label,.levels small,.levels .level-hint,.signal-history-item p{font-size:9px}
     }
+      /* ============================================================
+       v125 — LAPISAN RAPI (presisi & enak dipandang)
+       Hanya tampilan: ukuran, jarak, warna, perataan. Tidak mengubah logika.
+       ============================================================ */
+    :root{
+      --r-card:16px; --r-inner:11px; --r-chip:9px;
+      --ink-1:#0d2136; --ink-2:#31506e; --ink-3:#6d8399; --ink-4:#93a6ba;
+      --hair:rgba(13,64,120,.10); --hair-2:rgba(13,64,120,.055);
+      --shadow-card:0 10px 28px rgba(9,32,63,.09), 0 1px 0 rgba(255,255,255,.7) inset;
+    }
+
+    /* ---------- dasar ---------- */
+    body{letter-spacing:.002em}
+    .app{padding:16px 14px 30px}
+    .card,article.card{border-radius:var(--r-card);border:1px solid var(--hair);box-shadow:var(--shadow-card);background:linear-gradient(180deg,#ffffff,#fcfdff)}
+    .section-title,.bd-head span,.sc-head span{letter-spacing:.13em}
+    b,strong,.hero-value,.dc-side,.dc-levels b,.sc-table td.n,.diag-row b,.bd-line b,.bd-line span:nth-child(2){
+      font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
+    }
+
+    /* ---------- baris tombol atas ---------- */
+    .utility-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 0 12px}
+    .small-btn{height:30px;padding:0 11px;border-radius:var(--r-chip);font-size:9.5px;font-weight:800;letter-spacing:.02em;
+      border:1px solid var(--hair);background:#fff;color:#33507a;box-shadow:0 1px 2px rgba(9,32,63,.04);display:inline-flex;align-items:center;gap:6px;transition:border-color .16s,color .16s,box-shadow .16s}
+    .small-btn:hover{border-color:rgba(13,99,201,.32);color:#0d63c9;box-shadow:0 2px 8px rgba(13,99,201,.10)}
+    .small-btn.ai-open{color:#0d63c9;border-color:rgba(13,99,201,.28);background:rgba(13,99,201,.045)}
+    .warning{border-radius:var(--r-inner);border:1px solid rgba(13,99,201,.14);background:rgba(13,99,201,.035);font-size:9.5px;line-height:1.6;color:#40628c;padding:10px 12px;margin:0 0 12px}
+
+    /* ---------- kartu ringkasan (hero) ---------- */
+    .hero-grid{gap:8px;margin-bottom:10px}
+    .hero-tile{padding:11px 12px 11px 13px;border-radius:var(--r-inner);border:1px solid var(--hair);background:#fff;box-shadow:0 1px 2px rgba(9,32,63,.04)}
+    .hero-tile:before{width:3px;border-radius:3px 0 0 3px;opacity:.9}
+    .hero-label{font-size:8px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:2px}
+    .hero-value{margin-top:6px;font-size:16px;line-height:1.05;color:var(--ink-1)}
+    .hero-sub{margin-top:5px;font-size:8.5px;color:var(--ink-3);line-height:1.35}
+    @media(max-width:520px){.hero-value{font-size:15px}}
+
+    /* ---------- KENAPA BELUM ADA SINYAL ---------- */
+    .diag-box{margin-top:10px;padding:0;border:1px solid var(--hair);border-radius:14px;background:#fff;overflow:hidden}
+    .diag-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 13px 9px;
+      font:800 9px/1 var(--mono);letter-spacing:.13em;color:#0d63c9;background:rgba(13,99,201,.045);border-bottom:1px solid var(--hair)}
+    .diag-head span{font:700 8.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink-3)}
+    .diag-row{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:10px;padding:7.5px 13px;border-bottom:1px solid var(--hair-2)}
+    .diag-row:last-of-type{border-bottom:0}
+    .diag-row span{font-size:9.5px;color:var(--ink-2);line-height:1.35}
+    .diag-row b{font:800 9.5px/1.2 var(--mono);text-align:right;white-space:nowrap}
+    .diag-row b.ok{color:#0f9d58}
+    .diag-row b.wait{color:#7d93a9}
+    .diag-row b.bad{color:#d93025}
+    .diag-blocker{display:flex;gap:8px;margin:10px 13px 13px;padding:9px 11px;border-radius:var(--r-inner);
+      border:1px solid rgba(217,48,37,.22);background:rgba(217,48,37,.055);color:#a3261e;font-size:9.5px;line-height:1.55;font-weight:650}
+    .diag-ok{display:flex;gap:8px;margin:10px 13px 13px;padding:9px 11px;border-radius:var(--r-inner);
+      border:1px solid rgba(13,99,201,.16);background:rgba(13,99,201,.04);color:#40628c;font-size:9.5px;line-height:1.55}
+
+    /* ---------- PER JENIS SINYAL ---------- */
+    .breakdown{padding:13px 14px}
+    .bd-head{padding-bottom:8px;border-bottom:1px solid var(--hair);margin-bottom:2px}
+    .bd-head b{font-size:11px;font-weight:850;color:var(--ink-1)}
+    .bd-line{display:grid;grid-template-columns:1fr 46px 62px 58px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--hair-2);font-size:10px}
+    .bd-line:last-child{border-bottom:0}
+    .bd-line span:first-child{font-weight:800;color:var(--ink-2);letter-spacing:.04em;font-size:9.5px}
+    .bd-line span:nth-child(2){text-align:right;color:var(--ink-3);font:800 10px var(--mono)}
+    .bd-line b{text-align:right;font:800 10.5px var(--mono);color:var(--ink-1)}
+    .bd-line b.up{color:#0f9d58}.bd-line b.down{color:#d93025}
+    .bd-line .muted{text-align:right;color:var(--ink-4);font:700 9px var(--mono)}
+
+    /* ---------- tabel hasil scanner ---------- */
+    .sc-table{width:100%;border-collapse:separate;border-spacing:0;font-size:9.5px}
+    .sc-table thead th{position:sticky;top:0;background:#f5f9ff;color:var(--ink-3);font:800 7.5px/1 var(--mono);letter-spacing:.11em;
+      text-transform:uppercase;padding:7px 8px;text-align:left;border-bottom:1px solid var(--hair);white-space:nowrap}
+    .sc-table tbody td{padding:7px 8px;border-bottom:1px solid var(--hair-2);color:var(--ink-2);vertical-align:middle}
+    .sc-table tbody tr:nth-child(even) td{background:rgba(13,99,201,.018)}
+    .sc-table tbody tr:last-child td{border-bottom:0}
+    .sc-table td.n{text-align:right;font:800 9.5px var(--mono);color:var(--ink-1)}
+    .sc-table td small{color:var(--ink-4);font-size:8px;font-weight:700}
+    .sc-table .up{color:#0f9d58;font-weight:850}.sc-table .dn{color:#d93025;font-weight:850}.sc-table .fl{color:#8a9bb1;font-weight:850}
+    .sc-card{border-radius:14px}
+    .sc-head{padding:11px 13px 9px;border-bottom:1px solid var(--hair);background:rgba(13,99,201,.03)}
+    .sc-head b{font-size:10.5px;letter-spacing:.06em;color:var(--ink-1)}
+    .sc-head span{font:700 8px var(--mono);color:var(--ink-3)}
+    .sc-reasons{margin:9px 13px 12px;padding-left:14px;font-size:9px;line-height:1.6;color:var(--ink-3)}
+    .sc-conf{margin:10px 13px 12px}
+    .sc-conf-score{font:850 15px var(--mono);color:var(--ink-1)}
+    .sc-conf-bar{height:5px;border-radius:999px;background:rgba(13,99,201,.1);overflow:hidden}
+    .sc-conf-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#0d63c9,#34d399)}
+    .sc-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 13px}
+    .sc-levels>div{background:#f6faff;border:1px solid var(--hair);border-radius:9px;padding:7px 8px}
+    .sc-levels span{font:800 7px var(--mono);letter-spacing:.1em;color:var(--ink-4)}
+    .sc-levels b{display:block;margin-top:3px;font:800 11px var(--mono);color:var(--ink-1)}
+    .sc-plan{border-radius:14px}
+    .sc-plan-top{padding:11px 13px 9px;border-bottom:1px solid var(--hair);background:rgba(13,99,201,.03)}
+    .sc-plan-sym{font:850 12px var(--mono);color:var(--ink-1);letter-spacing:.04em}
+    .sc-plan-price{font:700 8.5px var(--mono);color:var(--ink-3);margin-top:2px}
+    .sc-plan-bias{font:700 8.5px var(--mono);color:var(--ink-3)}
+
+    /* ---------- kartu Market & keputusan ---------- */
+    .mk-card{padding:12px 0 4px}
+    .mk-top{padding:0 14px 8px}
+    .mk-id b{font-size:15px;letter-spacing:.03em}
+    .mk-num b{font-size:21px;letter-spacing:-.02em}
+    .mk-syms,.mk-tfs{padding-left:12px;padding-right:12px}
+    .mk-wrap{margin:8px 12px 0;border-radius:14px;border:1px solid var(--hair);box-shadow:inset 0 0 0 1px rgba(255,255,255,.6)}
+    .mk-foot{padding:7px 14px 0;font-size:8.5px;color:var(--ink-3)}
+    .mk-scanline{padding:8px 14px 0;font-size:9px;line-height:1.45;color:#0b7a45}
+    .dc-card{border-radius:14px;border:1px solid var(--hair);box-shadow:none;background:linear-gradient(180deg,#fbfdff,#f6faff)}
+    .mk-card .dc-card{margin:8px 12px 8px}
+    .dc-kicker{font-size:9px;letter-spacing:.13em;color:#0d63c9}
+    .dc-sym{font-size:8.5px;color:var(--ink-3)}
+    .dc-side{font-size:24px}
+    .dc-risk{font-size:8px;padding:3.5px 8px;letter-spacing:.09em}
+    .dc-risk-num{font-size:7.5px;color:var(--ink-4)}
+    .dc-action{font-size:11.5px;padding:8px 10px;border-radius:10px;line-height:1.3}
+    .dc-level-tag{font-size:7.5px;color:var(--ink-4);margin:-2px 0 5px}
+    .dc-levels{gap:6px}
+    .dc-levels>div{padding:7px 8px;border-radius:9px;border:1px solid var(--hair);background:#fff}
+    .dc-levels span{font-size:7px;letter-spacing:.1em;color:var(--ink-4);margin-bottom:3px}
+    .dc-levels b{font-size:11.5px}
+    .dc-meta{font-size:8px;gap:8px;color:var(--ink-3);margin-bottom:7px}
+    .dc-conf-bar{height:4px;margin-bottom:9px}
+    .dc-meters{gap:7px}
+    .dc-meter{padding:7px 9px;border-radius:9px;border:1px solid var(--hair);background:#fff}
+    .dc-meter-top{font-size:8px;letter-spacing:.07em;color:var(--ink-3);margin-bottom:5px}
+    .dc-meter-top b{font-size:8.5px}
+    .dc-meter-bar{height:4px}
+    .dc-trend-line{font-size:7.5px;margin-top:4px;color:var(--ink-4)}
+    .dc-why{font-size:8px;line-height:1.55;color:var(--ink-3);margin-top:8px}
+
+    /* ---------- scanner: HUD & radar dibuat lebih tenang ---------- */
+    .sc-hud-pill{gap:7px;padding:7px 11px 8px 9px;border-radius:999px;background:rgba(8,30,26,.86);
+      border:1px solid rgba(52,211,153,.34);box-shadow:0 10px 26px rgba(0,0,0,.30),0 0 0 1px rgba(52,211,153,.10) inset}
+    .sc-hud-label{font:800 8.5px/1 var(--mono);letter-spacing:.08em;color:#d1fae5;max-width:88px}
+    .sc-hud-pct{font:800 8.5px/1 var(--mono);color:#6ee7b7}
+    .sc-hud-dots{gap:3px}
+    .sc-hud-dots .sc-tf{width:5px;height:5px;border-radius:50%;background:rgba(167,243,208,.22)}
+    .sc-hud-dots .sc-tf.ok{background:#34d399;box-shadow:0 0 5px rgba(52,211,153,.55)}
+    .sc-hud-dots .sc-tf.bad{background:#f87171}
+    .sc-hud-dots .sc-tf.on{background:#a7f3d0;animation:scDotPulse 1.1s ease-in-out infinite}
+    @keyframes scDotPulse{0%,100%{opacity:.45;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+    .sc-hud-dual{gap:2px}
+    .sc-hud-dual b{font:800 6.5px/1 var(--mono);padding:2.5px 5px;border-radius:5px;letter-spacing:.05em}
+    .sc-hud-dual b.on{color:#0b3d2c;background:rgba(52,211,153,.85)}
+    .sc-hud-dual b.on:last-child{color:#4a3200;background:rgba(251,191,36,.85)}
+    .sc-hud-dual b:not(.on){color:rgba(209,250,229,.5);background:rgba(255,255,255,.08)}
+    .sc-hud-ring{width:13px;height:13px;border-width:1.5px}
+    .sc-hud-msg{font:700 8.5px/1.45 var(--mono)}
+    .sc-hud.in-chart .sc-hud-msg{background:rgba(255,255,255,.94);border:1px solid rgba(15,157,88,.14);color:#0b7a45;border-radius:7px;padding:2.5px 6px;font-size:8px;line-height:1.4;max-width:52%;bottom:38px;box-shadow:0 3px 10px rgba(9,32,63,.08)}
+    .sc-hud.in-chart .sc-hud-beam{width:26%;max-width:26%;opacity:.5}
+    .sc-hud.in-chart .sc-hud-line{opacity:.8}
+    .sc-hud.in-chart .sc-radar .beam{opacity:.45}
+    .sc-hud-beam{opacity:.75}
+    .sc-hud-line{opacity:.85}
+    .sc-radar .beam{opacity:.55}
+    .sc-radar .rings{opacity:.6}
+    .sc-radar .pulse{border-color:rgba(52,211,153,.38);border-width:1px}
+    .sc-radar .tr-line{height:1.5px;opacity:.85}
+    .sc-radar .trendsweep{width:1.5px;box-shadow:0 0 10px 2px rgba(251,191,36,.28)}
+    .sc-radar{border-radius:14px}
+
+    /* ---------- tab bar ---------- */
+    .tabbar{border-radius:18px;border:1px solid var(--hair);box-shadow:0 -6px 24px rgba(9,32,63,.10)}
+    .tab{padding:6px 2px;font-size:8.5px;border-radius:12px;transition:color .16s,background .16s}
+    .tab.active{background:rgba(13,99,201,.07)}
+    .tab-ico{font-size:14px;line-height:1}
+
+    /* ---------- pemadatan layar kecil ---------- */
+    @media (max-width:400px){
+      .dc-levels b{font-size:11px}
+      .diag-row{padding:7px 12px}
+      .bd-line{grid-template-columns:1fr 42px 56px 52px;gap:6px}
+    }
+
   </style>
 </head>
 <body>
@@ -1035,7 +1206,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v124</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v125</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1564,7 +1735,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v124</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v125</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4229,7 +4400,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v124: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v125: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4271,8 +4442,8 @@ let zoneSignalState = null;
   <script src="features.js"></script>
   <script src="views.js"></script>
   <script src="news.js"></script>
-  <script src="market.js?v=124"></script>
-  <script src="scanner.js?v=124"></script>
+  <script src="market.js?v=125"></script>
+  <script src="scanner.js?v=125"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
@@ -4659,7 +4830,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v124: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v125: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
