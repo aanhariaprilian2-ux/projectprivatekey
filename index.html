@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v131 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v132 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v131 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v132 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,18 +235,18 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v131: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v132: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v131: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v132: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
-    /* v131 · MARKET — chart live 6 instrumen × 12 timeframe */
+    /* v132 · MARKET — chart live 6 instrumen × 12 timeframe */
     .mk-card{padding:0 0 10px;overflow:hidden}
     .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
     .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
@@ -276,7 +276,7 @@
     .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
     #mkState{color:#d93025}
     #mkState:empty{display:none}
-    /* ---------- v131: kartu KEPUTUSAN ENTRY ---------- */
+    /* ---------- v132: kartu KEPUTUSAN ENTRY ---------- */
     .dc-card{margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(13,99,201,.16);background:linear-gradient(180deg,#ffffff,#f6faff)}
     .mk-card .dc-card{margin:4px 10px 10px;padding:13px 12px 11px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
     .dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -340,7 +340,7 @@
     .sc-hud.in-chart .sc-hud-line,.sc-hud.in-chart .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-chart .sc-hud-msg{left:10px;right:auto;top:auto;bottom:44px;max-width:64%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.86);border-radius:7px;padding:3px 6px;box-shadow:0 4px 12px rgba(9,32,63,.10)}
-    /* v131 · zona entry + skala risiko LOW / MID / HIGH */
+    /* v132 · zona entry + skala risiko LOW / MID / HIGH */
     .dc-risk-scale{display:flex;gap:3px;margin-top:1px}
     .dc-risk-scale span{font:800 6.5px/1 var(--mono);letter-spacing:.06em;color:#b9c6d6;border:1px solid rgba(13,99,201,.14);border-radius:5px;padding:2px 4px}
     .dc-risk-scale span.on-low{color:#0b7a45;border-color:rgba(15,157,88,.5);background:rgba(15,157,88,.14)}
@@ -357,7 +357,7 @@
     .dc-zone-state.bad{color:#b3261e;border-color:rgba(217,48,37,.45);background:rgba(217,48,37,.1)}
     .dc-zone-sub{margin-top:5px;font:700 8px/1.35 var(--mono);color:#6b7f99}
     @media(max-width:430px){.dc-zone-range{font-size:12px}.dc-zone-sub{font-size:7.5px}}
-    /* v131 · radar mesin scanner */
+    /* v132 · radar mesin scanner */
     .scan-head-right{display:flex;align-items:center;gap:7px}
     .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
     .scan-sound[aria-pressed="false"]{opacity:.45}
@@ -371,7 +371,7 @@
     .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
     .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
     @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-    /* ---------- v131: animasi pindai (dua sapuan: candle + garis tren) ---------- */
+    /* ---------- v132: animasi pindai (dua sapuan: candle + garis tren) ---------- */
     .sc-hud-beam2{position:absolute;top:0;bottom:0;width:22vw;max-width:170px;left:2%;transform:translateX(-50%);
       background:linear-gradient(90deg,rgba(232,163,61,0) 0%,rgba(232,163,61,.07) 35%,rgba(251,191,36,.16) 50%,rgba(232,163,61,.07) 65%,rgba(232,163,61,0) 100%);
       animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;filter:blur(.5px)}
@@ -451,7 +451,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v131 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v132 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -485,13 +485,24 @@
     /* v105 — menu akun (dropdown) + tool baru, tema biru-putih JM */
     .acct-wrap{position:relative}
     .acct-btn{min-width:38px;font-size:14px;line-height:1;padding:8px 10px}
-    .acct-menu{position:fixed;top:64px;right:14px;z-index:60;width:min(88vw,310px);max-height:78vh;overflow:auto;
+    .acct-menu{position:fixed;top:64px;right:14px;z-index:60;width:min(88vw,310px);max-height:min(78vh,calc(100vh - 130px));overflow:auto;overscroll-behavior:contain;outline:none;
       border:1px solid rgba(13,99,201,.22);border-radius:16px;background:#fff;box-shadow:0 22px 60px rgba(9,40,80,.22);padding:6px}
-    .acct-head{padding:11px 12px 10px;border-bottom:1px solid rgba(13,99,201,.12);margin-bottom:5px}
-    .acct-head b{display:block;color:#0f2a4a;font-size:13px;font-weight:850}
-    .acct-head small{display:block;color:#7f92a8;font-size:10px;margin-top:2px}
-    .acct-item{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:0;border-radius:11px;background:transparent;
-      color:#17324f;font-size:12.5px;font-weight:750;text-align:left}
+    /* v132 · menu: kepala ber-avatar + kelompok + baris rapat */
+    .acct-head{display:flex;align-items:center;gap:10px;padding:10px 10px 11px;border-bottom:1px solid rgba(13,99,201,.12);margin-bottom:4px}
+    .acct-ava{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+      background:linear-gradient(160deg,#1e88e5,#0b5cad);color:#fff;font:900 14px/1 var(--sans);letter-spacing:0;
+      box-shadow:0 6px 14px rgba(13,99,201,.28)}
+    .acct-id{min-width:0;flex:1 1 auto}
+    .acct-head b{display:block;color:#0f2a4a;font-size:12.5px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .acct-head small{display:block;color:#7f92a8;font-size:9.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .acct-close{flex:0 0 auto;width:26px;height:26px;border:1px solid rgba(13,99,201,.16);border-radius:9px;background:#fff;color:#5b7391;font:800 11px/1 var(--sans)}
+    .acct-sec{padding:9px 10px 4px;font:800 8px/1 var(--mono);letter-spacing:.12em;color:#93a6bd}
+    .acct-sec:first-of-type{padding-top:4px}
+    .acct-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:10px;background:transparent;
+      color:#17324f;font-size:12px;font-weight:750;text-align:left}
+    .acct-item.danger{color:#b3261e}
+    .acct-item.danger i{color:#d93025}
+    .acct-item.danger:hover{background:rgba(217,48,37,.08)}
     .acct-item:hover{background:rgba(13,99,201,.08)}
     .acct-item:focus{outline:none}
     .acct-item:focus-visible{background:rgba(13,99,201,.10);box-shadow:inset 0 0 0 2px rgba(13,99,201,.45)}
@@ -531,12 +542,22 @@
     .view-sub{color:#3d5a7d;font-size:9px;font-family:var(--mono);text-align:right}
     .view-note{margin:2px 4px 0;color:#5b7391;font-size:8px;line-height:1.6}
 
-    .tabbar.no-scanner{grid-template-columns:repeat(6,1fr)}
-    .tabbar{position:fixed;z-index:60;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,470px);display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:7px 6px;border:1px solid rgba(13,99,201,0.18);border-radius:22px;background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);box-shadow:0 16px 44px rgba(9,32,63,0.55)}
-    .tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 2px;border:0;border-radius:16px;background:transparent;color:#3d5a7d;font-size:8.5px;font-weight:800;letter-spacing:.01em}
-    @media (max-width:400px){.tab{font-size:7.5px;padding:7px 1px}.tab-ico{font-size:13px}}
-    .tab-ico{font-size:15px;line-height:1;font-weight:400}
-    .tab.active{color:#1e88e5;background:linear-gradient(160deg,rgba(13,99,201,0.20),rgba(13,99,201,0.05));box-shadow:inset 0 0 0 1px rgba(13,99,201,0.28)}
+    /* v132 · bilah tab: 6 kolom sejajar penuh, ikon garis, penanda aktif yang tenang */
+    .tabbar,.tabbar.no-scanner{grid-template-columns:repeat(6,minmax(0,1fr))}
+    .tabbar{position:fixed;z-index:60;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);
+      width:min(95vw,470px);display:grid;gap:3px;padding:6px;border:1px solid rgba(13,99,201,0.16);border-radius:20px;
+      background:linear-gradient(180deg,rgba(255,255,255,.99),rgba(246,250,255,.98));backdrop-filter:blur(18px) saturate(1.2);
+      box-shadow:0 14px 38px rgba(9,32,63,.42),0 1px 0 rgba(255,255,255,.9) inset}
+    .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      padding:6px 2px 5px;border:0;border-radius:14px;background:transparent;color:#5b7391;
+      font:800 8.5px/1 var(--sans);letter-spacing:.01em;transition:color .16s ease,background .16s ease,transform .12s ease}
+    .tab:active{transform:scale(.96)}
+    .tab-ico{display:grid;place-items:center;width:20px;height:20px;color:inherit}
+    .tab-ico svg{width:19px;height:19px;display:block;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .tab.active{color:#0b5cad;background:linear-gradient(180deg,rgba(13,99,201,.15),rgba(13,99,201,.05));box-shadow:inset 0 0 0 1px rgba(13,99,201,.20)}
+    .tab.active .tab-ico{color:#0b5cad}
+    .tab.active::before{content:'';position:absolute;top:2px;left:50%;transform:translateX(-50%);width:16px;height:2.5px;border-radius:2px;background:linear-gradient(90deg,#1e88e5,#0b5cad)}
+    @media (max-width:400px){.tab{font-size:7.5px;padding:5px 1px 4px}.tab-ico svg{width:17px;height:17px}}
 
     /* ---------- home ---------- */
     .home-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:16px 16px 4px}
@@ -948,10 +969,10 @@
     }
   
   </style>
-  <!-- v125..v131 — lapisan rapi (hanya tampilan) -->
+  <!-- v125..v132 — lapisan rapi (hanya tampilan) -->
   <style>
     /* ============================================================
-       v131 — LAPISAN RAPI (presisi & enak dipandang)
+       v132 — LAPISAN RAPI (presisi & enak dipandang)
        Hanya tampilan: ukuran, jarak, warna, perataan. Tidak mengubah logika.
        ============================================================ */
     :root{
@@ -1122,7 +1143,7 @@
     }
 
   
-    /* ---------- v131: ringkasan pasar hanya di Home, header lebih rapat ---------- */
+    /* ---------- v132: ringkasan pasar hanya di Home, header lebih rapat ---------- */
     body[data-view]:not([data-view="home"]) #dashHero{display:none}
     body[data-view="home"] #dashHero,body:not([data-view]) #dashHero{display:grid}
     .top-right{gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -1134,7 +1155,7 @@
     .view-head h1{font-size:17px;letter-spacing:-.01em}
     .view-head .view-sub{font-size:9px;color:var(--ink-3)}
 
-      /* ---------- v131: Stats & header lebih presisi ---------- */
+      /* ---------- v132: Stats & header lebih presisi ---------- */
     .top-right{flex-wrap:wrap;row-gap:6px}
     .top-right::after{content:"";flex-basis:100%;height:0;order:5}
     .top-right #refreshBtn,.top-right .acct-wrap{order:9}
@@ -1159,13 +1180,13 @@
     .breakdown .bd-row b{font:850 13px var(--mono)}
     .view-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px}
   
-    /* v131: indikator umur tick di kepala chart */
+    /* v132: indikator umur tick di kepala chart */
     .mk-num{position:relative}
     .mk-tick{position:absolute;right:0;top:100%;margin-top:2px;font:700 7.5px/1 var(--mono);letter-spacing:.04em;color:var(--ink-4)}
     .mk-tick.ok{color:#0f9d58}.mk-tick.warn{color:#c98a00}.mk-tick.bad{color:#d93025}
 
   
-    /* v131: strip harga live di kartu keputusan */
+    /* v132: strip harga live di kartu keputusan */
     .dc-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 9px;border-radius:10px;
       border:1px solid rgba(13,99,201,.12);background:#f7fbff}
     .dc-live-p{font:800 8.5px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink-3);display:flex;align-items:baseline;gap:5px}
@@ -1288,7 +1309,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v131</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v132</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1489,12 +1510,12 @@
     </div>
 
     <nav class="tabbar hidden" id="tabBar" role="tablist" aria-label="Navigasi utama">
-      <button class="tab active" type="button" data-view="home" role="tab" aria-selected="true"><span class="tab-ico">⌂</span><span>Home</span></button>
-      <button class="tab" type="button" data-view="analyzer" role="tab" aria-selected="false"><span class="tab-ico">◎</span><span>Analyzer</span></button>
-      <button class="tab" type="button" data-view="chart" role="tab" aria-selected="false"><span class="tab-ico">▤</span><span>Chart</span></button>
-      <button class="tab" type="button" data-view="signals" role="tab" aria-selected="false"><span class="tab-ico">⚡</span><span>Signals</span></button>
-      <button class="tab" type="button" data-view="stats" role="tab" aria-selected="false"><span class="tab-ico">◔</span><span>Stats</span></button>
-      <button class="tab" type="button" data-view="news" role="tab" aria-selected="false"><span class="tab-ico">◈</span><span>News</span></button>
+      <button class="tab active" type="button" data-view="home" role="tab" aria-selected="true"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span>Home</span></button>
+      <button class="tab" type="button" data-view="analyzer" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><circle cx="12" cy="12" r="2.4"/></svg></span><span>Analyzer</span></button>
+      <button class="tab" type="button" data-view="chart" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 8v7M8.5 6v1M8.5 16v1.5"/><path d="M13 10.5v5M13 8.5v1M13 16.5v1"/><path d="M17.5 6v6M17.5 4.5v1M17.5 13v2"/></svg></span><span>Chart</span></button>
+      <button class="tab" type="button" data-view="signals" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3 6 13.2h4.6L10 21l7.6-10.4H13z"/></svg></span><span>Signals</span></button>
+      <button class="tab" type="button" data-view="stats" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 3.5"/></svg></span><span>Stats</span></button>
+      <button class="tab" type="button" data-view="news" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><path d="M7 9h6M7 12.5h6M7 16h4M16 9h1.5M16 12.5h1.5"/></svg></span><span>News</span></button>
     </nav>
 
     <div class="grid">
@@ -1831,7 +1852,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v131</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v132</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4496,7 +4517,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v131: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v132: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4538,8 +4559,8 @@ let zoneSignalState = null;
   <script src="features.js"></script>
   <script src="views.js"></script>
   <script src="news.js"></script>
-  <script src="market.js?v=131"></script>
-  <script src="scanner.js?v=131"></script>
+  <script src="market.js?v=132"></script>
+  <script src="scanner.js?v=132"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
@@ -4614,17 +4635,24 @@ let zoneSignalState = null;
   </div>
 
   <div id="acctMenu" class="acct-menu hidden" role="menu" aria-labelledby="acctMenuBtn">
-    <div class="acct-head"><b id="acctName">Tamu</b><small id="acctSub">belum masuk</small></div>
+    <div class="acct-head">
+      <span class="acct-ava" id="acctAva" aria-hidden="true">P</span>
+      <span class="acct-id"><b id="acctName">Tamu</b><small id="acctSub">belum masuk</small></span>
+      <button class="acct-close" id="acctClose" type="button" aria-label="Tutup menu">✕</button>
+    </div>
+    <div class="acct-sec">TERMINAL</div>
     <button class="acct-item" type="button" role="menuitem" data-menu="order"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9M9 18V6M14 18v-5M19 18v-8"/></svg></i><span data-t="mOrder">Terminal Order</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="market"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16l5-5 3 3 6-7"/><path d="M14 7h4v4"/></svg></i><span data-t="mMarket">Pasar</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="portfolio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7.5 9.5h9M7.5 14h6"/></svg></i><span data-t="mPortfolio">Portofolio</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="orders"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg></i><span data-t="mOrders">Order</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="journal"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4.5h9l4 4v11h-13z"/><path d="M14.5 4.5v4h4"/><path d="M8.5 12.5h7M8.5 16h5"/></svg></i><span data-t="mJournal">Jurnal</span></button>
+    <div class="acct-sec">ALAT</div>
     <button class="acct-item" type="button" role="menuitem" data-menu="alerts"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 4 1.5 5 1.5 5h-13S7 14 7 10z"/><path d="M10.5 18.5a1.8 1.8 0 0 0 3 0"/></svg></i><span data-t="mAlerts">Peringatan</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h1.5M12 12h1.5M15.5 12h.01M8.5 16h1.5M12 16h1.5M15.5 16h.01"/></svg></i><span data-t="mCalc">Kalkulator</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="calendar"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></i><span data-t="mCalendar">Kalender Ekonomi</span></button>
-    <button class="acct-item" type="button" role="menuitem" data-menu="logout" id="acctLogout" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v10a1.5 1.5 0 0 0 1.5 1.5H15"/><path d="M14 12h6m0 0-2.5-2.5M20 12l-2.5 2.5"/></svg></i><span data-t="mLogout">Keluar</span></button>
+    <div class="acct-sec">AKUN</div>
     <button class="acct-item" type="button" role="menuitem" data-menu="vvip"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17l1.5-9 4 3.5L12 6l2.5 5.5 4-3.5L20 17z"/></svg></i><span data-t="mVVIP">Membership VVIP</span><span class="badge" id="acctPlan">FREE</span></button>
+    <button class="acct-item danger" type="button" role="menuitem" data-menu="logout" id="acctLogout" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v10a1.5 1.5 0 0 0 1.5 1.5H15"/><path d="M14 12h6m0 0-2.5-2.5M20 12l-2.5 2.5"/></svg></i><span data-t="mLogout">Keluar</span></button>
   </div>
 
   <script>
@@ -4760,10 +4788,14 @@ let zoneSignalState = null;
         const email=(pf&&(pf.email||''))||(se&&se.user&&se.user.email)||'';
         const name=(pf&&(pf.full_name||pf.name||''))||'';
         return {email,name};}catch(e){return {email:'',name:''};}})();
-      const n=$('acctName'),sb=$('acctSub');
+      const n=$('acctName'),sb=$('acctSub'),av=$('acctAva');
       const lo=$('acctLogout');if(lo)lo.hidden=!info.email;
-      if(n)n.textContent=info.email?String(info.name||info.email).slice(0,28):t('guest');
-      if(sb)sb.textContent=info.email?String(info.email).slice(0,32):t('guestSub');
+      if(n)n.textContent=info.email?String(info.name||info.email.split('@')[0]||info.email).slice(0,28):t('guest');
+      if(sb)sb.textContent=info.email?String(info.email).slice(0,34):t('guestSub');
+      if(av){
+        const src=String(info.name||info.email||'P').trim();
+        av.textContent=(src[0]||'P').toUpperCase();
+      }
       m.classList.remove('hidden');b&&b.setAttribute('aria-expanded','true');
       if(b){ // tempelkan panel tepat di bawah tombol, jangan sampai keluar layar
         const r=b.getBoundingClientRect();
@@ -4774,9 +4806,13 @@ let zoneSignalState = null;
         if(top+h>innerHeight-12)top=Math.max(8,innerHeight-12-h);
         m.style.width=w+'px';m.style.left=Math.round(left)+'px';m.style.right='auto';m.style.top=Math.round(top)+'px';
       }
-      const first=m.querySelector('.acct-item');first&&first.focus({preventScroll:true});
+      // v132: fokus ke panel, bukan ke item pertama — supaya tidak ada kotak fokus
+      // yang terlihat seperti pilihan aktif saat menu baru dibuka.
+      m.setAttribute('tabindex','-1');
+      m.focus({preventScroll:true});
     }
     btn()&&btn().addEventListener('click',(e)=>{e.stopPropagation();e.preventDefault();menu()&&menu().classList.contains('hidden')?openMenu():closeMenu();});
+    $('acctClose')&&$('acctClose').addEventListener('click',(e)=>{e.stopPropagation();closeMenu();btn()&&btn().focus({preventScroll:true});});
     document.addEventListener('click',(e)=>{const m=menu();if(!m||m.classList.contains('hidden'))return;
       if(!m.contains(e.target)&&!(btn()&&btn().contains(e.target)))closeMenu();});
     document.addEventListener('keydown',(e)=>{
@@ -4926,7 +4962,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v131: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v132: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
