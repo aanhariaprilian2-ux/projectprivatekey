@@ -149,8 +149,8 @@
 
   /* ---------- geometri ---------- */
   var PAD_R = 54;   // lebar sumbu harga kanan
-  function viewRange() {
-    var bars = state.bars, n = Math.min(state.zoom, bars.length);
+  function viewRange(src) {
+    var bars = src && src.length ? src : state.bars, n = Math.min(state.zoom, bars.length);
     var end = bars.length - Math.max(0, Math.min(state.offset, bars.length - 10));
     var start = Math.max(0, end - n);
     return { start: start, end: end, view: bars.slice(start, end) };
@@ -189,8 +189,9 @@
       return;
     }
 
-    var r = viewRange();
-    var view = r.view.length ? r.view : bars.slice(-Math.min(state.zoom, bars.length));
+    var src = series();                                  // v130: + candle live di ujung kanan
+    var r = viewRange(src);
+    var view = r.view.length ? r.view : src.slice(-Math.min(state.zoom, src.length));
     var pb = priceBounds(view);
     var y = function (p) { return bottom - (p - pb.lo) / (pb.hi - pb.lo) * (bottom - top); };
 
@@ -211,11 +212,21 @@
       var x = left + step * (i2 + 0.5);
       var up = b.close >= b.open;
       var col = up ? '#0f9d58' : '#d93025';
+      g.save();
+      if (b.live) g.globalAlpha = 0.72;                  // candle yang sedang berjalan
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
       g.beginPath(); g.moveTo(x, y(b.high)); g.lineTo(x, y(b.low)); g.stroke();
       var yo = y(b.open), yc = y(b.close);
       var y0 = Math.min(yo, yc), hh = Math.max(1.2, Math.abs(yc - yo));
       g.fillRect(x - bw / 2, y0, bw, hh);
+      if (b.live) {                                      // titik harga berjalan
+        g.globalAlpha = 1;
+        g.fillStyle = col;
+        g.beginPath(); g.arc(x, y(b.close), 2.1, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1;
+        g.beginPath(); g.arc(x, y(b.close), 2.1, 0, Math.PI * 2); g.stroke();
+      }
+      g.restore();
     });
 
     // v124: SCAN CANDLE — penanda berjalan mengikuti CANDLE satu per satu (bukan garis layar)
@@ -296,9 +307,16 @@
       });
     }
 
-    // garis harga terakhir + label
-    var last = view[view.length - 1].close, ly = y(last);
-    var chg = view[0].open ? (last - view[0].open) / view[0].open * 100 : 0;
+    // garis harga terakhir + label  (v130: = harga tick live, dijepit di dalam chart)
+    var lastBar = view[view.length - 1];
+    var last = lastBar.close, chg = 0;
+    if (state.offset <= 0) {
+      var tkNow = state.tick || {}, aNow = tickAge();
+      if (isFinite(tkNow.mid) && aNow != null && aNow <= 120) last = tkNow.mid;   // selalu harga sekarang
+    }
+    if (view[0].open) chg = (last - view[0].open) / view[0].open * 100;
+    var ly = Math.max(top + 9, Math.min(bottom - 9, y(last)));
+    state.drawn = { price: last, live: !!lastBar.live, at: Date.now(), hi: pb.hi, lo: pb.lo, plotTop: top, plotBottom: bottom, y: ly };
     g.strokeStyle = 'rgba(30,136,229,0.85)'; g.setLineDash([4, 4]);
     g.beginPath(); g.moveTo(left, ly); g.lineTo(right, ly); g.stroke(); g.setLineDash([]);
     var tag = fmt(last, digits);
@@ -331,7 +349,11 @@
   function tickAge() {
     var tk = state.tick || {};
     if (!tk.at) return null;
-    return Math.max(0, Math.round((Date.now() - tk.at) / 1000));
+    // v130: umur harga diambil dari FEED (quoteAgeSeconds) lalu ditambah waktu
+    // berjalan sejak jawaban diterima. Sebelumnya cuma jam lokal → selalu "0s lalu"
+    // walau feed sudah berhenti menjawab.
+    var base = isFinite(tk.age0) ? tk.age0 : 0;
+    return Math.max(0, Math.round(base + (Date.now() - tk.at) / 1000));
   }
   function pollTick() {
     var sym = state.sym;
@@ -342,7 +364,10 @@
         if (state.sym !== sym) return;
         var mid = Number(j && j.mid);
         if (!isFinite(mid) || mid <= 0) return;
-        state.tick = { mid: mid, bid: Number(j.bid), ask: Number(j.ask), at: Date.now() };
+        var qa = Number(j && j.quoteAgeSeconds);
+        var day = Number(j && j.dayDiffPercent);
+        state.tick = { mid: mid, bid: Number(j.bid), ask: Number(j.ask), at: Date.now(),
+          age0: isFinite(qa) ? Math.max(0, qa) : 0, day: isFinite(day) ? day : null };
         draw();
         paintTickAge();
       })
@@ -356,7 +381,7 @@
     el.textContent = T(a + 's lalu', a + 's ago');
     el.className = 'mk-tick' + (a <= 30 ? ' ok' : a <= 120 ? ' warn' : ' bad');
   }
-  var tickTimer = 0;
+  var tickTimer = 0, tickAgeTimer = 0;
   function startTick() {
     if (tickTimer) return;
     pollTick();
@@ -365,6 +390,39 @@
       if (!$('mkCard')) return;
       pollTick();
     }, 5000);
+    // v130: label umur ikut berdetak tiap detik walau feed berhenti
+    tickAgeTimer = setInterval(function () {
+      if (document.hidden) return;
+      paintTickAge();
+    }, 1000);
+  }
+
+  /* v130: candle yang SEDANG berjalan (dari harga tick) — supaya ujung kanan chart,
+     label harga terakhir, dan angka besar di kepala chart selalu sama persis. */
+  function tfMs(id) {
+    var t = tfOf(id);
+    var base = { '1m': 60000, '5m': 300000, '15m': 900000, '30m': 1800000, '1h': 3600000, '4h': 14400000, '1d': 86400000 }[t.base] || 300000;
+    return base * t.x;
+  }
+  function liveBar() {
+    var tk = state.tick || {};
+    var a = tickAge();
+    if (!isFinite(tk.mid) || tk.mid <= 0 || a == null || a > 120) return null;
+    var bars = state.bars;
+    if (!bars.length) return null;
+    // kalau user sedang menggeser ke masa lalu, jangan tempel candle live di ujungnya
+    if (state.offset > 0) return null;
+    var lastB = bars[bars.length - 1];
+    var mid = tk.mid;
+    return {
+      time: lastB.time + tfMs(state.tf), open: lastB.close,
+      high: Math.max(lastB.close, mid), low: Math.min(lastB.close, mid),
+      close: mid, isOpen: true, live: true
+    };
+  }
+  function series() {
+    var lb = liveBar();
+    return lb ? state.bars.concat([lb]) : state.bars;
   }
 
   function digitsOf() {
@@ -393,26 +451,34 @@
     var p = $('mkPrice'), c = $('mkChange'), s = $('mkSymLabel'), t = $('mkTfLabel'), m = $('mkMeta');
     var bars = state.bars;
     var tk = state.tick || {};
-    var liveOk = isFinite(tk.mid) && tk.at && (Date.now() - tk.at) < 120000;
+    var ageNow = tickAge();
+    var liveOk = isFinite(tk.mid) && tk.mid > 0 && ageNow != null && ageNow <= 120;
     var price = liveOk ? tk.mid : (isFinite(last) ? last : (bars.length ? bars[bars.length - 1].close : NaN));
     if (p) p.textContent = fmt(price, digitsOf());
     if (c) {
       var v = isFinite(chg) ? chg : 0;
       c.textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
       c.className = 'mk-change ' + (v >= 0 ? 'up' : 'down');
+      c.title = T('perubahan harga sepanjang jendela chart yang terlihat', 'price change across the visible chart window');
     }
     if (s) s.textContent = symOf(state.sym).label;
     if (t) t.textContent = state.tf;
     if (m) {
-      m.textContent = bars.length
-        ? T(bars.length + ' candle tertutup · ' + tfOf(state.tf).base + (tfOf(state.tf).x > 1 ? ' ×' + tfOf(state.tf).x : '') + ' · feed eksternal',
-          bars.length + ' closed candles · ' + tfOf(state.tf).base + (tfOf(state.tf).x > 1 ? ' ×' + tfOf(state.tf).x : '') + ' · external feed')
+      var tfx = tfOf(state.tf);
+      var head = bars.length
+        ? T(bars.length + ' candle tertutup + 1 live · ' + tfx.base + (tfx.x > 1 ? ' ×' + tfx.x : ''),
+          bars.length + ' closed candles + 1 live · ' + tfx.base + (tfx.x > 1 ? ' ×' + tfx.x : ''))
         : T('menunggu feed…', 'waiting for feed…');
+      m.textContent = head + (liveOk ? T(' · harga tick', ' · tick price') : T(' · feed lambat', ' · feed slow'));
     }
     var live = $('mkLive');
-    if (live) live.classList.toggle('stale', !!state.err);
+    if (live) {
+      var stale = !!state.err || !liveOk;
+      live.classList.toggle('stale', stale);
+      live.textContent = stale ? T('TERTUNDA', 'DELAYED') : 'LIVE';
+    }
     var sub = $('chartViewSub');
-    if (sub) sub.textContent = symOf(state.sym).label + ' · ' + state.tf + ' · candle tertutup';
+    if (sub) sub.textContent = symOf(state.sym).label + ' · ' + state.tf + T(' · harga live', ' · live price');
   }
 
   /* ---------- kendali ---------- */
@@ -535,7 +601,11 @@
     if (live) live.addEventListener('click', resetView);
 
     var brain = $('mkBrain');
-    if (brain) brain.addEventListener('click', function () { startScan(); });
+    if (brain) {
+      var bsp = brain.querySelector('span');
+      if (bsp) bsp.textContent = T('PINDAI', 'SCAN');
+      brain.addEventListener('click', function () { startScan(); });
+    }
   }
 
   /* tombol otak → pindai chart ini (radar & bunyi jalan di chart ini) */
@@ -629,6 +699,13 @@
         ask: state.tick && state.tick.ask, ageSec: a, fresh: a != null && a <= 120 };
     },
     refreshTick: pollTick,
+    live: function () {
+      var tk = state.tick || {}, a = tickAge();
+      var fresh = isFinite(tk.mid) && a != null && a <= 120;
+      return { price: fresh ? tk.mid : (state.bars.length ? state.bars[state.bars.length - 1].close : null),
+        source: fresh ? 'tick' : 'candle', ageSec: a, bars: state.bars.length, series: series().length,
+        lastBarTime: state.bars.length ? state.bars[state.bars.length - 1].time : null, drawn: state.drawn || null };
+    },
     setTrendlines: function (list) {
       state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
       state.trendProg = 0;
