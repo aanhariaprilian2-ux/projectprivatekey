@@ -1291,8 +1291,6 @@
     wrap.innerHTML =
       '<div class="sc-hud-veil"></div>' +
       '<div class="sc-hud-beam"></div><div class="sc-hud-line"></div><div class="sc-hud-node"></div>' +
-      // v120: sapuan kedua khusus GARIS TREN (lebih lambat, warna kuning) — jalan bersamaan candle
-      '<div class="sc-hud-beam2"></div><div class="sc-hud-line2"></div>' +
       '<div class="sc-hud-pill">' +
       '<i class="sc-hud-ring"></i>' +
       '<b class="sc-hud-label" id="scHudLabel">' + esc(sym) + '</b>' +
@@ -1300,12 +1298,16 @@
       '<span class="sc-hud-dots">' + TFS.map(function (tf) {
         return '<span class="sc-tf" data-tf="' + tf[0] + '" title="' + tf[0] + '"></span>';
       }).join('') + '</span>' +
-      '<span class="sc-hud-dual"><b class="on" id="scHudMode1">' + esc(T('CANDLE', 'CANDLE')) + '</b><b id="scHudMode2">' + esc(T('GARIS TREN', 'TRENDLINE')) + '</b></span>' +
+      '<span class="sc-hud-dual"><b class="on" id="scHudMode1">' + esc(T('LAYAR', 'SCREEN')) + '</b><b class="on" id="scHudMode2">' + esc(T('CANDLE', 'CANDLE')) + '</b></span>' +
       '<span class="sc-hud-bar"><i id="scBar"></i></span>' +
       '</div>' +
       '<div class="sc-hud-msg" id="scHudMsg">' + esc(T('menarik candle…', 'pulling candles…')) + '</div>';
     tgt.el.appendChild(wrap);
     hudEl = wrap;
+    // v124: penanda SCAN CANDLE berjalan di atas candle (hanya kalau chart-nya yang dipakai)
+    try {
+      if (tgt.cls === 'in-chart' && window.PPKMarket && window.PPKMarket.candleScanStart) window.PPKMarket.candleScanStart(dwellMs() + 4000);
+    } catch (e) { }
     fxStart();
     TFS.forEach(function (tf) { var c = wrap.querySelector('.sc-tf[data-tf="' + tf[0] + '"]'); if (c) hudChips[tf[0]] = c; });
     if (hudChips[TFS[0][0]]) hudChips[TFS[0][0]].classList.add('on');
@@ -1434,6 +1436,7 @@
 
   function hudClose(cb) {
     clearTimeout(hudTimer);
+    try { if (window.PPKMarket && window.PPKMarket.candleScanStop) window.PPKMarket.candleScanStop(); } catch (e) { }
     fxStop(!!hudEl);
     var el = hudEl; hudEl = null; hudChips = {};
     if (!el) { if (cb) cb(); return; }
