@@ -1399,8 +1399,8 @@
     if (!hudEl) return;
     var el = $('scHudMsg');
     if (el) el.textContent = T(
-      'pantau harga ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · geser ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + ' dtk' + (stale ? ' · harga bergerak' : ''),
-      'watching ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · moved ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · price moving' : ''));
+      'pantau ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · bergerak' : ''),
+      'watch ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · moving' : ''));
   }
   function dwellPhase(sym, data, atr5) {
     var total = dwellMs();
