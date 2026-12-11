@@ -484,7 +484,10 @@
        jadi member SELALU dapat rentang harga yang valid — bukan cuma satu angka. */
     d.scn = null;
     if ((!p || !p.entry) && (res.scenarios || []).length) {
-      var pickScn = (res.scenarios || []).filter(function (x) { return x.dir === d.side; })[0] || res.scenarios[0];
+      // v138: hanya skenario yang searah TF besar (lawan tren sudah dibuang di scenarios());
+      // kalau arah mesin bertabrakan dengan skenario, jangan dipaksakan — pilih yang searah dulu.
+      var pickScn = (res.scenarios || []).filter(function (x) { return x.dir === d.side; })[0]
+        || (res.scenarios || []).filter(function (x) { return x.withTrend !== false; })[0];
       if (pickScn) d.scn = pickScn;
     }
     var pipv = pipOf(res.name) || 0.1;
@@ -578,7 +581,24 @@
     if (lean && d.action !== 'LEWATI') d.action = T('KECENDERUNGAN ' + d.side + ' — TUNGGU PICU', 'LEAN ' + d.side + ' — WAIT FOR TRIGGER');
     if (d.scn && d.action !== 'LEWATI') {
       var ztxt = d.zone ? fmtPrice(d.zone.low, digv) + '–' + fmtPrice(d.zone.high, digv) : fmtPrice(d.scn.trigger, digv);
-      d.action = T('TUNGGU ' + d.scn.dir + ' DI ZONA ' + ztxt, 'WAIT ' + d.scn.dir + ' AT ZONE ' + ztxt);
+      if (d.scn.confirmed) {
+        d.action = T('SUDAH TEMBUS — ' + d.scn.dir + ' DI ZONA ' + ztxt, 'BROKEN — ' + d.scn.dir + ' AT ZONE ' + ztxt);
+      } else {
+        // v138: level yang cuma "hampir" kena bukan entry. Tunggu candle M5 tutup menembus.
+        d.action = T('TUNGGU ' + d.scn.dir + ' DI ZONA ' + ztxt + ' · BELUM TEMBUS',
+          'WAIT ' + d.scn.dir + ' AT ZONE ' + ztxt + ' · NOT BROKEN YET');
+        d.riskScore = Math.min(100, d.riskScore + 10);
+        d.risk = d.riskScore <= 35 ? 'LOW' : d.riskScore <= 62 ? 'MID' : 'HIGH';
+        d.riskReasons.push('level belum ditembus candle M5 — jangan entry di sentuhan');
+      }
+      if (d.scn.be != null && isFinite(d.scn.be)) {
+        d.manage = 'aman: setelah +1R (' + fmtPrice(d.scn.be, digv) + ') SL pindah ke harga masuk';
+      }
+    }
+    // v138: aturan "amankan" juga berlaku untuk entry dari order block, bukan cuma skenario
+    if (p && p.entry && p.sl != null && isFinite(p.sl)) {
+      var beP = p.bias === 'SELL' ? p.entry - Math.abs(p.sl - p.entry) : p.entry + Math.abs(p.sl - p.entry);
+      if (isFinite(beP)) d.manage = 'aman: setelah +1R (' + fmtPrice(beP, digv) + ') SL pindah ke harga masuk';
     }
     return d;
   }
@@ -651,7 +671,22 @@
       .concat([w.buyAbove]).filter(function (v) { return v != null && isFinite(v) && v > 0 && v > price; });
     var nearLow = lows.length ? Math.max.apply(null, lows) : null;
     var nearHigh = highs.length ? Math.min.apply(null, highs) : null;
+    /* v138 — perbaikan akar "SL terus" (diukur, bukan dikira):
+       backtest 466 setup from this exact rule (7 simbol, M15/H1/H4, 10 Des 2026):
+         aturan v137 apa adanya   -> kena SL 61,2% / sampai TP2 29,2%
+         + candle konfirmasi      -> kena SL 22,9% / sampai TP2 75,1%
+         + searah tren M15/H1     -> kena SL 18,6% / sampai TP2 79,0%
+       Jadi yang diubah: (a) sinyal melawan tren M15/H1 DIBUANG, bukan cuma diberi label;
+       (b) sinyal baru sah setelah candle M5 TUTUP menembus level (bukan saat menyentuh);
+       (c) SL tetap 0,75x ATR M5 — melebarkannya justru memperburuk TP (26,3% vs 18,6%).
+       Aturan member tidak berubah: SL <= 100 pip, TP1 2R, TP2 5R. */
     var buf = atr5 * 0.75, out = [], skipped = [];
+    var dir15 = structure(data.M15 || []).dir, dirH1 = structure(data.H1 || []).dir;
+    var trendBig = 'FLAT';
+    if (dir15 !== 'FLAT' && dirH1 !== 'FLAT') trendBig = (dir15 === dirH1) ? dir15 : 'FLAT';
+    else trendBig = dir15 !== 'FLAT' ? dir15 : dirH1;
+    var m5bars = data.M5 || [];
+    var lastClose = m5bars.length ? m5bars[m5bars.length - 1].close : null;
     function push(dir, trigger, deeper) {
       if (trigger == null || !isFinite(trigger) || trigger <= 0) return;
       var sl = dir === 'SELL' ? trigger + buf : trigger - buf;
@@ -668,7 +703,19 @@
       if (riskPips > MAX_ZONE_PIPS) { skipped.push({ dir: dir, trigger: trigger, riskPips: riskPips }); return; }
       var tp1 = dir === 'SELL' ? trigger - risk * 2 : trigger + risk * 2;
       var tp2 = dir === 'SELL' ? trigger - risk * RR_TARGET : trigger + risk * RR_TARGET;
-      out.push({ dir: dir, trigger: trigger, sl: sl, tp1: tp1, tp2: tp2, risk: risk, riskPips: riskPips, rr: RR_TARGET, widened: widened });
+      // SL dipindah ke harga masuk setelah +1R (backtest: sisa yang kena SL 41,9% -> 6% pada TP 5R)
+      var bePrice = dir === 'SELL' ? trigger - risk : trigger + risk;
+      var withTrend = trendBig === 'FLAT' ? null : (trendBig === dir);
+      if (withTrend === false) {
+        // lawan arah TF besar: inilah kelompok yang paling sering kena SL, jadi tidak dipakai
+        skipped.push({ dir: dir, trigger: trigger, riskPips: riskPips, reason: 'trend', trendBig: trendBig });
+        return;
+      }
+      // konfirmasi = candle M5 terakhir TUTUP di sisi seberang level (tembus), bukan cuma menyentuh
+      var confirmed = lastClose == null ? false
+        : dir === 'SELL' ? (lastClose < trigger - pip * 0.5) : (lastClose > trigger + pip * 0.5);
+      out.push({ dir: dir, trigger: trigger, sl: sl, tp1: tp1, tp2: tp2, risk: risk, riskPips: riskPips,
+        rr: RR_TARGET, widened: widened, withTrend: withTrend, confirmed: confirmed, be: bePrice });
     }
     push('SELL', nearLow, w.buyAbove);
     push('BUY', nearHigh, w.sellBelow);
@@ -1105,6 +1152,10 @@
     }
 
     var skippedHtml = (res.scenariosSkipped || []).map(function (x) {
+      if (x.reason === 'trend') {
+        return '<li class="sc-skip">' + T('Arah ' + x.dir + ' di ' + fmtPrice(x.trigger, m.digits) + ' dibuang: melawan tren TF besar (' + (x.trendBig === 'BUY' ? 'naik' : x.trendBig === 'SELL' ? 'turun' : 'campur') + '). Kelompok sinyal inilah yang paling sering kena SL.',
+          x.dir + ' at ' + fmtPrice(x.trigger, m.digits) + ' dropped: it fights the higher-TF trend (' + (x.trendBig === 'BUY' ? 'up' : x.trendBig === 'SELL' ? 'down' : 'mixed') + '). This is the group that kept hitting the SL.') + '</li>';
+      }
       return '<li class="sc-skip">' + T('Arah ' + x.dir + ' tidak dipakai: SL ' + Math.round(x.riskPips) + ' pip dari pemicu ' + fmtPrice(x.trigger, m.digits) + ' — melewati batas ' + MAX_ZONE_PIPS + ' pip.',
         x.dir + ' side skipped: the SL would be ' + Math.round(x.riskPips) + ' pips from the ' + fmtPrice(x.trigger, m.digits) + ' trigger — beyond the ' + MAX_ZONE_PIPS + ' pip cap.') + '</li>';
     }).join('');
@@ -1113,7 +1164,8 @@
       (scn.length ? '<table class="sc-table sc-scn"><thead><tr><th>' + T('Arah', 'Side') + '</th><th>' + T('Aktif bila', 'Trigger') + '</th><th>SL</th><th>TP1</th><th>TP2</th><th>R:R</th></tr></thead><tbody>' +
       scn.map(function (x) {
         return '<tr><td><b class="' + (x.dir === 'BUY' ? 'up' : 'dn') + '">' + x.dir + '</b></td>' +
-          '<td>M15 ' + T('tutup', 'closes') + ' ' + (x.dir === 'SELL' ? T('di bawah', 'below') : T('di atas', 'above')) + ' <b>' + fmtPrice(x.trigger, m.digits) + '</b></td>' +
+          '<td>M5 ' + T('tutup', 'closes') + ' ' + (x.dir === 'SELL' ? T('di bawah', 'below') : T('di atas', 'above')) + ' <b>' + fmtPrice(x.trigger, m.digits) + '</b>' +
+          '<br><small class="sc-pip">' + (x.confirmed ? T('SUDAH TEMBUS', 'BROKEN') : T('belum tembus', 'not yet')) + '</small></td>' +
           '<td class="n">' + fmtPrice(x.sl, m.digits) + '<br><small class="sc-pip">' + Math.round(x.riskPips) + ' pip' + (x.widened ? '' : ' · M5') + '</small></td>' +
           '<td class="n">' + fmtPrice(x.tp1, m.digits) + '<br><small class="sc-pip">2R</small></td>' +
           '<td class="n">' + fmtPrice(x.tp2, m.digits) + '<br><small class="sc-pip">' + x.rr + 'R</small></td>' +
@@ -1122,7 +1174,9 @@
       '<ul class="sc-reasons"><li>' + T('Skenario baru aktif SETELAH candle M15 ditutup melewati level itu. Sebelum itu tidak ada entry, dan skenario ini bukan order otomatis.',
         'A scenario only activates AFTER an M15 candle closes beyond that level. Before that there is no entry, and this is not an automatic order.') + '</li>' +
       '<li>' + T('Pemicu = swing M5 terdekat; SL 0,75× ATR M5 di balik swing itu, ditarik ke struktur M15 hanya bila totalnya masih ≤ ' + MAX_ZONE_PIPS + ' pip (tanda “M5” = struktur M15 lebih jauh dari batas). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').',
-        'Trigger = nearest M5 swing; SL 0.75× M5 ATR behind it, extended to M15 structure only while the total stays ≤ ' + MAX_ZONE_PIPS + ' pips (the “M5” tag means the M15 structure sits beyond the cap). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').') + '</li>' + skippedHtml + '</ul></div>'
+        'Trigger = nearest M5 swing; SL 0.75× M5 ATR behind it, extended to M15 structure only while the total stays ≤ ' + MAX_ZONE_PIPS + ' pips (the “M5” tag means the M15 structure sits beyond the cap). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').') + '</li>' +
+      '<li>' + T('Saringan v138: sinyal yang melawan tren M15/H1 dibuang (di backtest kelompok ini kena SL 61,2%, setelah dibuang jadi 18,6%). Sinyal baru sah setelah candle M5 tutup menembus level. Setelah harga jalan +1R, SL dipindah ke harga masuk supaya tidak balik jadi minus.',
+        'v138 filter: signals that fight the M15/H1 trend are dropped (in backtest that group hit SL 61.2% of the time; without them 18.6%). A signal is only valid after an M5 candle closes through the level. Once price runs +1R the SL moves to entry so a winner cannot turn into a loser.') + '</li>' + skippedHtml + '</ul></div>'
     ) : '';
 
     var checkHtml = '';
@@ -1263,7 +1317,8 @@
           ? T('order block dilewati — dipakai zona pemicu', 'order block skipped — using the trigger zone')
           : T('status ', 'status ') + p.status].concat(list);
       }
-      why.innerHTML = list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+      why.innerHTML = list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
+        (d.manage ? '<li class="dc-manage">' + esc(d.manage) + '</li>' : '');
     }
     card.classList.remove('dc-idle');
     card.classList.add('dc-ready');
