@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v140 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v141 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v140 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v141 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,18 +235,18 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v140: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v141: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v140: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v141: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
-    /* v140 · MARKET — chart live 6 instrumen × 12 timeframe */
+    /* v141 · MARKET — chart live 6 instrumen × 12 timeframe */
     .mk-card{padding:0 0 10px;overflow:hidden}
     .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
     .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
@@ -256,7 +256,7 @@
     .mk-dot.stale{color:#d93025}.mk-dot.stale:before{background:#d93025}
     @keyframes mkPulse{50%{opacity:.25}}
     .mk-num{text-align:right;min-width:0}
-    /* v140 · harga di baris sendiri: angka panjang (EURGBP 0.83530) tidak menimpa tombol */
+    /* v141 · harga di baris sendiri: angka panjang (EURGBP 0.83530) tidak menimpa tombol */
     .mk-num{padding:0 14px 8px;display:flex;align-items:baseline;justify-content:flex-end;gap:7px;flex-wrap:wrap}
     .mk-num b{font-size:clamp(15px,5.4vw,21px)}
     .mk-top{padding-bottom:2px}
@@ -270,7 +270,7 @@
     .mk-sym i{font:700 7px var(--mono);color:#6b7f99;font-style:normal;letter-spacing:.06em}
     .mk-sym.active{color:#0f9d58;border-color:rgba(15,157,88,.35);background:rgba(15,157,88,.10)}
     .mk-sym.active i{color:#0f9d58}
-    /* v140 · tombol ikon di kepala chart + sheet menu */
+    /* v141 · tombol ikon di kepala chart + sheet menu */
     .mk-acts{display:flex;gap:5px;margin-left:8px}
     .mk-icon-btn{width:27px;height:27px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(13,99,201,.18);border-radius:9px;background:rgba(13,99,201,.05);color:#3d5a7d;cursor:pointer}
     .mk-icon-btn:active{transform:scale(.95)}
@@ -309,7 +309,7 @@
     .mk-empty,.mk-more,.mk-hint{margin:10px 2px;color:#8ba0bb;font:600 9.5px var(--sans);text-align:center}
     .mk-hint{text-align:left}
     body.mk-sheet-open{overflow:hidden}
-    /* v140 · pemilih indikator (chip kecil, satu baris, bisa digeser) */
+    /* v141 · pemilih indikator (chip kecil, satu baris, bisa digeser) */
     .mk-inds{display:flex;gap:5px;overflow:auto;padding:0 12px 7px;scrollbar-width:none}
     .mk-inds::-webkit-scrollbar{display:none}
     .mk-ind{flex:0 0 auto;padding:4px 9px;border:1px solid rgba(13,99,201,.18);border-radius:999px;background:rgba(13,99,201,.04);color:#4a5f8a;font:800 8.5px var(--sans);letter-spacing:.02em;cursor:pointer}
@@ -332,7 +332,7 @@
     .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
     #mkState{color:#d93025}
     #mkState:empty{display:none}
-    /* ---------- v140: kartu KEPUTUSAN ENTRY ---------- */
+    /* ---------- v141: kartu KEPUTUSAN ENTRY ---------- */
     .dc-card{margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(13,99,201,.16);background:linear-gradient(180deg,#ffffff,#f6faff)}
     .mk-card .dc-card{margin:4px 10px 10px;padding:13px 12px 11px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
     .dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -413,7 +413,7 @@
     .sc-hud.in-chart .sc-hud-line,.sc-hud.in-chart .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-chart .sc-hud-msg{left:10px;right:auto;top:auto;bottom:44px;max-width:64%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.86);border-radius:7px;padding:3px 6px;box-shadow:0 4px 12px rgba(9,32,63,.10)}
-    /* v140 · zona entry + skala risiko LOW / MID / HIGH */
+    /* v141 · zona entry + skala risiko LOW / MID / HIGH */
     .dc-risk-scale{display:flex;gap:3px;margin-top:1px}
     .dc-risk-scale span{font:800 6.5px/1 var(--mono);letter-spacing:.06em;color:#b9c6d6;border:1px solid rgba(13,99,201,.14);border-radius:5px;padding:2px 4px}
     .dc-risk-scale span.on-low{color:#0b7a45;border-color:rgba(15,157,88,.5);background:rgba(15,157,88,.14)}
@@ -430,7 +430,7 @@
     .dc-zone-state.bad{color:#b3261e;border-color:rgba(217,48,37,.45);background:rgba(217,48,37,.1)}
     .dc-zone-sub{margin-top:5px;font:700 8px/1.35 var(--mono);color:#6b7f99}
     @media(max-width:430px){.dc-zone-range{font-size:12px}.dc-zone-sub{font-size:7.5px}}
-    /* v140 · radar mesin scanner */
+    /* v141 · radar mesin scanner */
     .scan-head-right{display:flex;align-items:center;gap:7px}
     .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
     .scan-sound[aria-pressed="false"]{opacity:.45}
@@ -444,7 +444,7 @@
     .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
     .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
     @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-    /* ---------- v140: animasi pindai (dua sapuan: candle + garis tren) ---------- */
+    /* ---------- v141: animasi pindai (dua sapuan: candle + garis tren) ---------- */
     .sc-hud-beam2{position:absolute;top:0;bottom:0;width:22vw;max-width:170px;left:2%;transform:translateX(-50%);
       background:linear-gradient(90deg,rgba(232,163,61,0) 0%,rgba(232,163,61,.07) 35%,rgba(251,191,36,.16) 50%,rgba(232,163,61,.07) 65%,rgba(232,163,61,0) 100%);
       animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;filter:blur(.5px)}
@@ -524,7 +524,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v140 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v141 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -560,7 +560,7 @@
     .acct-btn{min-width:38px;font-size:14px;line-height:1;padding:8px 10px}
     .acct-menu{position:fixed;top:64px;right:14px;z-index:60;width:min(88vw,310px);max-height:min(78vh,calc(100vh - 130px));overflow:auto;overscroll-behavior:contain;outline:none;
       border:1px solid rgba(13,99,201,.22);border-radius:16px;background:#fff;box-shadow:0 22px 60px rgba(9,40,80,.22);padding:6px}
-    /* v140 · menu: kepala ber-avatar + kelompok + baris rapat */
+    /* v141 · menu: kepala ber-avatar + kelompok + baris rapat */
     .acct-head{display:flex;align-items:center;gap:10px;padding:10px 10px 11px;border-bottom:1px solid rgba(13,99,201,.12);margin-bottom:4px}
     .acct-ava{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
       background:linear-gradient(160deg,#1e88e5,#0b5cad);color:#fff;font:900 14px/1 var(--sans);letter-spacing:0;
@@ -615,7 +615,7 @@
     .view-sub{color:#3d5a7d;font-size:9px;font-family:var(--mono);text-align:right}
     .view-note{margin:2px 4px 0;color:#5b7391;font-size:8px;line-height:1.6}
 
-    /* v140 · bilah tab: 6 kolom sejajar penuh, ikon garis, penanda aktif yang tenang */
+    /* v141 · bilah tab: 6 kolom sejajar penuh, ikon garis, penanda aktif yang tenang */
     .tabbar,.tabbar.no-scanner{grid-template-columns:repeat(6,minmax(0,1fr))}
     .tabbar{position:fixed;z-index:60;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);
       width:min(95vw,470px);display:grid;gap:3px;padding:6px;border:1px solid rgba(13,99,201,0.16);border-radius:20px;
@@ -1042,10 +1042,10 @@
     }
   
   </style>
-  <!-- v125..v140 — lapisan rapi (hanya tampilan) -->
+  <!-- v125..v141 — lapisan rapi (hanya tampilan) -->
   <style>
     /* ============================================================
-       v140 — LAPISAN RAPI (presisi & enak dipandang)
+       v141 — LAPISAN RAPI (presisi & enak dipandang)
        Hanya tampilan: ukuran, jarak, warna, perataan. Tidak mengubah logika.
        ============================================================ */
     :root{
@@ -1216,7 +1216,7 @@
     }
 
   
-    /* ---------- v140: ringkasan pasar hanya di Home, header lebih rapat ---------- */
+    /* ---------- v141: ringkasan pasar hanya di Home, header lebih rapat ---------- */
     body[data-view]:not([data-view="home"]) #dashHero{display:none}
     body[data-view="home"] #dashHero,body:not([data-view]) #dashHero{display:grid}
     .top-right{gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -1228,7 +1228,7 @@
     .view-head h1{font-size:17px;letter-spacing:-.01em}
     .view-head .view-sub{font-size:9px;color:var(--ink-3)}
 
-      /* ---------- v140: Stats & header lebih presisi ---------- */
+      /* ---------- v141: Stats & header lebih presisi ---------- */
     .top-right{flex-wrap:wrap;row-gap:6px}
     .top-right::after{content:"";flex-basis:100%;height:0;order:5}
     .top-right #refreshBtn,.top-right .acct-wrap{order:9}
@@ -1253,13 +1253,13 @@
     .breakdown .bd-row b{font:850 13px var(--mono)}
     .view-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px}
   
-    /* v140: indikator umur tick di kepala chart */
+    /* v141: indikator umur tick di kepala chart */
     .mk-num{position:relative}
     .mk-tick{position:absolute;right:0;top:100%;margin-top:2px;font:700 7.5px/1 var(--mono);letter-spacing:.04em;color:var(--ink-4)}
     .mk-tick.ok{color:#0f9d58}.mk-tick.warn{color:#c98a00}.mk-tick.bad{color:#d93025}
 
   
-    /* v140: strip harga live di kartu keputusan */
+    /* v141: strip harga live di kartu keputusan */
     .dc-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 9px;border-radius:10px;
       border:1px solid rgba(13,99,201,.12);background:#f7fbff}
     .dc-live-p{font:800 8.5px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink-3);display:flex;align-items:baseline;gap:5px}
@@ -1382,7 +1382,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v140</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v141</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1448,7 +1448,7 @@
 
       <section class="view hidden" id="viewChart" data-view="chart">
         <div class="view-head"><h1>Market</h1><span class="view-sub" id="chartViewSub">chart live + scanner</span></div>
-        <!-- v140 · MENU CHART -->
+        <!-- v141 · MENU CHART -->
         <div class="mk-sheet" id="mkMenu" role="dialog" aria-modal="true" aria-label="Menu chart">
           <div class="mk-sheet-in">
             <div class="mk-sheet-head"><b>Menu chart</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1463,7 +1463,7 @@
             <div class="mk-mlist" id="mkPresetList"></div>
           </div>
         </div>
-        <!-- v140 · PILIH INSTRUMEN -->
+        <!-- v141 · PILIH INSTRUMEN -->
         <div class="mk-sheet" id="mkPick" role="dialog" aria-modal="true" aria-label="Pilih instrumen">
           <div class="mk-sheet-in tall">
             <div class="mk-sheet-head"><b>Pilih instrumen</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1472,7 +1472,7 @@
             <div class="mk-rows" id="mkPickList"></div>
           </div>
         </div>
-        <!-- v140 · INDIKATOR -->
+        <!-- v141 · INDIKATOR -->
         <div class="mk-sheet" id="mkInds2" role="dialog" aria-modal="true" aria-label="Indikator">
           <div class="mk-sheet-in">
             <div class="mk-sheet-head"><b>Indikator</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1834,7 +1834,7 @@
     // v87: dua instrumen. XAUUSD tutup di weekend, BTCUSD 24/7.
     // scale = pengali untuk semua batas yang diukur dalam pip (risiko, lebar zona).
     const SYMBOLS={
-      /* v140 — batas SL GOLD dinaikkan 60 → 100 pip sesuai aturan member
+      /* v141 — batas SL GOLD dinaikkan 60 → 100 pip sesuai aturan member
          ("lebar zona/SL maks 100 pip, R:R 1:5 menimpa aturan 60 pip").
          Dengan ATR M5 emas ±66 pip, batas 60 membuat jendela "SL ≥ 1×ATR dan ≤ batas"
          hampir kosong (66…60) → semua setup ditolak diam-diam, sinyal berhenti muncul. */
@@ -1984,7 +1984,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v140</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v141</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -2598,10 +2598,28 @@ let zoneSignalState = null;
     function leaveDashboard(){accessCheckSeq++;lastSignalEventState=null;authorizedUserId=null;authorizedJustMarketsId=null;checkingUserId=null;stopLive();showOnly('loginGate');memberProfile=null;window.dispatchEvent(new Event('member-auth-left'));}
     function setFeedStatus(kind,text){ const el=$('feedStatus');el.className='status-pill '+kind;$('feedStatusText').textContent=text;}
     function setCondition(id,text,state='neutral',reason=''){const el=$(id);if(!el)return;el.textContent=text;el.className=state;if(reason){el.title=reason;el.setAttribute('aria-label',`${text}. ${reason}`);}else{el.removeAttribute('title');el.removeAttribute('aria-label');}}
-    async function fetchJson(url){
-      const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),12000);
-      try{const response=await fetch(url,{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error(`API ${response.status}`);return await response.json();}
-      finally{clearTimeout(timeout);}
+    /* v141 — "API error" dulu muncul karena SATU permintaan gagal langsung dianggap
+       fatal (layar dikosongkan, sinyal dimatikan, dan tidak ada percobaan ulang).
+       Sekarang tiap permintaan feed dicoba 3x dengan jeda naik, dan kegagalannya dicatat. */
+    const FEED_FAILS=[];
+    function noteFeedFail(where,err){
+      try{FEED_FAILS.push({at:new Date().toISOString(),where:String(where).slice(0,80),msg:String((err&&err.message)||err).slice(0,100)});if(FEED_FAILS.length>15)FEED_FAILS.shift();}catch(e){}
+    }
+    window.PPKFeedFails=()=>FEED_FAILS.slice(-10);
+    async function fetchJson(url,tries){
+      const maxTries=tries||3;let lastErr=null;
+      for(let attempt=0;attempt<maxTries;attempt++){
+        const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);
+        try{
+          const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+          if(!response.ok)throw new Error(`API ${response.status}`);
+          return await response.json();
+        }catch(err){
+          lastErr=err;noteFeedFail(url.replace(/^https?:\/\/[^/]+/,''),err);
+          if(attempt<maxTries-1)await new Promise(r=>setTimeout(r,700*(attempt+1)));
+        }finally{clearTimeout(timeout);}
+      }
+      throw lastErr;
     }
     function normalizeBars(payload){return ((payload&&payload.bars)||[]).filter(b=>b&&b.openTime).map(b=>({time:Date.parse(b.openTime),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),isOpen:!!b.isOpen})).filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);}
     async function getQuote(){
@@ -2625,9 +2643,17 @@ let zoneSignalState = null;
     }
     async function getBars(){
       const pairs=Object.keys(tfApi),symAt=SYM;
-      const results=await Promise.all(pairs.map(async tf=>{const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;const payload=await fetchJson(url);return [tf,normalizeBars(payload)];}));
+      // v141: dipisah per TF — kalau 1 timeframe gagal, timeframe lain tetap dipakai
+      // dan data lama untuk TF itu dipertahankan (bukan dikosongkan semua).
+      const settled=await Promise.allSettled(pairs.map(async tf=>{const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;const payload=await fetchJson(url);return [tf,normalizeBars(payload)];}));
       if(symAt!==SYM)return; // v88: simbol sudah diganti, data lama tidak boleh menimpa
-      for(const [tf,bars] of results){series[tf]=bars;}
+      let okCount=0,failTfs=[];
+      for(const row of settled){
+        if(row.status==='fulfilled'&&row.value){series[row.value[0]]=row.value[1];okCount++;}
+      }
+      pairs.forEach((tf,i)=>{if(settled[i].status!=='fulfilled')failTfs.push(tf);});
+      if(!okCount){const e=(settled[0]&&settled[0].reason)||new Error(tr('Semua timeframe gagal','All timeframes failed'));throw e;}
+      if(failTfs.length)noteFeedFail('ohlc '+failTfs.join('/'),new Error(tr('timeframe gagal: ','failed timeframes: ')+failTfs.join('/')));
       computeChartSRLevels();candlesAvailable=signalTfs.every(tf=>(series[tf]||[]).length>0);candlesFetchedAt=Date.now();computeChartOverlayEvents();computeChartZones();updateChartOverlayMeta();renderAtrMetrics();renderDailyRange();updateCandleCountdown();renderChartScanner();evaluateSignal();renderAdvCard();
       // v95: catat TP/SL yang kena saat aplikasi ditutup, pakai candle yang sudah tutup
       try{if(window.PPKLog&&typeof window.PPKLog.auditClosed==='function'&&window.PPKLog.auditClosed(series,SYM)>0){window.dispatchEvent(new CustomEvent('ppk-signal-eval',{detail:{zoneSignal,quote}}));}}catch(err){}
@@ -2734,11 +2760,11 @@ let zoneSignalState = null;
       const change=Number(quote.dayDiffPercent);$('dayChange').textContent=Number.isFinite(change)?`${change>=0?'+':''}${change.toFixed(2)}%`:'—';
       $('dayChange').style.color=Number.isFinite(change)&&change>=0?'var(--green)':Number.isFinite(change)?'var(--red)':'#1e88e5';
       const age=quoteAgeNow();$('quoteTime').textContent=`${fmtTime(quote.timestamp)} · ${Number.isFinite(age)?Math.max(0,Math.round(age))+'s':''}`;
-      const fresh=feedIsFresh();const feedReason=fresh?tr('Quote ScoreCM via BiQuote ≤60 detik, market terbuka, dan OHLC berhasil diperbarui dalam 120 detik.','ScoreCM via BiQuote quote is ≤60 seconds old, the market is open, and OHLC refreshed within 120 seconds.'):quote.marketState==='closed'?tr('Market eksternal tutup; sinyal nonaktif.','The external market is closed; signals are disabled.'):quote.stale?tr('Feed menandai harga ini sebagai basi.','The feed marked this quote as stale.'):!candlesAvailable?tr('Data candle OHLC belum tersedia untuk seluruh timeframe analisis.','OHLC candle data is not available for all analysis timeframes.'):Date.now()-candlesFetchedAt>120000?tr('Pembaruan candle OHLC lebih lama dari 120 detik.','The last OHLC candle refresh is older than 120 seconds.'):age>60?tr('Umur quote melebihi 60 detik.','Quote age exceeds 60 seconds.'):tr('Status market eksternal tidak valid.','The external market status is invalid.');
+      const fresh=feedIsFresh();const feedReason=fresh?tr('Quote ScoreCM via BiQuote ≤60 detik, market terbuka, dan OHLC berhasil diperbarui dalam 120 detik.','ScoreCM via BiQuote quote is ≤60 seconds old, the market is open, and OHLC refreshed within 120 seconds.'):quoteFetchFailed?tr('Feed eksternal tidak menjawab — dipakai harga terakhir '+Math.max(0,Math.round(age))+' detik lalu, sinyal baru ditahan sampai feed pulih.','The external feed did not answer — showing the last price from '+Math.max(0,Math.round(age))+'s ago; new signals are held until the feed recovers.'):quote.marketState==='closed'?tr('Market eksternal tutup; sinyal nonaktif.','The external market is closed; signals are disabled.'):quote.stale?tr('Feed menandai harga ini sebagai basi.','The feed marked this quote as stale.'):!candlesAvailable?tr('Data candle OHLC belum tersedia untuk seluruh timeframe analisis.','OHLC candle data is not available for all analysis timeframes.'):Date.now()-candlesFetchedAt>120000?tr('Pembaruan candle OHLC lebih lama dari 120 detik.','The last OHLC candle refresh is older than 120 seconds.'):age>60?tr('Umur quote melebihi 60 detik.','Quote age exceeds 60 seconds.'):tr('Status market eksternal tidak valid.','The external market status is invalid.');
       // v93: kalau perangkat benar-benar offline, tulis apa adanya — jangan bikin anggota mengira feed broker yang rusak
       const off=(typeof navigator!=='undefined'&&navigator.onLine===false);
       setFeedStatus(off?'error':fresh?'live':quote.marketState!=='open'?'stale':'error',
-        off?tr('OFFLINE · TUNGGU KONEKSI','OFFLINE · WAITING FOR NETWORK'):fresh?'LIVE · SCORECM':quote.marketState==='closed'?tr('MARKET TUTUP','MARKET CLOSED'):quote.stale?'STALE':tr('PERIKSA FEED','CHECK FEED'));
+        off?tr('OFFLINE · TUNGGU KONEKSI','OFFLINE · WAITING FOR NETWORK'):fresh?'LIVE · SCORECM':quoteFetchFailed?tr('FEED TERTUNDA','FEED DELAYED'):quote.marketState==='closed'?tr('MARKET TUTUP','MARKET CLOSED'):quote.stale?'STALE':tr('PERIKSA FEED','CHECK FEED'));
       setCondition('cFeed',fresh?tr('LOLOS','PASS'):tr('GAGAL','FAIL'),fresh?'ok':'bad',feedReason);
       evaluateSignal();renderChartScanner();renderDailyRange();renderDashHero();
     }
@@ -2822,7 +2848,7 @@ let zoneSignalState = null;
         const higher=h2[1].price>h2[0].price&&l2[1].price>l2[0].price;
         out.trend=lower?'SELL':higher?'BUY':'NEUTRAL';
       }
-      /* v140 — KELUHAN: "signalnya jarang muncul". Penyebab terukur di XAUUSD:
+      /* v141 — KELUHAN: "signalnya jarang muncul". Penyebab terukur di XAUUSD:
          label swing campur (… LL, HL, LH) → uji 2 tinggi/2 rendah bilang NEUTRAL →
          BOS tidak pernah dihitung → mesin diam berjam-jam walau harga jelas menembus
          swing terakhir. Sekarang: kalau label campur, arah diambil dari TEMBUSAN
@@ -3174,7 +3200,7 @@ let zoneSignalState = null;
       const E=eng();
       const nearSpan=Math.max(4*PIP_SIZE,atrM5*E.nearMult);
 
-      // ATURAN 0b (v140) — REM SALDO. Batas 2 SL/hari di atas hanya menghitung jumlah SL,
+      // ATURAN 0b (v141) — REM SALDO. Batas 2 SL/hari di atas hanya menghitung jumlah SL,
       // bukan besar kerugiannya. Kalau saldo diisi, engine berhenti juga saat rugi hari ini
       // sudah >= 3% saldo, atau saat ekuitas turun >= 10% dari puncaknya.
       const eqGuard=(window.PPKEquityGuard&&window.PPKEquityGuard())||null;
@@ -3300,7 +3326,7 @@ let zoneSignalState = null;
       // 100 pip), SL dipasang di BATAS dan setup hanya boleh berstatus SIAP (tidak masuk
       // statistik). Tidak ada sinyal AKTIF dengan SL di dalam noise.
       const capLimited=wantRisk>E.maxRisk;
-      /* v140 — saat ATR M5 lebih lebar dari batas SL (mis. BTC 150 pip vs batas 100),
+      /* v141 — saat ATR M5 lebih lebar dari batas SL (mis. BTC 150 pip vs batas 100),
          dulu minRiskEff dipasang = batas, jadi syaratnya "SL ≥ 100 DAN ≤ 100" → jendela
          selebar nol: SEMUA setup ditolak dan sinyal hilang. Sekarang jendela bawah 80%
          batas, dan setup seperti ini tetap berstatus SIAP (tidak dihitung sinyal aktif). */
@@ -4592,6 +4618,37 @@ let zoneSignalState = null;
       $('chartMeta').textContent=`${selectedTf} · ${bars.length} ${tr('candle tertutup','closed candles')}`;$('chartRange').textContent=`${shortDate(bars[0].time)} — ${shortDate(bars.at(-1).time)}`;
     }
     let quoteBusy=false;
+    /* v141: feed gagal sesaat JANGAN mengosongkan layar.
+       Data terakhir tetap dipakai, sinyal baru ditahan (feedIsFresh() = false),
+       dan aplikasi mencoba sendiri lagi dengan jeda naik 5/10/20/30 detik. */
+    let feedRetry={n:0,timer:null,lastAt:0},feedDown=false;
+    function feedSoftFail(err,kind){
+      const errMsg=String((err&&err.message)||err).slice(0,80);
+      noteFeedFail(kind||'feed',err);
+      feedRetry.lastAt=Date.now();
+      quoteFetchFailed=true;
+      const hasData=signalTfs.every(tf=>(series[tf]||[]).length>0);
+      if(!hasData)candlesAvailable=false;
+      const next=Math.min(30,5*Math.pow(2,Math.min(3,feedRetry.n)));
+      feedDown=true;
+      setFeedStatus('stale',tr('FEED TERTUNDA','FEED DELAYED'));
+      const note=tr(`Feed eksternal tidak menjawab (${errMsg}). Data terakhir tetap dipakai, sinyal baru ditahan sampai data segar. Coba lagi otomatis dalam ${next} detik.`,
+        `External feed did not answer (${errMsg}). Last data is kept and new signals are held until data is fresh. Retrying automatically in ${next}s.`);
+      if(hasData){try{renderQuote();}catch(e){}}
+      try{renderChartScanner();renderDashHero&&renderDashHero();}catch(e){}
+      const el=$('ruleExplanation');if(el)el.textContent=note;
+      setCondition('cFeed',tr('TERTUNDA','DELAYED'),'bad',note);
+      const meta=$('chartMeta');if(meta)meta.textContent=tr('feed tertunda · coba lagi otomatis','feed delayed · retrying automatically');
+      if(feedRetry.timer)clearTimeout(feedRetry.timer);
+      feedRetry.timer=setTimeout(()=>{feedRetry.n=Math.min(4,feedRetry.n+1);try{refreshAll();}catch(e){}},next*1000);
+    }
+    function feedOk(){
+      if(feedRetry.timer){clearTimeout(feedRetry.timer);feedRetry.timer=null;}
+      feedRetry.n=0;feedDown=false;
+      if(!feedRetry.lastAt)return;
+      feedRetry.lastAt=0;
+      setFeedStatus('live',tr('LIVE · FEED PULIH','LIVE · FEED OK'));
+    }
     async function refreshQuote(){
       if(quoteBusy)return;
       quoteBusy=true;
@@ -4612,21 +4669,14 @@ let zoneSignalState = null;
           renderChartScanner();renderDashHero();
           return;
         }
-        quoteFetchFailed=true;
-        const errMsg=(err&&err.message)||String(err);
-        setFeedStatus('error',tr('DATA API ERROR','DATA API ERROR'));
-        setCondition('cFeed',tr('GAGAL','FAIL'),'bad',tr('API feed quote gagal: ','Quote feed failed: ')+errMsg);
-        $('ruleExplanation').textContent=tr('GAGAL — Kesegaran data: ','FAIL — Feed freshness: ')+errMsg+'. '+tr('Ketuk tombol refresh untuk coba lagi.','Tap refresh to retry.');
-        activeSignal=null;zoneSignal=null;zoneSignalState=null;
-        renderSignal(null,tr('Feed quote gagal: ','Quote feed failed: ')+errMsg+'. '+tr('Tidak ada sinyal baru.','No new signal.'));
-        renderChartScanner();
+        feedSoftFail(err,'quote');
       }finally{
         quoteBusy=false;
       }
     }
-    async function refreshBars(){if(busy)return;busy=true;try{await getBars();if(quote)renderQuote();}catch(err){candlesAvailable=false;renderDailyRange();$('chartMeta').textContent=tr('Gagal mengambil candle','Could not load candles');setFeedStatus('error','OHLC ERROR');setCondition('cFeed',tr('GAGAL','FAIL'),'bad',tr('Feed candle OHLC gagal. Sinyal dinonaktifkan.','OHLC candle feed failed. Signals are disabled.'));$('ruleExplanation').textContent=tr('GAGAL — Kesegaran data: Feed candle OHLC gagal.','FAIL — Feed freshness: OHLC candle feed failed.');activeSignal=null;renderSignal(null,tr('Data candle gagal diambil; sinyal dinonaktifkan.','Candle data could not be fetched; signals are disabled.'));renderChartScanner();}finally{busy=false;}}
-    async function refreshAll(){if(busy)return;busy=true;setFeedStatus('','LOADING');
-     try{const [q]=await Promise.all([getQuote(),getBars()]);if(q)renderQuote();}
+    async function refreshBars(){if(busy)return;busy=true;try{await getBars();if(quote)renderQuote();}catch(err){feedSoftFail(err,'ohlc');}finally{busy=false;}}
+    async function refreshAll(){if(busy)return;busy=true;if(!feedDown)setFeedStatus('','LOADING');
+     try{const [q]=await Promise.all([getQuote(),getBars()]);if(q)renderQuote();feedOk();}
      catch(err){
       // v87: "tidak ada tick" = pasar tutup, bukan aplikasi rusak.
       if(err&&err.noTick){
@@ -4640,7 +4690,7 @@ let zoneSignalState = null;
         renderSignal(null,tr('Pasar tutup: tidak ada harga baru, sinyal tidak diterbitkan.','Market closed: no new price, no signal issued.'));
         renderDashHero();return;
       }
-      quoteFetchFailed=true;candlesAvailable=false;const errMsg=err.message||String(err);renderDailyRange();setFeedStatus('error','API ERROR');$('chartMeta').textContent=tr('API error: ','API error: ')+errMsg;setCondition('cFeed',tr('GAGAL','FAIL'),'bad',tr('Feed eksternal gagal: ','External feed failed: ')+errMsg);$('ruleExplanation').textContent=tr('GAGAL — Kesegaran data: ','FAIL — Feed freshness: ')+errMsg+'. '+tr('Ketuk tombol refresh untuk coba lagi.','Tap refresh to retry.');activeSignal=null;zoneSignal=null;zoneSignalState=null;renderSignal(null,tr('Feed gagal: ','Feed failed: ')+errMsg+'. '+tr('Tidak ada sinyal baru.','No new signal.'));renderChartScanner();}finally{busy=false;}}
+      feedSoftFail(err,'semua');}finally{busy=false;}}
     function startLive(){applySymbolScales();symLabel();stopLive();chartDrawingMode=null;chartDraftPoint=null;chartOverlayEvents={};chartSRLevels={};loadChartDrawings();updateChartOverlayButton();updateChartZoneButton();updateChartSRButton();updateChartSRButton();updateChartOverlayMeta();refreshAll();timers.push(setInterval(refreshQuote,15000));timers.push(setInterval(refreshBars,60000));timers.push(setInterval(recheckCurrentApproval,60000));timers.push(setInterval(updateCandleCountdown,1000));}
     function stopLive(){timers.forEach(clearInterval);timers=[];}
     document.querySelectorAll('#symSwitch [data-symbol]').forEach(btn=>{
@@ -4673,7 +4723,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v140: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v141: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4962,7 +5012,7 @@ let zoneSignalState = null;
         if(top+h>innerHeight-12)top=Math.max(8,innerHeight-12-h);
         m.style.width=w+'px';m.style.left=Math.round(left)+'px';m.style.right='auto';m.style.top=Math.round(top)+'px';
       }
-      // v140: fokus ke panel, bukan ke item pertama — supaya tidak ada kotak fokus
+      // v141: fokus ke panel, bukan ke item pertama — supaya tidak ada kotak fokus
       // yang terlihat seperti pilihan aktif saat menu baru dibuka.
       m.setAttribute('tabindex','-1');
       m.focus({preventScroll:true});
@@ -5118,7 +5168,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v140: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v141: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
@@ -5139,7 +5189,7 @@ let zoneSignalState = null;
     try{window.addEventListener('ppk-locale',applyLang);}catch(e){}
     applyLang();
 
-    /* ================= v140: REM SALDO (pengaman modal) =================
+    /* ================= v141: REM SALDO (pengaman modal) =================
        Alasan: keluhan member "kalau entryan kena SL terus saldo abis".
        Masalahnya bukan cuma kualitas sinyal, tapi juga tidak ada yang menghentikan
        akun setelah rugi beberapa kali. Modul ini:
