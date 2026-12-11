@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v119 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v120 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v119 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v120 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,18 +235,18 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v119: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v120: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v119: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v120: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
-    /* v119 · MARKET — chart live 6 instrumen × 12 timeframe */
+    /* v120 · MARKET — chart live 6 instrumen × 12 timeframe */
     .mk-card{padding:0 0 10px;overflow:hidden}
     .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
     .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
@@ -276,6 +276,50 @@
     .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
     #mkState{color:#d93025}
     #mkState:empty{display:none}
+    /* ---------- v120: kartu KEPUTUSAN ENTRY ---------- */
+    .dc-card{margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(13,99,201,.16);background:linear-gradient(180deg,#ffffff,#f6faff)}
+    .mk-card .dc-card{margin:4px 10px 10px;padding:13px 12px 11px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
+    .dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+    .dc-kicker{font:800 9.5px/1 var(--mono);letter-spacing:.14em;color:#0d63c9}
+    .dc-sym{font:700 9px/1.2 var(--mono);color:#6b7f99;text-align:right}
+    .dc-main{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .dc-side-box{display:flex;flex-direction:column;gap:4px;flex:0 0 auto;align-items:flex-start}
+    .dc-side{font:900 26px/1 var(--mono);letter-spacing:.02em}
+    .dc-side.up{color:#0f9d58}.dc-side.dn{color:#d93025}.dc-side.fl{color:#8a9bb1}
+    .dc-risk{font:800 8.5px/1 var(--mono);letter-spacing:.1em;padding:4px 8px;border-radius:999px;border:1px solid}
+    .dc-risk.r-low{color:#0b7a45;border-color:rgba(15,157,88,.45);background:rgba(15,157,88,.1)}
+    .dc-risk.r-mid{color:#9a6b00;border-color:rgba(230,160,0,.45);background:rgba(255,193,7,.14)}
+    .dc-risk.r-high{color:#b3261e;border-color:rgba(217,48,37,.45);background:rgba(217,48,37,.1)}
+    .dc-risk-num{font:700 8px/1 var(--mono);color:#8a9bb1}
+    .dc-action{flex:1 1 auto;font:800 12.5px/1.35 var(--mono);letter-spacing:.02em;padding:9px 11px;border-radius:11px;border:1px dashed}
+    .dc-action.ok{color:#0b7a45;border-color:rgba(15,157,88,.5);background:rgba(15,157,88,.07)}
+    .dc-action.mid{color:#8a6100;border-color:rgba(230,160,0,.5);background:rgba(255,193,7,.1)}
+    .dc-action.bad{color:#a3261e;border-color:rgba(217,48,37,.4);background:rgba(217,48,37,.06)}
+    .dc-levels{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:9px}
+    .dc-levels>div{background:#fff;border:1px solid rgba(13,99,201,.12);border-radius:11px;padding:7px 8px}
+    .dc-levels span{display:block;font:700 7.5px/1 var(--mono);letter-spacing:.1em;color:#8a9bb1;margin-bottom:4px}
+    .dc-levels b{font:800 12px/1 var(--mono);color:#122a44;font-variant-numeric:tabular-nums}
+    .dc-levels b.up{color:#0f9d58}.dc-levels b.dn{color:#d93025}
+    .dc-meta{display:flex;flex-wrap:wrap;gap:10px;font:700 8.5px/1 var(--mono);color:#6b7f99;margin-bottom:8px}
+    .dc-meta b{color:#122a44}
+    .dc-conf-bar{display:block;height:3px;border-radius:999px;background:rgba(13,99,201,.12);overflow:hidden;margin-bottom:11px}
+    .dc-conf-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0d63c9,#34d399);transition:width .5s ease}
+    .dc-meters{display:grid;gap:9px}
+    .dc-meter{background:#fff;border:1px solid rgba(13,99,201,.12);border-radius:11px;padding:8px 10px}
+    .dc-meter-top{display:flex;align-items:center;justify-content:space-between;font:800 8.5px/1 var(--mono);letter-spacing:.08em;color:#5b7391;margin-bottom:6px}
+    .dc-meter-top b{color:#122a44;font-size:9px}
+    .dc-meter-dir{font-style:normal;font-size:7.5px;padding:2px 5px;border-radius:5px;margin-left:4px}
+    .dc-meter-dir.up{color:#0b7a45;background:rgba(15,157,88,.12)}
+    .dc-meter-dir.dn{color:#b3261e;background:rgba(217,48,37,.1)}
+    .dc-meter-dir.fl{color:#6b7f99;background:rgba(107,127,153,.12)}
+    .dc-meter-bar{display:block;height:5px;border-radius:999px;background:rgba(13,99,201,.1);overflow:hidden}
+    .dc-meter-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0d63c9,#2fa8f5);transition:width .55s ease}
+    .dc-meter-bar i.trend{background:linear-gradient(90deg,#0f9d58,#a3e635)}
+    .dc-trend-line{display:block;margin-top:5px;font:700 8px/1.3 var(--mono);color:#8a9bb1}
+    .dc-why{margin:9px 0 0;padding-left:16px;font:600 8.5px/1.5 var(--mono);color:#5b7391}
+    .dc-why li{margin-bottom:1px}
+    .dc-card.dc-idle .dc-side,.dc-card.dc-idle .dc-action{opacity:.55}
+
     @media(max-width:430px){.mk-wrap{height:260px}.mk-num b{font-size:17px}}
     .mk-brain{position:absolute;right:8px;top:8px;z-index:8;display:flex;align-items:center;gap:6px;padding:6px 10px 6px 7px;border:1px solid rgba(16,185,129,.45);border-radius:999px;background:rgba(6,26,22,.86);color:#d1fae5;font:800 9px var(--mono);letter-spacing:.08em;box-shadow:0 8px 22px rgba(0,0,0,.28),0 0 18px rgba(52,211,153,.22);animation:mkBrainPulse 2.6s ease-in-out infinite}
     .mk-brain svg{width:16px;height:16px;display:block;color:#34d399}
@@ -292,7 +336,7 @@
     .sc-hud.in-chart .sc-hud-line,.sc-hud.in-chart .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-chart .sc-hud-msg{left:10px;right:auto;top:8px;bottom:auto;max-width:58%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.8);border-radius:7px;padding:3px 6px}
-    /* v119 · radar mesin scanner */
+    /* v120 · radar mesin scanner */
     .scan-head-right{display:flex;align-items:center;gap:7px}
     .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
     .scan-sound[aria-pressed="false"]{opacity:.45}
@@ -306,6 +350,39 @@
     .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
     .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
     @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+    /* ---------- v120: animasi pindai (dua sapuan: candle + garis tren) ---------- */
+    .sc-hud-beam2{position:absolute;top:0;bottom:0;width:22vw;max-width:170px;left:2%;transform:translateX(-50%);
+      background:linear-gradient(90deg,rgba(232,163,61,0) 0%,rgba(232,163,61,.07) 35%,rgba(251,191,36,.16) 50%,rgba(232,163,61,.07) 65%,rgba(232,163,61,0) 100%);
+      animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;filter:blur(.5px)}
+    .sc-hud-line2{position:absolute;top:0;bottom:0;width:1px;left:2%;transform:translateX(-50%);
+      background:linear-gradient(180deg,rgba(251,191,36,0),#fbbf24 30%,#fde68a 50%,#fbbf24 70%,rgba(251,191,36,0));
+      box-shadow:0 0 10px 1px rgba(251,191,36,.35);animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;opacity:.9}
+    @keyframes scSweep2{0%{left:4%}100%{left:96%}}
+    .sc-hud-dual{display:inline-flex;gap:3px;margin-left:2px;flex:0 0 auto}
+    .sc-hud-dual b{font:800 7px/1 var(--mono);letter-spacing:.06em;padding:2px 4px;border-radius:4px;color:#6b7f99;background:rgba(107,127,153,.14);opacity:.5}
+    .sc-hud-dual b.on{opacity:1;color:#0b7a45;background:rgba(52,211,153,.2)}
+    .sc-hud-dual b.on:last-child{color:#8a6100;background:rgba(251,191,36,.22)}
+    .sc-radar .pulse{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+      border:1px solid rgba(52,211,153,.5);animation:scPulse 3.6s ease-out infinite;opacity:0}
+    .sc-radar .pulse.p2{animation-delay:1.2s}
+    .sc-radar .pulse.p3{animation-delay:2.4s}
+    @keyframes scPulse{0%{transform:scale(.35);opacity:.85}100%{transform:scale(7);opacity:0}}
+    .sc-radar .trendsweep{position:absolute;top:0;bottom:0;width:2px;left:6%;
+      background:linear-gradient(180deg,rgba(251,191,36,0),#fbbf24,rgba(251,191,36,0));
+      box-shadow:0 0 14px 3px rgba(251,191,36,.4);animation:scTrendSweep 8.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+    @keyframes scTrendSweep{0%{left:6%}100%{left:94%}}
+    .sc-radar .tr-line{position:absolute;height:2px;transform-origin:left center;border-radius:2px;
+      background:linear-gradient(90deg,rgba(251,191,36,0),#fbbf24 40%,#fde68a);box-shadow:0 0 10px rgba(251,191,36,.5);
+      animation:scTrendDraw 4.6s ease-in-out infinite}
+    .sc-radar .tr-line.a{left:7%;top:72%;width:82%;transform:rotate(-13deg)}
+    .sc-radar .tr-line.b{left:9%;top:38%;width:76%;transform:rotate(11deg);animation-delay:2.1s;
+      background:linear-gradient(90deg,rgba(52,211,153,0),#34d399 40%,#a7f3d0);box-shadow:0 0 10px rgba(52,211,153,.5)}
+    @keyframes scTrendDraw{0%{clip-path:inset(0 100% 0 0);opacity:.2}12%{opacity:1}55%{clip-path:inset(0 0 0 0);opacity:1}85%{opacity:.85}100%{clip-path:inset(0 0 0 0);opacity:0}}
+    .sc-radar .grid{animation:scGridShift 6s linear infinite}
+    @keyframes scGridShift{0%{background-position:center,center}100%{background-position:center,center}}
+    .sc-hud.in-chart .sc-hud-beam2{width:36%;max-width:none;animation-duration:8.4s}
+    .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
+
     @keyframes scBlip{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}18%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
     @media(max-width:430px){.sc-scanbox{height:200px}}
     /* cadangan: kalau tak ada chart & tak ada kartu, sapuan tetap kotak kecil di tengah — bukan layar penuh */
@@ -353,7 +430,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v119 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v120 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -957,7 +1034,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v119</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v120</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1045,6 +1122,49 @@
           </div>
           <div class="mk-foot"><span id="mkMeta">menunggu feed…</span><span id="mkState"></span></div>
           <div class="mk-scanline"><span id="scanStatus" role="status" aria-live="polite"></span><button id="scanSoundBtn" class="scan-sound" type="button" aria-pressed="true" title="Suara mesin scanner">🔊</button></div>
+          <article class="dc-card dc-idle" id="decisionCard">
+            <div class="dc-top">
+              <span class="dc-kicker" id="dcKicker">KEPUTUSAN ENTRY</span>
+              <span class="dc-sym" id="dcSym">—</span>
+            </div>
+            <div class="dc-main">
+              <div class="dc-side-box">
+                <div class="dc-side fl" id="dcSide">—</div>
+                <div class="dc-risk r-mid" id="dcRisk">—</div>
+                <div class="dc-risk-num" id="dcRiskNum"></div>
+              </div>
+              <div class="dc-action bad" id="dcAction">Tekan tombol otak di chart untuk memindai.</div>
+            </div>
+            <div class="dc-levels">
+              <div><span>ENTRY</span><b id="dcEntry">—</b></div>
+              <div><span>SL</span><b class="dn" id="dcSl">—</b></div>
+              <div><span>TP1 · 2R</span><b class="up" id="dcTp1">—</b></div>
+              <div><span>TP2 · 5R</span><b class="up" id="dcTp2">—</b></div>
+            </div>
+            <div class="dc-meta">
+              <span>R:R <b id="dcRr">—</b></span>
+              <span>SL <b id="dcPips">—</b></span>
+              <span>SKOR GABUNGAN <b id="dcConf">—</b></span>
+            </div>
+            <span class="dc-conf-bar"><i id="dcConfBar"></i></span>
+            <div class="dc-meters">
+              <div class="dc-meter">
+                <div class="dc-meter-top"><span>SCAN CANDLE</span><b id="dcCandleVal">—</b></div>
+                <span class="dc-meter-bar"><i id="dcCandleBar"></i></span>
+              </div>
+              <div class="dc-meter">
+                <div class="dc-meter-top"><span>SCAN GARIS TREN <b class="dc-meter-dir fl" id="dcTrendDir">—</b></span><b id="dcTrendVal">—</b></div>
+                <span class="dc-meter-bar"><i id="dcTrendBar" class="trend"></i></span>
+                <small class="dc-trend-line" id="dcTrendLine"></small>
+              </div>
+            </div>
+            <ul class="dc-why" id="dcWhy"></ul>
+            <div class="hidden" aria-hidden="true">
+              <span id="quoteSymbol">XAUUSD</span><span id="quoteTagGold">GOLD / USD</span><span id="quoteTagFeed">REFERENCE FEED</span>
+              <span id="dayChange">—</span><span id="mainPrice">—</span><span id="quoteCaption">MID PRICE</span><span id="pipQuote">1 pip = 0.10</span>
+              <span id="bidPrice">—</span><span id="askPrice">—</span><span id="quoteTime">—</span>
+            </div>
+          </article>
           <div id="scanOut" class="mk-result hidden"></div>
           <div class="mk-hidden-inputs" aria-hidden="true">
             <input id="scanSymbol" type="text" tabindex="-1" autocomplete="off" value="XAUUSD">
@@ -1110,11 +1230,7 @@
 
     <div class="grid">
       <section class="left">
-        <article class="card quote">
-          <div class="quote-top"><div class="asset-meta"><span class="symbol" id="quoteSymbol">XAUUSD</span><span class="tag" id="quoteTagGold">GOLD / USD</span><span class="tag" id="quoteTagFeed">REFERENCE FEED</span></div><span id="dayChange" class="day-change">—</span></div>
-          <div class="quote-body"><div><div id="mainPrice" class="price">—</div><div class="price-caption" id="quoteCaption">MID PRICE · DATA EKSTERNAL · BUKAN HARGA EKSEKUSI JM</div></div><div class="pip-note" id="pipQuote">1 pip = 0.10</div></div>
-          <div class="bidask"><span>BID <b id="bidPrice">—</b></span><span>ASK <b id="askPrice">—</b></span><span class="quote-time" id="quoteTime">Menunggu feed…</span></div>
-        </article>
+
 
         <article class="card">
           <div class="section-head"><span class="section-title" id="chartHeading">CANDLE · FEED EKSTERNAL</span><span class="section-note" id="chartMeta">Menunggu candle…</span></div>
@@ -1446,7 +1562,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v119</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v120</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4111,7 +4227,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v119: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v120: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4153,8 +4269,8 @@ let zoneSignalState = null;
   <script src="features.js"></script>
   <script src="views.js"></script>
   <script src="news.js"></script>
-  <script src="market.js?v=119"></script>
-  <script src="scanner.js?v=119"></script>
+  <script src="market.js?v=120"></script>
+  <script src="scanner.js?v=120"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
@@ -4541,7 +4657,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v119: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v120: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
