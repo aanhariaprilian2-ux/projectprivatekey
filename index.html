@@ -196,7 +196,7 @@
     .sc-table td.n{font:800 10.5px var(--mono);white-space:nowrap}
     .sc-table td small{color:#7f92a8;font-size:8.5px}
     .up{color:#0f9d58;font-weight:800}.dn{color:#d93025;font-weight:800}.fl{color:#7f92a8;font-weight:800}
-    /* v138 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
+    /* v139 — konfluensi, level tunggu, skenario bersyarat, kesegaran candle */
     .sc-conf{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px solid rgba(13,99,201,.12)}
     .sc-conf-label{font:800 8px var(--mono);letter-spacing:.08em;color:#7f92a8}
     .sc-conf-score{font:850 13px var(--mono);color:#0f2a4a}
@@ -211,7 +211,7 @@
     .sc-age{font:700 8px var(--mono);color:#0f9d58}
     .sc-age.stale{color:#d93025;font-weight:900}
     .sc-pip{font:700 7px var(--mono);color:#7f92a8;letter-spacing:.02em}
-    /* v138 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
+    /* v139 — animasi layar pindai gaya "analyzing" (sapuan vertikal + puck persen) */
     .sc-hud{position:fixed;inset:0;z-index:9998;pointer-events:none;opacity:1;transition:opacity .32s ease}
     .sc-hud.out{opacity:0}
     .sc-hud-veil{position:absolute;inset:0;background:radial-gradient(120% 85% at 50% 45%,rgba(6,14,26,0) 55%,rgba(6,14,26,.14) 100%)}
@@ -235,18 +235,18 @@
     .sc-hud-msg{position:absolute;right:18px;bottom:calc(138px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 36px);text-align:right;font:700 8.5px/1.4 var(--mono);letter-spacing:.04em;color:#34d399;opacity:.95;text-shadow:0 1px 6px rgba(0,0,0,.35)}
     /* varian HUD yang menempel DI DALAM area chart */
     .sc-hud.on-chart{position:absolute;inset:0;z-index:6;border-radius:14px;overflow:hidden}
-    /* v138: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
+    /* v139: HUD juga bisa menempel di kartu hasil scan (tab Scanner tanpa chart) */
     .sc-hud.in-card{position:absolute;inset:0;min-height:250px;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box{position:absolute;inset:0;z-index:6;border-radius:16px;overflow:hidden}
     .sc-hud.in-box .sc-hud-beam{width:34%;max-width:none;animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-line,.sc-hud.in-box .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-box .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-box .sc-hud-msg{left:12px;right:auto;top:26px;bottom:auto;max-width:62%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.72);border-radius:7px;padding:3px 6px}
-    /* v138: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
+    /* v139: kotak pindai khusus — sapuan mengalir di dalam kotak ini saja */
     .sc-scanbox{position:relative;height:230px;margin:0 0 12px;border:1px solid rgba(13,99,201,0.20);border-radius:16px;overflow:hidden;background:radial-gradient(ellipse at 52% 40%,rgba(13,99,201,0.05),transparent 62%),linear-gradient(180deg,#ffffff,#f7fbff);box-shadow:inset 0 1px rgba(13,99,201,0.05)}
     .sc-scanbox canvas{display:block;width:100%;height:100%}
     .sc-scanbox-tag{position:absolute;left:10px;top:8px;color:#6b7f99;font:800 8px var(--mono);letter-spacing:.14em}
-    /* v138 · MARKET — chart live 6 instrumen × 12 timeframe */
+    /* v139 · MARKET — chart live 6 instrumen × 12 timeframe */
     .mk-card{padding:0 0 10px;overflow:hidden}
     .mk-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 14px 8px}
     .mk-id{display:flex;align-items:center;gap:7px;font:850 13px var(--sans);color:#0f2a4a}
@@ -256,7 +256,7 @@
     .mk-dot.stale{color:#d93025}.mk-dot.stale:before{background:#d93025}
     @keyframes mkPulse{50%{opacity:.25}}
     .mk-num{text-align:right;min-width:0}
-    /* v138 · harga di baris sendiri: angka panjang (EURGBP 0.83530) tidak menimpa tombol */
+    /* v139 · harga di baris sendiri: angka panjang (EURGBP 0.83530) tidak menimpa tombol */
     .mk-num{padding:0 14px 8px;display:flex;align-items:baseline;justify-content:flex-end;gap:7px;flex-wrap:wrap}
     .mk-num b{font-size:clamp(15px,5.4vw,21px)}
     .mk-top{padding-bottom:2px}
@@ -270,7 +270,7 @@
     .mk-sym i{font:700 7px var(--mono);color:#6b7f99;font-style:normal;letter-spacing:.06em}
     .mk-sym.active{color:#0f9d58;border-color:rgba(15,157,88,.35);background:rgba(15,157,88,.10)}
     .mk-sym.active i{color:#0f9d58}
-    /* v138 · tombol ikon di kepala chart + sheet menu */
+    /* v139 · tombol ikon di kepala chart + sheet menu */
     .mk-acts{display:flex;gap:5px;margin-left:8px}
     .mk-icon-btn{width:27px;height:27px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(13,99,201,.18);border-radius:9px;background:rgba(13,99,201,.05);color:#3d5a7d;cursor:pointer}
     .mk-icon-btn:active{transform:scale(.95)}
@@ -309,7 +309,7 @@
     .mk-empty,.mk-more,.mk-hint{margin:10px 2px;color:#8ba0bb;font:600 9.5px var(--sans);text-align:center}
     .mk-hint{text-align:left}
     body.mk-sheet-open{overflow:hidden}
-    /* v138 · pemilih indikator (chip kecil, satu baris, bisa digeser) */
+    /* v139 · pemilih indikator (chip kecil, satu baris, bisa digeser) */
     .mk-inds{display:flex;gap:5px;overflow:auto;padding:0 12px 7px;scrollbar-width:none}
     .mk-inds::-webkit-scrollbar{display:none}
     .mk-ind{flex:0 0 auto;padding:4px 9px;border:1px solid rgba(13,99,201,.18);border-radius:999px;background:rgba(13,99,201,.04);color:#4a5f8a;font:800 8.5px var(--sans);letter-spacing:.02em;cursor:pointer}
@@ -332,7 +332,7 @@
     .mk-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:7px 14px 0;color:#6b7f99;font:700 8px var(--mono)}
     #mkState{color:#d93025}
     #mkState:empty{display:none}
-    /* ---------- v138: kartu KEPUTUSAN ENTRY ---------- */
+    /* ---------- v139: kartu KEPUTUSAN ENTRY ---------- */
     .dc-card{margin:0 0 14px;padding:14px 14px 12px;border-radius:18px;border:1px solid rgba(13,99,201,.16);background:linear-gradient(180deg,#ffffff,#f6faff)}
     .mk-card .dc-card{margin:4px 10px 10px;padding:13px 12px 11px;border-radius:14px;background:linear-gradient(180deg,#fbfdff,#f4f9ff)}
     .dc-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
@@ -376,6 +376,22 @@
     .dc-why{margin:9px 0 0;padding-left:16px;font:600 8.5px/1.5 var(--mono);color:#5b7391}
     .dc-why li{margin-bottom:1px}
     .dc-why li.dc-manage{color:#37d39a;font-weight:800}
+    .mi-card{margin-top:8px;padding:9px 10px}
+    .mi-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+    .mi-head b{font:900 10px/1 var(--mono);letter-spacing:.06em;color:var(--ink-1)}
+    .mi-chip{font:900 8.5px/1 var(--mono);padding:4px 7px;border-radius:6px;font-style:normal;letter-spacing:.05em}
+    .mi-chip.safe{background:rgba(55,211,154,.14);color:#0f9d6d}
+    .mi-chip.near{background:rgba(230,168,23,.16);color:#a9740b}
+    .mi-chip.stop{background:rgba(217,48,37,.14);color:#c62828}
+    .mi-inputs{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+    .mi-inputs label{display:block;font:800 7.5px/1.2 var(--mono);letter-spacing:.05em;color:#6c8199}
+    .mi-inputs input,.mi-inputs select{width:100%;margin-top:3px;padding:6px 7px;border:1px solid #d5e2f0;border-radius:7px;background:#fff;font:800 11px/1 var(--mono);color:var(--ink-1)}
+    .mi-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .mi-stats div{background:#f3f8fd;border:1px solid #e2edf7;border-radius:7px;padding:5px 6px}
+    .mi-stats span{display:block;font:800 6.8px/1.2 var(--mono);letter-spacing:.04em;color:#7d90a6;margin-bottom:2px}
+    .mi-stats b{font:900 10px/1.15 var(--mono);color:var(--ink-1)}
+    .mi-note{margin:7px 0 0;font:600 8px/1.45 var(--mono);color:#5b7391}
+    .mi-note.bad{color:#c62828;font-weight:800}
     .dc-card.dc-idle .dc-side,.dc-card.dc-idle .dc-action{opacity:.55}
 
     @media(max-width:430px){.mk-wrap{height:clamp(230px,40vh,290px)}.mk-num b{font-size:17px}}
@@ -397,7 +413,7 @@
     .sc-hud.in-chart .sc-hud-line,.sc-hud.in-chart .sc-hud-node{animation-duration:5.8s}
     .sc-hud.in-chart .sc-hud-pill{right:8px;bottom:8px}
     .sc-hud.in-chart .sc-hud-msg{left:10px;right:auto;top:auto;bottom:44px;max-width:64%;text-align:left;font-size:9px;line-height:1.4;color:#0b7a45;text-shadow:none;background:rgba(255,255,255,.86);border-radius:7px;padding:3px 6px;box-shadow:0 4px 12px rgba(9,32,63,.10)}
-    /* v138 · zona entry + skala risiko LOW / MID / HIGH */
+    /* v139 · zona entry + skala risiko LOW / MID / HIGH */
     .dc-risk-scale{display:flex;gap:3px;margin-top:1px}
     .dc-risk-scale span{font:800 6.5px/1 var(--mono);letter-spacing:.06em;color:#b9c6d6;border:1px solid rgba(13,99,201,.14);border-radius:5px;padding:2px 4px}
     .dc-risk-scale span.on-low{color:#0b7a45;border-color:rgba(15,157,88,.5);background:rgba(15,157,88,.14)}
@@ -414,7 +430,7 @@
     .dc-zone-state.bad{color:#b3261e;border-color:rgba(217,48,37,.45);background:rgba(217,48,37,.1)}
     .dc-zone-sub{margin-top:5px;font:700 8px/1.35 var(--mono);color:#6b7f99}
     @media(max-width:430px){.dc-zone-range{font-size:12px}.dc-zone-sub{font-size:7.5px}}
-    /* v138 · radar mesin scanner */
+    /* v139 · radar mesin scanner */
     .scan-head-right{display:flex;align-items:center;gap:7px}
     .scan-sound{border:1px solid var(--line);border-radius:8px;background:rgba(13,99,201,.05);color:#1e88e5;font-size:12px;line-height:1;padding:5px 7px}
     .scan-sound[aria-pressed="false"]{opacity:.45}
@@ -428,7 +444,7 @@
     .sc-radar .grid{position:absolute;inset:0;background:linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/1px 100% no-repeat,linear-gradient(rgba(16,185,129,.16),rgba(16,185,129,.16)) center/100% 1px no-repeat}
     .sc-radar .blip{position:absolute;width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 10px rgba(52,211,153,.9);opacity:0;transform:translate(-50%,-50%);animation:scBlip 1.6s ease-out forwards}
     @keyframes scRadarSpin{to{transform:translate(-50%,-50%) rotate(360deg)}}
-    /* ---------- v138: animasi pindai (dua sapuan: candle + garis tren) ---------- */
+    /* ---------- v139: animasi pindai (dua sapuan: candle + garis tren) ---------- */
     .sc-hud-beam2{position:absolute;top:0;bottom:0;width:22vw;max-width:170px;left:2%;transform:translateX(-50%);
       background:linear-gradient(90deg,rgba(232,163,61,0) 0%,rgba(232,163,61,.07) 35%,rgba(251,191,36,.16) 50%,rgba(232,163,61,.07) 65%,rgba(232,163,61,0) 100%);
       animation:scSweep2 8.4s cubic-bezier(.45,0,.55,1) infinite alternate;filter:blur(.5px)}
@@ -508,7 +524,7 @@
     @media (max-width:360px){.sc-levels{grid-template-columns:repeat(2,1fr)}}
     @media (max-width:480px){.sc-mgrid{grid-template-columns:1fr}}
 
-    /* v138 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
+    /* v139 — tab Scanner kelihatan, tapi member gratis dapat layar "Hayo Langganan Dulu" */
     .tab-vip{position:absolute;top:2px;right:50%;transform:translateX(26px);font:800 6.5px var(--mono);letter-spacing:.06em;color:#8a5b00;background:#fff3d6;border:1px solid #f0d9b5;border-radius:999px;padding:1px 4px;line-height:1.4;pointer-events:none}
     .tab{position:relative}
     .sc-tease{padding:20px 18px 18px;text-align:center;background:linear-gradient(160deg,#ffffff,#f4f9ff 60%,#eef6ff)}
@@ -544,7 +560,7 @@
     .acct-btn{min-width:38px;font-size:14px;line-height:1;padding:8px 10px}
     .acct-menu{position:fixed;top:64px;right:14px;z-index:60;width:min(88vw,310px);max-height:min(78vh,calc(100vh - 130px));overflow:auto;overscroll-behavior:contain;outline:none;
       border:1px solid rgba(13,99,201,.22);border-radius:16px;background:#fff;box-shadow:0 22px 60px rgba(9,40,80,.22);padding:6px}
-    /* v138 · menu: kepala ber-avatar + kelompok + baris rapat */
+    /* v139 · menu: kepala ber-avatar + kelompok + baris rapat */
     .acct-head{display:flex;align-items:center;gap:10px;padding:10px 10px 11px;border-bottom:1px solid rgba(13,99,201,.12);margin-bottom:4px}
     .acct-ava{flex:0 0 auto;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
       background:linear-gradient(160deg,#1e88e5,#0b5cad);color:#fff;font:900 14px/1 var(--sans);letter-spacing:0;
@@ -599,7 +615,7 @@
     .view-sub{color:#3d5a7d;font-size:9px;font-family:var(--mono);text-align:right}
     .view-note{margin:2px 4px 0;color:#5b7391;font-size:8px;line-height:1.6}
 
-    /* v138 · bilah tab: 6 kolom sejajar penuh, ikon garis, penanda aktif yang tenang */
+    /* v139 · bilah tab: 6 kolom sejajar penuh, ikon garis, penanda aktif yang tenang */
     .tabbar,.tabbar.no-scanner{grid-template-columns:repeat(6,minmax(0,1fr))}
     .tabbar{position:fixed;z-index:60;left:50%;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);
       width:min(95vw,470px);display:grid;gap:3px;padding:6px;border:1px solid rgba(13,99,201,0.16);border-radius:20px;
@@ -1026,10 +1042,10 @@
     }
   
   </style>
-  <!-- v125..v138 — lapisan rapi (hanya tampilan) -->
+  <!-- v125..v139 — lapisan rapi (hanya tampilan) -->
   <style>
     /* ============================================================
-       v138 — LAPISAN RAPI (presisi & enak dipandang)
+       v139 — LAPISAN RAPI (presisi & enak dipandang)
        Hanya tampilan: ukuran, jarak, warna, perataan. Tidak mengubah logika.
        ============================================================ */
     :root{
@@ -1200,7 +1216,7 @@
     }
 
   
-    /* ---------- v138: ringkasan pasar hanya di Home, header lebih rapat ---------- */
+    /* ---------- v139: ringkasan pasar hanya di Home, header lebih rapat ---------- */
     body[data-view]:not([data-view="home"]) #dashHero{display:none}
     body[data-view="home"] #dashHero,body:not([data-view]) #dashHero{display:grid}
     .top-right{gap:6px;flex-wrap:wrap;justify-content:flex-end}
@@ -1212,7 +1228,7 @@
     .view-head h1{font-size:17px;letter-spacing:-.01em}
     .view-head .view-sub{font-size:9px;color:var(--ink-3)}
 
-      /* ---------- v138: Stats & header lebih presisi ---------- */
+      /* ---------- v139: Stats & header lebih presisi ---------- */
     .top-right{flex-wrap:wrap;row-gap:6px}
     .top-right::after{content:"";flex-basis:100%;height:0;order:5}
     .top-right #refreshBtn,.top-right .acct-wrap{order:9}
@@ -1237,13 +1253,13 @@
     .breakdown .bd-row b{font:850 13px var(--mono)}
     .view-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 2px 8px}
   
-    /* v138: indikator umur tick di kepala chart */
+    /* v139: indikator umur tick di kepala chart */
     .mk-num{position:relative}
     .mk-tick{position:absolute;right:0;top:100%;margin-top:2px;font:700 7.5px/1 var(--mono);letter-spacing:.04em;color:var(--ink-4)}
     .mk-tick.ok{color:#0f9d58}.mk-tick.warn{color:#c98a00}.mk-tick.bad{color:#d93025}
 
   
-    /* v138: strip harga live di kartu keputusan */
+    /* v139: strip harga live di kartu keputusan */
     .dc-live{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px;padding:7px 9px;border-radius:10px;
       border:1px solid rgba(13,99,201,.12);background:#f7fbff}
     .dc-live-p{font:800 8.5px/1.2 var(--mono);letter-spacing:.06em;color:var(--ink-3);display:flex;align-items:baseline;gap:5px}
@@ -1366,7 +1382,7 @@
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v138</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v139</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -1432,7 +1448,7 @@
 
       <section class="view hidden" id="viewChart" data-view="chart">
         <div class="view-head"><h1>Market</h1><span class="view-sub" id="chartViewSub">chart live + scanner</span></div>
-        <!-- v138 · MENU CHART -->
+        <!-- v139 · MENU CHART -->
         <div class="mk-sheet" id="mkMenu" role="dialog" aria-modal="true" aria-label="Menu chart">
           <div class="mk-sheet-in">
             <div class="mk-sheet-head"><b>Menu chart</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1447,7 +1463,7 @@
             <div class="mk-mlist" id="mkPresetList"></div>
           </div>
         </div>
-        <!-- v138 · PILIH INSTRUMEN -->
+        <!-- v139 · PILIH INSTRUMEN -->
         <div class="mk-sheet" id="mkPick" role="dialog" aria-modal="true" aria-label="Pilih instrumen">
           <div class="mk-sheet-in tall">
             <div class="mk-sheet-head"><b>Pilih instrumen</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1456,7 +1472,7 @@
             <div class="mk-rows" id="mkPickList"></div>
           </div>
         </div>
-        <!-- v138 · INDIKATOR -->
+        <!-- v139 · INDIKATOR -->
         <div class="mk-sheet" id="mkInds2" role="dialog" aria-modal="true" aria-label="Indikator">
           <div class="mk-sheet-in">
             <div class="mk-sheet-head"><b>Indikator</b><button class="mk-sheet-x" type="button" data-sheet-close aria-label="Tutup">✕</button></div>
@@ -1553,6 +1569,19 @@
               <span id="dayChange">—</span><span id="mainPrice">—</span><span id="quoteCaption">MID PRICE</span><span id="pipQuote">1 pip = 0.10</span>
               <span id="bidPrice">—</span><span id="askPrice">—</span><span id="quoteTime">—</span>
             </div>
+          </article>
+          <article class="card mi-card" id="moneyCard">
+            <div class="mi-head"><b id="miTitle">SALDO &amp; REM</b><i class="mi-chip safe" id="miStatus">AMAN</i></div>
+            <div class="mi-inputs">
+              <label for="miBalance">SALDO (USD)<input id="miBalance" type="number" inputmode="decimal" min="0" step="10" placeholder="0"></label>
+              <label for="miRisk">RISIKO / ENTRY<select id="miRisk"><option value="0.5">0,5%</option><option value="1">1%</option><option value="2">2%</option></select></label>
+            </div>
+            <div class="mi-stats">
+              <div><span id="miUsdLab">RISIKO / ENTRY</span><b id="miUsd">—</b></div>
+              <div><span id="miTodayLab">HARI INI</span><b id="miToday">—</b></div>
+              <div><span id="miLeftLab">SISA SEBELUM STOP</span><b id="miLeft">—</b></div>
+            </div>
+            <p class="mi-note" id="miNote">—</p>
           </article>
           <div id="scanOut" class="mk-result hidden"></div>
           <div class="mk-hidden-inputs" aria-hidden="true">
@@ -1805,7 +1834,7 @@
     // v87: dua instrumen. XAUUSD tutup di weekend, BTCUSD 24/7.
     // scale = pengali untuk semua batas yang diukur dalam pip (risiko, lebar zona).
     const SYMBOLS={
-      /* v138 — batas SL GOLD dinaikkan 60 → 100 pip sesuai aturan member
+      /* v139 — batas SL GOLD dinaikkan 60 → 100 pip sesuai aturan member
          ("lebar zona/SL maks 100 pip, R:R 1:5 menimpa aturan 60 pip").
          Dengan ATR M5 emas ±66 pip, batas 60 membuat jendela "SL ≥ 1×ATR dan ≤ batas"
          hampir kosong (66…60) → semua setup ditolak diam-diam, sinyal berhenti muncul. */
@@ -1955,7 +1984,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v138</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v139</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -2793,7 +2822,7 @@ let zoneSignalState = null;
         const higher=h2[1].price>h2[0].price&&l2[1].price>l2[0].price;
         out.trend=lower?'SELL':higher?'BUY':'NEUTRAL';
       }
-      /* v138 — KELUHAN: "signalnya jarang muncul". Penyebab terukur di XAUUSD:
+      /* v139 — KELUHAN: "signalnya jarang muncul". Penyebab terukur di XAUUSD:
          label swing campur (… LL, HL, LH) → uji 2 tinggi/2 rendah bilang NEUTRAL →
          BOS tidak pernah dihitung → mesin diam berjam-jam walau harga jelas menembus
          swing terakhir. Sekarang: kalau label campur, arah diambil dari TEMBUSAN
@@ -3058,6 +3087,7 @@ let zoneSignalState = null;
           live:zoneSignal?{dir:zoneSignal.dir,mode:zoneSignal.mode,entry:zoneSignal.entry,sl:zoneSignal.sl,recordId:zoneSignal.recordId||null}:null
         },
         risk:{lastSlAt:c.lastSlAt,lastSlDir:c.lastSlDir||null,streak:c.streak,slToday:(c.slDay===dayKeyWib()?(Number(c.slCount)||0):0),cooldownMin:Math.ceil(coolRemainingMs()/60000),dailyStop:!!dailyLossStop()},
+        equity:(window.PPKEquityGuard&&window.PPKEquityGuard())||null,
         records:{
           active:recs.filter(r=>r.status==='active').map(r=>({id:r.id,sym:r.sym,dir:r.dir,mode:r.mode,entry:r.entry,claimed:r.claimed})),
           closedToday:recs.filter(r=>r.status!=='active'&&r.closedAt&&r.closedAt>=today).map(r=>({id:r.id,status:r.status,pips:r.pips,closedBy:r.closedBy||null,repaired:!!r.repairedAt}))
@@ -3082,6 +3112,7 @@ let zoneSignalState = null;
         dailyStop:!!dailyLossStop(),
         slToday:(c.slDay===dayKeyWib()?(Number(c.slCount)||0):0),
         maxSl:2,
+        equity:(window.PPKEquityGuard&&window.PPKEquityGuard())||null,
         atrPips:(zoneSignalDiag&&zoneSignalDiag.atrPips)||null,
         minRiskEff:(zoneSignalDiag&&zoneSignalDiag.minRiskEff)||null,
         armedCount:(zoneSignalDiag&&zoneSignalDiag.armedCount)||0,
@@ -3142,6 +3173,15 @@ let zoneSignalState = null;
       const atrM5=atr14('M5')||0;
       const E=eng();
       const nearSpan=Math.max(4*PIP_SIZE,atrM5*E.nearMult);
+
+      // ATURAN 0b (v139) — REM SALDO. Batas 2 SL/hari di atas hanya menghitung jumlah SL,
+      // bukan besar kerugiannya. Kalau saldo diisi, engine berhenti juga saat rugi hari ini
+      // sudah >= 3% saldo, atau saat ekuitas turun >= 10% dari puncaknya.
+      const eqGuard=(window.PPKEquityGuard&&window.PPKEquityGuard())||null;
+      if(eqGuard&&eqGuard.stop){
+        diag.blocker=tr(eqGuard.reasonId,eqGuard.reasonEn);
+        diag.stage=diag.stage||'R5b';zoneSignal=null;zoneSignalState=null;return;
+      }
 
       // ATURAN 0 — batas rugi harian. Setelah 2 SL dalam sehari, sinyal dihentikan.
       const lossStop=dailyLossStop();
@@ -3260,7 +3300,7 @@ let zoneSignalState = null;
       // 100 pip), SL dipasang di BATAS dan setup hanya boleh berstatus SIAP (tidak masuk
       // statistik). Tidak ada sinyal AKTIF dengan SL di dalam noise.
       const capLimited=wantRisk>E.maxRisk;
-      /* v138 — saat ATR M5 lebih lebar dari batas SL (mis. BTC 150 pip vs batas 100),
+      /* v139 — saat ATR M5 lebih lebar dari batas SL (mis. BTC 150 pip vs batas 100),
          dulu minRiskEff dipasang = batas, jadi syaratnya "SL ≥ 100 DAN ≤ 100" → jendela
          selebar nol: SEMUA setup ditolak dan sinyal hilang. Sekarang jendela bawah 80%
          batas, dan setup seperti ini tetap berstatus SIAP (tidak dihitung sinyal aktif). */
@@ -4633,7 +4673,7 @@ let zoneSignalState = null;
       btn.disabled=true;btn.setAttribute('aria-busy','true');
       summary.className='chart-scan-summary wait';
       summary.textContent=tr('MEMINDAI CANDLE TERBARU…','SCANNING LATEST CANDLES…');
-      // v138: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
+      // v139: sapuan pindai langsung di area chart (fase nyata: tarik → hitung → ringkas)
       try{window.PPKChartHud&&window.PPKChartHud.start(selectedTf||'M15');}catch(e){}
       refreshAll().finally(()=>{
         try{window.PPKChartHud&&window.PPKChartHud.phase(3);}catch(e){}
@@ -4675,8 +4715,8 @@ let zoneSignalState = null;
   <script src="features.js"></script>
   <script src="views.js"></script>
   <script src="news.js"></script>
-  <script src="market.js?v=138"></script>
-  <script src="scanner.js?v=138"></script>
+  <script src="market.js?v=139"></script>
+  <script src="scanner.js?v=139"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
@@ -4922,7 +4962,7 @@ let zoneSignalState = null;
         if(top+h>innerHeight-12)top=Math.max(8,innerHeight-12-h);
         m.style.width=w+'px';m.style.left=Math.round(left)+'px';m.style.right='auto';m.style.top=Math.round(top)+'px';
       }
-      // v138: fokus ke panel, bukan ke item pertama — supaya tidak ada kotak fokus
+      // v139: fokus ke panel, bukan ke item pertama — supaya tidak ada kotak fokus
       // yang terlihat seperti pilihan aktif saat menu baru dibuka.
       m.setAttribute('tabindex','-1');
       m.focus({preventScroll:true});
@@ -5078,7 +5118,7 @@ let zoneSignalState = null;
       }
     }
 
-    /* v138: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
+    /* v139: badge paket mengikuti peran + paket (admin tidak boleh tampil MEMBER/FREE).
        Dipanggil ulang setiap profil selesai dimuat — dulu badge hanya diset sekali saat
        bahasa dipasang, jadi setelah login tetap "FREE" sampai halaman di-reload. */
     function syncPlanBadge(){
@@ -5098,6 +5138,174 @@ let zoneSignalState = null;
     $('langBtn')&&$('langBtn').addEventListener('click',()=>setTimeout(applyLang,60));
     try{window.addEventListener('ppk-locale',applyLang);}catch(e){}
     applyLang();
+
+    /* ================= v139: REM SALDO (pengaman modal) =================
+       Alasan: keluhan member "kalau entryan kena SL terus saldo abis".
+       Masalahnya bukan cuma kualitas sinyal, tapi juga tidak ada yang menghentikan
+       akun setelah rugi beberapa kali. Modul ini:
+         - menyimpan saldo + risiko per entry (0,5% / 1% / 2%) di perangkat,
+         - menghitung hasil nyata dari riwayat sinyal (R = pips / jarak SL),
+         - menghentikan sinyal bila rugi hari ini >= 3% saldo atau ekuitas turun >= 10% dari puncak.
+       Tidak mengirim apa pun ke server; angka dari sinyal aplikasi sendiri, bukan janji profit. */
+    (function(){
+      const KEY='ppk.money.v1';
+      const DAY_LIMIT_PCT=3, DD_LIMIT_PCT=10, DAY_LIMIT_R=3;
+      const isEN=()=>document.documentElement.lang==='en';
+      const tx=(id,en)=>isEN()?en:id;
+      const num=v=>{const n=Number(v);return Number.isFinite(n)?n:null;};
+      const money=v=>'$'+(Number(v)||0).toFixed(2);
+      function read(){
+        try{
+          const o=JSON.parse(localStorage.getItem(KEY)||'null');
+          if(o&&typeof o==='object')return {v:1,balance:Math.max(0,num(o.balance)||0),riskPct:Math.max(0.1,Math.min(5,num(o.riskPct)||1)),resumeDay:String(o.resumeDay||'')};
+        }catch(e){}
+        return {v:1,balance:0,riskPct:1,resumeDay:''};
+      }
+      function write(patch){
+        const next={...read(),...(patch||{})};
+        try{localStorage.setItem(KEY,JSON.stringify(next));}catch(e){}
+        return next;
+      }
+      function wibDayStart(){
+        const now=new Date();
+        const wib=new Date(now.getTime()+7*3600*1000);
+        wib.setUTCHours(0,0,0,0);
+        return wib.getTime()-7*3600*1000;
+      }
+      function dayKey(){
+        const t=new Date(Date.now()+7*3600*1000);
+        return t.toISOString().slice(0,10);
+      }
+      // Jarak SL record dalam PIPS (bukan harga mentah) — ini yang bikin rumus R benar.
+      function slPipsOf(r){
+        const e=num(r&&r.entry), sl=num(r&&r.sl); if(e==null||sl==null)return 0;
+        let pip=0.1;
+        try{ pip=(window.PPKSymbolPip&&window.PPKSymbolPip(r.sym))||0.1; }catch(err){}
+        const d=Math.abs(e-sl)/(pip>0?pip:0.1);
+        return d>0&&d<100000?d:0;
+      }
+      function clampR(R){ return Math.max(-5,Math.min(10,R)); }
+      function closedRows(){
+        try{
+          const all=(window.PPKLog&&typeof window.PPKLog.all==='function')?window.PPKLog.all():[];
+          return all.filter(r=>r&&r.status!=='active'&&num(r.pips)!=null&&num(r.entry)!=null&&num(r.sl)!=null&&Math.abs(num(r.entry)-num(r.sl))>0);
+        }catch(e){return [];}
+      }
+      function stats(){
+        const m=read(), risk=Math.max(0.1,Math.min(5,m.riskPct));
+        const rows=closedRows(), day0=wibDayStart(), bal=Math.max(0,num(m.balance)||0);
+        let dayR=0,daySl=0,dayTp=0,allR=0,peak=0,cum=0,dd=0,total=rows.length;
+        const ordered=rows.slice().sort((a,b)=>(num(a.closedAt)||0)-(num(b.closedAt)||0));
+        ordered.forEach(r=>{
+          const riskPips=slPipsOf(r);
+          const R=riskPips>0?clampR((num(r.pips)||0)/riskPips):0;
+          allR+=R; cum+=R*risk;
+          if(cum>peak)peak=cum;
+          const ddNow=peak-cum; if(ddNow>dd)dd=ddNow;
+          if((num(r.closedAt)||0)>=day0){dayR+=R;if(R<0)daySl++;else if(R>0)dayTp++;}
+        });
+        const dayLossPct=Math.max(0,-dayR*risk);
+        const riskUsd=bal*risk/100;
+        const stopDay=dayLossPct>=DAY_LIMIT_PCT-1e-9||dayR<=-DAY_LIMIT_R+1e-9;
+        const stopDD=dd>=DD_LIMIT_PCT-1e-9;
+        const resumed=m.resumeDay===dayKey();
+        const stop=(stopDay||stopDD)&&!resumed;
+        const level=stop?'STOP':(dayLossPct>=DAY_LIMIT_PCT*2/3||dd>=DD_LIMIT_PCT*0.6)?'NEAR':'SAFE';
+        const leftPct=Math.max(0,DAY_LIMIT_PCT-dayLossPct);
+        const reasonId=stopDD
+          ? 'Rem saldo: ekuitas turun '+dd.toFixed(1)+'% dari puncak (batas '+DD_LIMIT_PCT+'%) — sinyal dihentikan. Ketuk STOP untuk melanjutkan setelah evaluasi.'
+          : 'Rem saldo: rugi hari ini '+dayLossPct.toFixed(1)+'% saldo (batas '+DAY_LIMIT_PCT+'%) — sinyal dihentikan sampai besok WIB.';
+        const reasonEn=stopDD
+          ? 'Equity guard: equity is '+dd.toFixed(1)+'% below its peak (limit '+DD_LIMIT_PCT+'%) — signals paused. Tap STOP to resume after reviewing.'
+          : 'Equity guard: today\'s loss is '+dayLossPct.toFixed(1)+'% of balance (limit '+DAY_LIMIT_PCT+'%) — signals paused until tomorrow (WIB).';
+        return {balance:bal,riskPct:risk,riskUsd,dayR,daySl,dayTp,dayLossPct,allR,peak,dd,
+          leftPct,leftUsd:bal*leftPct/100,stop,stopDay,stopDD,level,total,resumed,reasonId,reasonEn,
+          dayLimitPct:DAY_LIMIT_PCT,ddLimitPct:DD_LIMIT_PCT};
+      }
+      let memoAt=0,memoVal=null;
+      window.PPKEquityGuard=()=>{
+        const now=Date.now();
+        if(memoVal&&now-memoAt<1500)return memoVal;
+        let v;
+        try{v=stats();}catch(e){v={stop:false,level:'SAFE',balance:0,riskPct:1,riskUsd:0,dayR:0,daySl:0,dayTp:0,dayLossPct:0,dd:0,leftPct:3,leftUsd:0,total:0,dayLimitPct:3,ddLimitPct:10,reasonId:'',reasonEn:''};}
+        memoVal=v;memoAt=now;return v;
+      };
+      function render(){
+        const el=id=>document.getElementById(id);
+        const card=el('moneyCard'); if(!card)return;
+        const g=window.PPKEquityGuard();
+        const bal=el('miBalance'); if(bal&&document.activeElement!==bal)bal.value=g.balance?String(g.balance):'';
+        const sel=el('miRisk'); if(sel&&document.activeElement!==sel)sel.value=String(g.riskPct);
+        const st=el('miStatus');
+        if(st){
+          st.textContent=g.level==='SAFE'?tx('AMAN','SAFE'):g.level==='NEAR'?tx('HAMPIR BATAS','NEAR LIMIT'):'STOP';
+          st.className='mi-chip '+(g.level==='SAFE'?'safe':g.level==='NEAR'?'near':'stop');
+          st.title=g.stop?tx('Ketuk untuk melanjutkan (setelah evaluasi)','Tap to resume (after review)'):'';
+        }
+        const t=el('miTitle'); if(t)t.textContent=tx('SALDO & REM','BALANCE & GUARD');
+        const l1=el('miUsdLab'); if(l1)l1.textContent=tx('RISIKO / ENTRY','RISK / ENTRY');
+        const l2=el('miTodayLab'); if(l2)l2.textContent=tx('HARI INI','TODAY');
+        const l3=el('miLeftLab'); if(l3)l3.textContent=tx('SISA SEBELUM STOP','LEFT BEFORE STOP');
+        const usd=el('miUsd');
+        if(usd)usd.textContent=g.balance>0?money(g.riskUsd)+' · '+g.riskPct+'%':tx('isi saldo','enter balance');
+        const today=el('miToday');
+        if(today)today.textContent=(g.daySl+g.dayTp?g.daySl+' SL · '+g.dayTp+' TP':'0 trade')+(g.balance>0?' · −'+g.dayLossPct.toFixed(1)+'%':' · '+g.dayLossPct.toFixed(1)+'R');
+        const left=el('miLeft');
+        if(left)left.textContent=g.balance>0?money(g.leftUsd)+' ('+g.leftPct.toFixed(1)+'%)':g.leftPct.toFixed(1)+'%';
+        const note=el('miNote');
+        if(note){
+          note.className='mi-note'+(g.stop?' bad':'');
+          if(g.stop)note.textContent=tx(g.reasonId,g.reasonEn);
+          else if(g.balance<=0)note.textContent=tx('Isi saldo dulu: tanpa saldo, rem harian tidak bisa menghitung uang — hanya jumlah SL. Dengan 1% per entry, 10 SL berturut-turut = −10% saldo, bukan nol.',
+            'Enter your balance first: without it the guard can only count SLs, not money. At 1% per entry, 10 losses in a row = −10% of balance, not zero.');
+          else note.textContent=tx('Batas harian −'+g.dayLimitPct+'% ('+(g.dayTp+g.daySl)+' trade ditutup hari ini). Ekuitas terendah dari puncak: −'+g.dd.toFixed(1)+'% (stop di −'+g.ddLimitPct+'%). Risiko per entry '+g.riskPct+'% = '+money(g.riskUsd)+'; lot dihitung dari angka ini.',
+            'Daily cap −'+g.dayLimitPct+'% ('+(g.dayTp+g.daySl)+' closed trades today). Worst drawdown from peak: −'+g.dd.toFixed(1)+'% (stop at −'+g.ddLimitPct+'%). Risk per entry '+g.riskPct+'% = '+money(g.riskUsd)+'; lot is sized from this number.');
+        }
+      }
+      function bind(){
+        const bal=document.getElementById('miBalance');
+        const sel=document.getElementById('miRisk');
+        if(bal)bal.addEventListener('input',()=>{write({balance:Math.max(0,num(bal.value)||0)});memoVal=null;render();});
+        if(sel)sel.addEventListener('change',()=>{write({riskPct:Math.max(0.1,Math.min(5,num(sel.value)||1))});memoVal=null;render();});
+        const chip=document.getElementById('miStatus');
+        if(chip)chip.addEventListener('click',()=>{
+          const g=window.PPKEquityGuard();
+          if(!g.stop)return;
+          write({resumeDay:dayKey()}); memoVal=null; render();
+        });
+        window.addEventListener('ppk-signal-eval',()=>{memoVal=null;render();});
+        window.addEventListener('member-locale-change',()=>{render();});
+        document.addEventListener('visibilitychange',()=>{if(!document.hidden){memoVal=null;render();}});
+        setInterval(()=>{memoVal=null;render();},60000);
+        render();
+        // PPKLog dimuat dari views.js — render ulang setelah data riwayat siap.
+        let n=0;const iv=setInterval(()=>{memoVal=null;render();if(++n>8)clearInterval(iv);},700);
+      }
+      // alat audit/uji: hitung statistik dari daftar record suntikan tanpa menyentuh penyimpanan
+      function statsOf(rowsIn){
+        const m=read(), risk=Math.max(0.1,Math.min(5,m.riskPct));
+        const day0=wibDayStart(), bal=Math.max(0,num(m.balance)||0);
+        let dayR=0,daySl=0,dayTp=0,peak=0,cum=0,dd=0;
+        (rowsIn||[]).slice().sort((a,b)=>(num(a.closedAt)||0)-(num(b.closedAt)||0)).forEach(r=>{
+          const rp=slPipsOf(r); if(!(rp>0))return;
+          const R=clampR((num(r.pips)||0)/rp); cum+=R*risk; if(cum>peak)peak=cum;
+          if(peak-cum>dd)dd=peak-cum;
+          if((num(r.closedAt)||0)>=day0){dayR+=R;if(R<0)daySl++;else if(R>0)dayTp++;}
+        });
+        const dayLossPct=Math.max(0,-dayR*risk);
+        return {dayR,daySl,dayTp,dayLossPct,dd,riskUsd:bal*risk/100,leftPct:Math.max(0,DAY_LIMIT_PCT-dayLossPct),
+          stop:(dayLossPct>=DAY_LIMIT_PCT-1e-9||dayR<=-DAY_LIMIT_R+1e-9||dd>=DD_LIMIT_PCT-1e-9)};
+      }
+      window.PPKMoney={
+        debugStats:rows=>statsOf(rows),
+        state:()=>{memoVal=null;return window.PPKEquityGuard();},
+        set:o=>{const m=write(o||{});memoVal=null;render();return m;},
+        resume:()=>{write({resumeDay:dayKey()});memoVal=null;render();return window.PPKEquityGuard();},
+        reset:()=>{try{localStorage.removeItem(KEY);}catch(e){}memoVal=null;render();return window.PPKEquityGuard();},
+        render
+      };
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bind);else bind();
+    })();
 
     window.PPKMenu={open:openMenu,close:closeMenu,refresh:applyLang};
   })();
