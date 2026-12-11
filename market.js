@@ -303,16 +303,34 @@
         var sup = L.kind === 'support';
         var xa = Math.max(left + 1, Math.min(right, tx(L.t1)));
         var xEnd = xa + (right - xa) * prog;
+        // v133: potong garis tepat di tepi area harga — label nempel di ujung yang benar-benar terlihat
+        var yA = y(priceAtX(xa)), yB = y(priceAtX(xEnd));
+        var xClip = xEnd;
+        if (yB < top || yB > bottom) {
+          var limitY = yB < top ? top : bottom;
+          var f = (yA - yB) !== 0 ? (yA - limitY) / (yA - yB) : 0;
+          if (f > 0 && f < 1) { xClip = xa + (xEnd - xa) * f; yB = limitY; }
+          else if (f >= 1) { xClip = xa; yB = yA; }
+        }
         g.save();
-        g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.strokeStyle = sup ? 'rgba(15,157,88,0.85)' : 'rgba(217,48,37,0.8)';
-        g.lineWidth = 1.9; g.setLineDash([7, 4]); g.lineCap = 'round';
-        g.beginPath(); g.moveTo(xa, y(priceAtX(xa))); g.lineTo(xEnd, y(priceAtX(xEnd))); g.stroke();
+        g.strokeStyle = sup ? 'rgba(15,157,88,' + (L.approx ? 0.5 : 0.85) + ')' : 'rgba(217,48,37,' + (L.approx ? 0.48 : 0.8) + ')';
+        g.lineWidth = L.approx ? 1.4 : 1.8; g.lineCap = 'round';
+        if (L.approx) g.setLineDash([6, 4]);                 // garis perkiraan = putus-putus
+        g.beginPath(); g.moveTo(xa, yA); g.lineTo(xClip, yB); g.stroke();
         g.setLineDash([]);
-        // titik jangkar di swing yang dipakai
+        // titik jangkar di KEDUA swing yang dipakai garis — biar kelihatan garisnya
+        // memang lewat dua titik struktur, bukan garis karangan
         if (prog > 0.05) {
           g.fillStyle = sup ? 'rgba(15,157,88,.95)' : 'rgba(217,48,37,.92)';
-          g.beginPath(); g.arc(xa, y(priceAtX(xa)), 2.2, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1;
+          [L.t1, L.t2].forEach(function (tt) {
+            if (!isFinite(tt)) return;
+            var ax = tx(tt);
+            if (ax < left - 1 || ax > right + 1) return;
+            var ay = y(priceAtX(ax));
+            if (ay < top - 2 || ay > bottom + 2) return;
+            g.beginPath(); g.arc(ax, ay, 2.3, 0, Math.PI * 2); g.fill(); g.stroke();
+          });
         }
         g.restore();
         if (prog > 0.96) {
@@ -320,8 +338,8 @@
           g.font = '800 7px ui-monospace,monospace';
           var txt = sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND');
           var lw2 = g.measureText(txt).width + 8;
-          var lx2 = right - lw2 - 1;
-          var lpy = Math.max(top + 7, Math.min(bottom - 2, y(priceAtX(right)) - 5));
+          var lx2 = Math.max(left + 1, Math.min(right - lw2 - 1, xClip - lw2 - 2));
+          var lpy = Math.max(top + 7, Math.min(bottom - 2, yB - 5));
           for (var guard = 0; guard < 6; guard++) {
             var hit = false;
             takenX.forEach(function (oy) { if (Math.abs(oy - (lpy - 3)) < 12) hit = true; });
@@ -797,9 +815,11 @@
       return {
         sym: state.sym, tf: state.tf, bars: state.bars.length,
         offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length,
-        zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null, scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
+        zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null,
+        trendLines: (state.trends || []).map(function (L) { return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: !!L.approx }; }), scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
       };
     },
+    bars: function () { return state.bars; },
     TIMEFRAMES: TFS.map(function (t) { return t.id; }),
     SYMBOLS: SYMS.map(function (s) { return s.id; })
   };
