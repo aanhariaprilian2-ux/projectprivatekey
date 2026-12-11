@@ -1018,6 +1018,9 @@
     // tetap dikunci (lihat PPKScanner: layar "Hayo Langganan Dulu" untuk non-VVIP).
     const target = VIEWS.includes(name) ? name : 'home';
     currentView = target;
+    // v126: tandai tab aktif di <body> supaya CSS bisa menyembunyikan ringkasan pasar
+    // di tab selain Home (layar tidak penuh kartu yang sama berulang).
+    try { document.body.dataset.view = target; } catch (err) { }
     VIEWS.forEach((v) => {
       const el = $('view' + v.charAt(0).toUpperCase() + v.slice(1));
       if (el) el.classList.toggle('hidden', v !== target);
