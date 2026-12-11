@@ -1045,7 +1045,18 @@
     if (target === 'stats') renderStats();
     if (target === 'news') { try { window.PPKNews?.mount?.(); window.PPKNews?.refreshCalendar?.(); window.PPKNews?.renderResult?.($('newsResult')); } catch (err) {} }
     // tab Scanner sudah dilebur ke tab Chart (v117) — tidak ada lagi view sendiri.
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (target === 'chart') {
+      // v130: jangan biarkan chart tertutup bilah navigasi bawah — begitu tab Chart
+      // dibuka, kartu market langsung diposisikan penuh di layar.
+      requestAnimationFrame(() => {
+        const card = $('mkCard');
+        if (!card) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+        const y = card.getBoundingClientRect().top + window.scrollY - 10;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      });
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (opts && opts.seg === 'zones') setSignalSeg('zones');
     else if (target === 'signals') setSignalSeg(signalSeg);
   }
