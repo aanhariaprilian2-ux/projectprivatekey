@@ -378,7 +378,52 @@
     d.lean = lean;
     d.side = side === 'FLAT' ? 'NETRAL' : side;
 
-    var risk = 60, why = [];
+    /* ---------- v131: SKENARIO + ZONA ENTRY yang bisa dipakai ----------
+       Kalau mesin punya order block, zona = pita order block itu sendiri.
+       Kalau belum (baru skenario bersyarat), zona dibentuk sebagai pita sempit di pemicu,
+       jadi member SELALU dapat rentang harga yang valid — bukan cuma satu angka. */
+    d.scn = null;
+    if ((!p || !p.entry) && (res.scenarios || []).length) {
+      var pickScn = (res.scenarios || []).filter(function (x) { return x.dir === d.side; })[0] || res.scenarios[0];
+      if (pickScn) d.scn = pickScn;
+    }
+    var pipv = pipOf(res.name) || 0.1;
+    var digv = (res.meta || {}).digits == null ? 2 : (res.meta || {}).digits;
+    d.zone = null;
+    var zx = null;
+    if (p && p.entry && p.zone && isFinite(p.zone.low) && isFinite(p.zone.high)) {
+      var obl = Math.min(p.zone.low, p.zone.high), obh = Math.max(p.zone.low, p.zone.high);
+      zx = { low: obl, high: obh, from: 'ob', trigger: p.entry, sl: p.sl,
+        kind: p.zone.kind, fresh: !!p.zone.fresh };
+    } else if (d.scn) {
+      var riskD = Math.abs(d.scn.trigger - d.scn.sl);
+      var wHalf = Math.max(3 * pipv, Math.min(riskD * 0.18, 12 * pipv));       // setengah lebar pita
+      var zlo, zhi;
+      if (d.scn.dir === 'SELL') { zlo = d.scn.trigger - wHalf; zhi = d.scn.trigger + wHalf * 0.5; }
+      else { zhi = d.scn.trigger + wHalf; zlo = d.scn.trigger - wHalf * 0.5; }
+      zx = { low: zlo, high: zhi, from: 'scn', trigger: d.scn.trigger, sl: d.scn.sl, kind: d.scn.dir };
+    }
+    if (zx) {
+      zx.widthPips = Math.max(1, Math.round((zx.high - zx.low) / pipv));
+      var zSlPips = Math.round(Math.abs(zx.trigger - zx.sl) / pipv);
+      zx.slPips = zSlPips;
+      zx.totalPips = zx.widthPips + zSlPips;
+      zx.state = zx.widthPips <= 20 && zx.totalPips <= MAX_ZONE_PIPS ? 'VALID'
+        : zx.widthPips <= 35 && zx.totalPips <= MAX_ZONE_PIPS ? 'CUKUP' : 'LEBAR';
+      zx.note = zx.from === 'ob'
+        ? T('pita order block ' + (zx.kind === 'demand' ? 'demand' : 'supply') + (zx.fresh ? ' — belum pernah diuji' : ' — sudah pernah diuji'),
+          'order block band ' + (zx.kind === 'demand' ? 'demand' : 'supply') + (zx.fresh ? ' — untested' : ' — already tested'))
+        : T('pita ' + zx.widthPips + ' pip di pemicu ' + fmtPrice(zx.trigger, digv),
+          zx.widthPips + ' pip band at the ' + fmtPrice(zx.trigger, digv) + ' trigger');
+      d.zone = zx;
+    }
+
+    var risk = 52, why = [];
+    if (d.zone) {
+      if (d.zone.state === 'VALID') { risk -= 6; why.push('zona entry ' + d.zone.widthPips + ' pip — sempit'); }
+      else if (d.zone.state === 'CUKUP') { risk += 3; why.push('zona entry ' + d.zone.widthPips + ' pip — agak lebar'); }
+      else { risk += 10; why.push('zona entry ' + d.zone.widthPips + ' pip — terlalu lebar'); }
+    }
     if (p && p.riskPips != null) {
       var rp = Math.round(p.riskPips);
       if (rp <= 40) { risk -= 18; why.push('SL ' + rp + ' pip — sempit'); }
@@ -423,14 +468,6 @@
     if (p && p.status === 'LEWATI') conf = Math.max(0, conf - 20);
     d.conf = conf;
 
-    // v122: kalau belum ada zona entry, pakai SKENARIO BERSYARAT (pemicu + SL + TP) supaya
-    // kartu keputusan tetap memberi angka entry, bukan kosong.
-    d.scn = null;
-    if ((!p || !p.entry) && (res.scenarios || []).length) {
-      var pickScn = (res.scenarios || []).filter(function (x) { return x.dir === d.side; })[0] || res.scenarios[0];
-      if (pickScn) d.scn = pickScn;
-    }
-
     if (!p || !p.entry) {
       d.action = bias === 'FLAT' ? 'TUNGGU ARAH' : 'TUNGGU ZONA';
     } else if (p.status === 'VALID' && d.risk === 'LOW') d.action = 'ENTRY SEKARANG';
@@ -439,7 +476,10 @@
     else if (p.status === 'TUNGGU') d.action = 'SIAP — TUNGGU PICU';
     else d.action = 'LEWATI';
     if (lean && d.action !== 'LEWATI') d.action = T('KECENDERUNGAN ' + d.side + ' — TUNGGU PICU', 'LEAN ' + d.side + ' — WAIT FOR TRIGGER');
-    if (d.scn && d.action !== 'LEWATI') d.action = T('TUNGGU PICU ' + d.scn.dir + ' @ ' + fmtPrice(d.scn.trigger, (res.meta || {}).digits), 'WAIT FOR ' + d.scn.dir + ' TRIGGER @ ' + fmtPrice(d.scn.trigger, (res.meta || {}).digits));
+    if (d.scn && d.action !== 'LEWATI') {
+      var ztxt = d.zone ? fmtPrice(d.zone.low, digv) + '–' + fmtPrice(d.zone.high, digv) : fmtPrice(d.scn.trigger, digv);
+      d.action = T('TUNGGU ' + d.scn.dir + ' DI ZONA ' + ztxt, 'WAIT ' + d.scn.dir + ' AT ZONE ' + ztxt);
+    }
     return d;
   }
 
@@ -1050,6 +1090,13 @@
     setTxt('dcSide', side === 'NETRAL' ? T('NETRAL', 'NEUTRAL') : side);
     cls('dcRisk', 'dc-risk', riskClass(d.risk));
     setTxt('dcRisk', d.risk + ' RISK');
+    var scale = $('dcRiskScale');
+    if (scale) {
+      Array.prototype.forEach.call(scale.children, function (el) {
+        var r = (el.textContent || '').trim();
+        el.className = r === d.risk ? ('on-' + r.toLowerCase()) : '';
+      });
+    }
     setTxt('dcRiskNum', T('risiko ', 'risk ') + d.riskScore + '/100');
     setTxt('dcAction', d.action);
     cls('dcAction', 'dc-action', d.risk === 'LOW' ? 'ok' : d.risk === 'MID' ? 'mid' : 'bad');
@@ -1066,8 +1113,31 @@
     setTxt('dcTp2', p && p.tps && p.tps[2] ? fmtPrice(p.tps[2], dig) : scn ? fmtPrice(scn.tp2, dig) : '—');
     setTxt('dcRr', p && p.entry ? '1:' + p.rr : scn ? '1:' + scn.rr : '—');
     setTxt('dcPips', p && p.riskPips != null ? Math.round(p.riskPips) + ' pip' : scn && scn.riskPips != null ? Math.round(scn.riskPips) + ' pip' : '—');
+    // ---------- v131: ZONA ENTRY ----------
+    var z = d.zone;
+    var zBox = $('dcZone'), zRange = $('dcZoneRange'), zState = $('dcZoneState'), zSub = $('dcZoneSub');
+    if (zBox) zBox.classList.toggle('hidden', !z);
+    if (z) {
+      if (zRange) zRange.textContent = fmtPrice(z.low, dig) + ' – ' + fmtPrice(z.high, dig);
+      if (zState) {
+        zState.textContent = z.state === 'VALID' ? T('VALID', 'VALID') : z.state === 'CUKUP' ? T('CUKUP', 'FAIR') : T('TERLALU LEBAR', 'TOO WIDE');
+        zState.className = 'dc-zone-state ' + (z.state === 'VALID' ? 'ok' : z.state === 'CUKUP' ? 'warn' : 'bad');
+      }
+      if (zSub) {
+        zSub.textContent = T(
+          'lebar ' + z.widthPips + ' pip · ' + z.note + ' · SL ' + z.slPips + ' pip (zona+SL ' + z.totalPips + '/100 pip)',
+          z.widthPips + ' pip wide · ' + z.note + ' · SL ' + z.slPips + ' pip (zone+SL ' + z.totalPips + '/100 pip)');
+      }
+      try { window.PPKMarket && window.PPKMarket.setZone && window.PPKMarket.setZone({ low: z.low, high: z.high, sl: z.sl, state: z.state }); } catch (e) { }
+    } else {
+      try { window.PPKMarket && window.PPKMarket.clearZone && window.PPKMarket.clearZone(); } catch (e) { }
+    }
+    var elLbl = $('dcEntryLabel');
+    if (elLbl) elLbl.textContent = (p && p.entry) ? T('ENTRY', 'ENTRY') : T('PICU', 'TRIGGER');
     var lvlTag = $('dcLevelTag');
-    if (lvlTag) lvlTag.textContent = (p && p.entry) ? T('level zona', 'zone levels') : scn ? T('level pemicu (belum aktif)', 'trigger levels (not active yet)') : '';
+    if (lvlTag) lvlTag.textContent = z
+      ? (z.from === 'ob' ? T('level zona order block', 'order block zone levels') : T('level pemicu di dalam zona', 'trigger levels inside the zone'))
+      : '';
 
     // dua meter: candle & garis tren (muncul bersamaan)
     setTxt('dcCandleVal', (d.candleScore || 0) + '/100');
@@ -1085,7 +1155,13 @@
     var why = $('dcWhy');
     if (why) {
       var list = d.riskReasons.slice(0, 5);
-      if (p && p.status) list = [T('status ', 'status ') + p.status].concat(list);
+      if (p && p.status) {
+        // v131: kalau order block dilewati tapi mesin tetap memberi zona pemicu, jangan tulis
+        // "status LEWATI" mentah — itu bertabrakan dengan aksi "TUNGGU ... DI ZONA".
+        list = [(p.status === 'LEWATI' && d.scn)
+          ? T('order block dilewati — dipakai zona pemicu', 'order block skipped — using the trigger zone')
+          : T('status ', 'status ') + p.status].concat(list);
+      }
       why.innerHTML = list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     }
     card.classList.remove('dc-idle');
@@ -1098,6 +1174,9 @@
     var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
     setTxt('dcSide', '—'); setTxt('dcRisk', '—'); setTxt('dcAction', msg || T('Tekan tombol otak di chart untuk memindai.', 'Tap the brain button in the chart to scan.'));
     setTxt('dcEntry', '—'); setTxt('dcSl', '—'); setTxt('dcTp1', '—'); setTxt('dcTp2', '—');
+    var zb = $('dcZone'); if (zb) zb.classList.add('hidden');
+    var sc = $('dcRiskScale'); if (sc) Array.prototype.forEach.call(sc.children, function (el) { el.className = ''; });
+    try { window.PPKMarket && window.PPKMarket.clearZone && window.PPKMarket.clearZone(); } catch (e) { }
     setTxt('dcCandleVal', '—'); setTxt('dcTrendVal', '—'); setTxt('dcTrendDir', '—'); setTxt('dcTrendLine', '');
     var why = $('dcWhy'); if (why) why.innerHTML = '';
   }
@@ -1131,10 +1210,31 @@
 
     var ageMin = Math.max(0, Math.round((Date.now() - (d.at || Date.now())) / 60000));
     var pip = (lastDecisionPip() || 0.1);
+    var zlive = d.decision && d.decision.zone;
+    var parts = [];
+    if (zlive && isFinite(zlive.low) && isFinite(zlive.high)) {
+      var inZone = tk.mid <= zlive.high && tk.mid >= zlive.low;
+      var nearEdge = tk.mid > zlive.high ? tk.mid - zlive.high : zlive.low - tk.mid;
+      var side0 = d.decision && d.decision.side;
+      var beyond = side0 === 'SELL' ? tk.mid < zlive.low : side0 === 'BUY' ? tk.mid > zlive.high : false;
+      if (inZone) {
+        parts.push(T('harga DI DALAM zona entry — patuhi level, jangan kejar', 'price is INSIDE the entry zone — follow the levels, do not chase'));
+        elD.className = 'dc-live-d ok';
+      } else if (beyond) {
+        parts.push(T('harga sudah melewati zona — pindai ulang', 'price passed the zone — rescan'));
+        elD.className = 'dc-live-d bad';
+      } else {
+        parts.push(Math.round(nearEdge / pip) + T(' pip ' + (tk.mid > zlive.high ? 'di atas' : 'di bawah') + ' zona', ' pip ' + (tk.mid > zlive.high ? 'above' : 'below') + ' the zone'));
+        elD.className = 'dc-live-d' + (nearEdge / pip <= 10 ? ' warn' : '');
+      }
+      parts.push(T('analisis ' + ageMin + ' mnt lalu', 'analysis ' + ageMin + ' min ago'));
+      if (ageMin >= 5) elD.className = 'dc-live-d bad';
+      elD.textContent = parts.join(' · ');
+      return;
+    }
     var target = null, kind = '';
     if (d.plan && d.plan.entry) { target = d.plan.entry; kind = T('entry', 'entry'); }
     else if (d.decision && d.decision.scn) { target = d.decision.scn.trigger; kind = T('pemicu', 'trigger'); }
-    var parts = [];
     if (target != null) {
       var side = d.decision && d.decision.side;
       var diff = tk.mid - target;
