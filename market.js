@@ -1,9 +1,14 @@
-/* ProjectPrivateKey — Market Live Chart (v117)
+/* ProjectPrivateKey — Market Live Chart (v118)
    6 instrumen × 12 timeframe, candle langsung dari feed eksternal lewat Edge Function
    "scanner-data" (JWT + paket diperiksa di server).
 
    Timeframe yang tidak disediakan feed (M3, M10, M45, H3, W1) DIGABUNG sendiri
    dari timeframe dasar: M3←1m×3, M10←5m×2, M45←15m×3, H3←1h×3, W1←1d×5.
+
+   v118:
+   - chart bisa digeser bebas (mouse & sentuh), di-zoom waktu (pinch / +− / roda),
+     dan skala HARGA bisa diregangkan/dirapatkan (seret sumbu harga kanan, atau ↕+/↕−).
+   - tombol OTak (🧠) di dalam chart memulai pemindaian; radar berjalan di chart ini.
    Tidak ada auto-order, tidak ada ramalan arah. */
 (function () {
   'use strict';
@@ -19,18 +24,18 @@
 
   // base = interval yang benar-benar ada di feed, x = jumlah candle dasar per 1 candle tampil
   var TFS = [
-    { id: 'M1', base: '1m', x: 1, ms: 60e3 },
-    { id: 'M3', base: '1m', x: 3, ms: 180e3 },
-    { id: 'M5', base: '5m', x: 1, ms: 300e3 },
-    { id: 'M10', base: '5m', x: 2, ms: 600e3 },
-    { id: 'M15', base: '15m', x: 1, ms: 900e3 },
-    { id: 'M30', base: '30m', x: 1, ms: 1800e3 },
-    { id: 'M45', base: '15m', x: 3, ms: 2700e3 },
-    { id: 'H1', base: '1h', x: 1, ms: 3600e3 },
-    { id: 'H3', base: '1h', x: 3, ms: 10800e3 },
-    { id: 'H4', base: '4h', x: 1, ms: 14400e3 },
-    { id: 'D1', base: '1d', x: 1, ms: 86400e3 },
-    { id: 'W1', base: '1d', x: 5, ms: 604800e3 }
+    { id: 'M1', base: '1m', x: 1 },
+    { id: 'M3', base: '1m', x: 3 },
+    { id: 'M5', base: '5m', x: 1 },
+    { id: 'M10', base: '5m', x: 2 },
+    { id: 'M15', base: '15m', x: 1 },
+    { id: 'M30', base: '30m', x: 1 },
+    { id: 'M45', base: '15m', x: 3 },
+    { id: 'H1', base: '1h', x: 1 },
+    { id: 'H3', base: '1h', x: 3 },
+    { id: 'H4', base: '4h', x: 1 },
+    { id: 'D1', base: '1d', x: 1 },
+    { id: 'W1', base: '1d', x: 5 }
   ];
 
   var FN = '/functions/v1/scanner-data';
@@ -57,18 +62,15 @@
   function isEN() { try { return localStorage.getItem('ppk-locale') === 'en'; } catch (e) { return false; } }
   function T(id, en) { return isEN() ? en : id; }
 
-  var state = { sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, busy: false, timer: null, mounted: false, err: '' };
-  var reqSeq = 0;   // penjaga: jawaban lama tidak boleh menimpa pilihan terbaru
-  var cache = {};   // 'SYM|TF' -> { at, bars }
+  var state = {
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1,
+    busy: false, timer: null, mounted: false, err: ''
+  };
+  var reqSeq = 0;
+  var cache = {};
 
-  function tfOf(id) {
-    for (var i = 0; i < TFS.length; i++) if (TFS[i].id === id) return TFS[i];
-    return TFS[2];
-  }
-  function symOf(id) {
-    for (var i = 0; i < SYMS.length; i++) if (SYMS[i].id === id) return SYMS[i];
-    return SYMS[0];
-  }
+  function tfOf(id) { for (var i = 0; i < TFS.length; i++) if (TFS[i].id === id) return TFS[i]; return TFS[2]; }
+  function symOf(id) { for (var i = 0; i < SYMS.length; i++) if (SYMS[i].id === id) return SYMS[i]; return SYMS[0]; }
 
   /* ---------- data ---------- */
   function fetchBase(feed, iv, limit) {
@@ -90,8 +92,8 @@
 
   function aggregate(bars, x) {
     if (x <= 1) return bars;
-    var out = [], i;
-    for (i = 0; i < bars.length; i += x) {
+    var out = [];
+    for (var i = 0; i < bars.length; i += x) {
       var chunk = bars.slice(i, i + x);
       if (!chunk.length) continue;
       var o = chunk[0], c = chunk[chunk.length - 1];
@@ -106,18 +108,16 @@
     var tf = tfOf(state.tf), sym = symOf(state.sym);
     var key = state.sym + '|' + state.tf;
     var hit = cache[key];
-    var fresh = hit && !force && Date.now() - hit.at < 4000;
-    setState(T('memuat candle…', 'loading candles…'));
-    if (fresh) { state.bars = hit.bars; draw(); return Promise.resolve(); }
+    if (hit && !force && Date.now() - hit.at < 4000) { state.bars = hit.bars; draw(); return Promise.resolve(); }
     state.busy = true;
     var mySeq = ++reqSeq;
-    var need = tf.x > 1 ? Math.min(2000, 300 * tf.x) : 300;
+    var need = tf.x > 1 ? Math.min(1500, 300 * tf.x) : 300;
+    if (!state.bars.length) setState(T('memuat candle…', 'loading candles…'));
     return fetchBase(sym.id, tf.base, need).then(function (base) {
-      if (mySeq !== reqSeq) return;   // sudah ganti simbol/TF — buang jawaban basi
+      if (mySeq !== reqSeq) return;                      // sudah ganti simbol/TF — buang jawaban basi
       var bars = aggregate(base, tf.x);
       var closed = bars.filter(function (b) { return !b.isOpen; });
-      if (closed.length >= 20) bars = closed;
-      else bars = bars.slice(0, -1);
+      bars = closed.length >= 20 ? closed : bars.slice(0, -1);
       if (!bars.length) throw new Error('NO_DATA');
       state.bars = bars;
       state.err = '';
@@ -135,8 +135,8 @@
       setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
         'The feed has no ' + state.tf + ' for ' + sym.label + ' — pick another timeframe (M5 and up usually exist).')
         : msg === 'NO_PLAN' ? T('Chart live hanya untuk paket VVIP.', 'Live chart is VVIP only.')
-        : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
-          : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
+          : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
+            : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
     });
   }
 
@@ -145,6 +145,22 @@
     if (!el) return;
     el.textContent = msg || '';
     el.classList.toggle('bad', !!bad);
+  }
+
+  /* ---------- geometri ---------- */
+  var PAD_R = 54;   // lebar sumbu harga kanan
+  function viewRange() {
+    var bars = state.bars, n = Math.min(state.zoom, bars.length);
+    var end = bars.length - Math.max(0, Math.min(state.offset, bars.length - 10));
+    var start = Math.max(0, end - n);
+    return { start: start, end: end, view: bars.slice(start, end) };
+  }
+  function priceBounds(view) {
+    var hi = -Infinity, lo = Infinity;
+    view.forEach(function (b) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
+    if (!isFinite(hi) || !isFinite(lo) || hi <= lo) { hi = (hi || 1) + 0.5; lo = (lo || 0) - 0.5; }
+    var mid = (hi + lo) / 2, half = ((hi - lo) / 2) / Math.max(0.25, Math.min(6, state.priceZoom));
+    return { hi: mid + half * 1.06, lo: mid - half * 1.06, mid: mid };
   }
 
   /* ---------- gambar ---------- */
@@ -162,8 +178,8 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
 
+    var left = 6, right = W - PAD_R, top = 12, bottom = H - 20;
     var bars = state.bars;
-    var left = 6, right = W - 58, top = 12, bottom = H - 20;
     if (!bars.length) {
       g.fillStyle = 'rgba(107,127,153,.85)';
       g.font = '700 10px ui-monospace,monospace';
@@ -173,31 +189,24 @@
       return;
     }
 
-    var n = Math.min(state.zoom, bars.length);
-    var end = bars.length - Math.max(0, state.offset);
-    var start = Math.max(0, end - n);
-    var view = bars.slice(start, end);
-    if (!view.length) view = bars.slice(-n);
-
-    var hi = -Infinity, lo = Infinity;
-    view.forEach(function (b) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
-    var pad = (hi - lo) * 0.08 || 0.5;
-    hi += pad; lo -= pad;
-    var y = function (p) { return bottom - (p - lo) / (hi - lo) * (bottom - top); };
+    var r = viewRange();
+    var view = r.view.length ? r.view : bars.slice(-Math.min(state.zoom, bars.length));
+    var pb = priceBounds(view);
+    var y = function (p) { return bottom - (p - pb.lo) / (pb.hi - pb.lo) * (bottom - top); };
 
     // grid + label harga
+    var digits = digitsOf();
     g.strokeStyle = 'rgba(13,99,201,0.10)'; g.lineWidth = 1;
     g.font = '700 8px ui-monospace,monospace'; g.fillStyle = 'rgba(107,127,153,0.95)'; g.textAlign = 'left';
-    var digits = digitsOf();
     for (var i = 0; i <= 4; i++) {
       var gy = top + (bottom - top) * i / 4;
       g.beginPath(); g.moveTo(left, gy); g.lineTo(right, gy); g.stroke();
-      g.fillText(fmt(hi - (hi - lo) * i / 4, digits), right + 5, gy + 3);
+      g.fillText(fmt(pb.hi - (pb.hi - pb.lo) * i / 4, digits), right + 5, gy + 3);
     }
 
     // candle
     var step = (right - left) / view.length;
-    var bw = Math.max(1.2, Math.min(9, step * 0.62));
+    var bw = Math.max(1.2, Math.min(11, step * 0.62));
     view.forEach(function (b, i2) {
       var x = left + step * (i2 + 0.5);
       var up = b.close >= b.open;
@@ -285,16 +294,15 @@
   /* ---------- kendali ---------- */
   function setSym(id) {
     if (state.sym === id) return;
-    state.sym = id;
-    state.offset = 0;
-    paintChips();
+    state.sym = id; state.offset = 0; state.priceZoom = 1;
+    paintChips(); cache = {};
     load(true);
   }
   function setTf(id) {
     if (state.tf === id) return;
     state.tf = id;
-    state.offset = 0;
-    state.zoom = id === 'M1' || id === 'M3' ? 90 : 70;
+    state.offset = 0; state.priceZoom = 1;
+    state.zoom = (id === 'M1' || id === 'M3') ? 90 : 70;
     paintChips();
     load(true);
   }
@@ -306,32 +314,123 @@
       b.classList.toggle('active', b.getAttribute('data-mtf') === state.tf);
     });
   }
+  function zoomTime(f) {
+    state.zoom = Math.max(16, Math.min(400, Math.round(state.zoom * f)));
+    clampOffset();
+    draw();
+  }
+  function zoomPrice(f) {
+    state.priceZoom = Math.max(0.3, Math.min(6, state.priceZoom * f));
+    draw();
+  }
+  function clampOffset() {
+    state.offset = Math.max(0, Math.min(Math.max(0, state.bars.length - 8), state.offset));
+  }
+  function resetView() {
+    state.offset = 0; state.zoom = 70; state.priceZoom = 1;
+    load(true);
+  }
 
-  function bindDrag(cv) {
-    var dragging = false, lastX = 0, startOffset = 0;
+  /* geser bebas + zoom waktu (pinch/roda) + seret sumbu harga */
+  function bindChart() {
+    var cv = $('mktChart'), wrap = $('mkWrap');
+    if (!cv) return;
+    cv.style.touchAction = 'none';
+    var pts = {}, np = 0, mode = null, startX = 0, startY = 0, startOffset = 0, startDist = 0, startZoom = 70, startPz = 1, startZoomTime = 70;
+
+    var dist = function () {
+      var ids = Object.keys(pts);
+      if (ids.length < 2) return 0;
+      var a = pts[ids[0]], b = pts[ids[1]];
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
     var down = function (e) {
-      dragging = true; lastX = (e.touches ? e.touches[0].clientX : e.clientX); startOffset = state.offset;
-      cv.classList.add('chart-dragging');
+      try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (err) { }   // sentuhan sintetis bisa menolak capture
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY }; np = Object.keys(pts).length;
+      var rect = cv.getBoundingClientRect();
+      if (np >= 2) {
+        mode = 'pinch'; startDist = dist() || 1; startZoom = state.zoom; startPz = state.priceZoom;
+      } else {
+        var onAxis = (e.clientX - rect.left) > (rect.width - PAD_R);
+        mode = onAxis ? 'price' : 'pan';
+        startX = e.clientX; startY = e.clientY; startOffset = state.offset; startPz = state.priceZoom;
+        cv.classList.add('chart-dragging');
+      }
     };
     var move = function (e) {
-      if (!dragging) return;
-      var x = (e.touches ? e.touches[0].clientX : e.clientX);
-      var dx = x - lastX;
-      var perBar = (cv.clientWidth - 64) / Math.min(state.zoom, state.bars.length || 1);
-      var shift = Math.round(-dx / Math.max(2, perBar));
-      if (shift) {
-        state.offset = Math.max(0, Math.min(Math.max(0, state.bars.length - 20), startOffset + shift));
-        draw();
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (mode === 'pinch' && np >= 2) {
+        var d = dist();
+        if (startDist > 2 && d > 2) {
+          var f = d / startDist;
+          state.zoom = Math.max(16, Math.min(400, Math.round(startZoom * f)));
+          clampOffset(); draw();
+        }
+        e.preventDefault && e.preventDefault();
+        return;
       }
-      if (e.cancelable && e.touches) e.preventDefault();
+      var rect = cv.getBoundingClientRect();
+      if (mode === 'pan') {
+        var plotW = Math.max(40, rect.width - PAD_R - 6);
+        var perBar = plotW / Math.max(10, Math.min(state.zoom, state.bars.length || 10));
+        // dihitung dari TITIK AWAL seret, bukan per gerakan kecil — supaya geserannya terasa penuh
+        state.offset = startOffset + Math.round((e.clientX - startX) / Math.max(1, perBar));
+        clampOffset();
+        draw();
+        e.preventDefault && e.preventDefault();
+      } else if (mode === 'price') {
+        // tarik ke atas = regangkan skala harga, ke bawah = rapatkan
+        var f2 = 1 + (-(e.clientY - startY) / 200);
+        state.priceZoom = Math.max(0.3, Math.min(6, startPz * f2));
+        draw();
+        e.preventDefault && e.preventDefault();
+      }
     };
-    var up = function () { dragging = false; cv.classList.remove('chart-dragging'); };
-    cv.addEventListener('mousedown', down);
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', up);
-    cv.addEventListener('touchstart', down, { passive: true });
-    cv.addEventListener('touchmove', move, { passive: false });
-    cv.addEventListener('touchend', up);
+    var up = function (e) {
+      delete pts[e.pointerId]; np = Object.keys(pts).length;
+      if (np < 2 && mode === 'pinch') mode = np === 1 ? 'pan' : null;
+      if (!np) { mode = null; cv.classList.remove('chart-dragging'); }
+    };
+    cv.addEventListener('pointerdown', down);
+    cv.addEventListener('pointermove', move, { passive: false });
+    cv.addEventListener('pointerup', up);
+    cv.addEventListener('pointercancel', up);
+    cv.addEventListener('pointerleave', function (e) { if (pts[e.pointerId]) up(e); });
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      if (e.shiftKey || e.altKey) zoomPrice(e.deltaY < 0 ? 1.08 : 0.93);
+      else zoomTime(e.deltaY < 0 ? 0.9 : 1.1);
+    }, { passive: false });
+    cv.addEventListener('dblclick', resetView);
+
+    var zin = $('mkZoomIn'), zout = $('mkZoomOut'), pup = $('mkPriceUp'), pdn = $('mkPriceDown'), live = $('mkReset');
+    if (zin) zin.addEventListener('click', function () { zoomTime(0.75); });
+    if (zout) zout.addEventListener('click', function () { zoomTime(1.33); });
+    if (pup) pup.addEventListener('click', function () { zoomPrice(1.2); });
+    if (pdn) pdn.addEventListener('click', function () { zoomPrice(0.83); });
+    if (live) live.addEventListener('click', resetView);
+
+    var brain = $('mkBrain');
+    if (brain) brain.addEventListener('click', function () { startScan(); });
+  }
+
+  /* tombol otak → pindai chart ini (radar & bunyi jalan di chart ini) */
+  function startScan() {
+    var sc = window.PPKScanner;
+    var symInput = $('scanSymbol');
+    if (symInput) symInput.value = state.sym;
+    if (!sc || !sc.scan) return;
+    if (sc.allowed && !sc.allowed()) {
+      var out = $('scanOut');
+      if (out) {
+        out.classList.remove('hidden');
+        out.innerHTML = '<div class="card sc-tools"><div class="tool-title">' + T('PINDAI CHART · KHUSUS VVIP', 'CHART SCAN · VVIP ONLY') + '</div>' +
+          '<p class="tool-copy">' + T('Tombol otak memindai chart ini dengan mesin scanner (6 timeframe, zona, SL, TP 1:5). Fitur ini khusus member VVIP yang aktif.', 'The brain button scans this chart with the scanner engine (6 timeframes, zones, SL, TP 1:5). VVIP only.') + '</p></div>';
+      }
+      return;
+    }
+    sc.scan(state.sym);
   }
 
   function mount() {
@@ -356,12 +455,7 @@
         b.addEventListener('click', function () { setTf(b.getAttribute('data-mtf')); });
       });
     }
-    var cv = $('mktChart');
-    if (cv) bindDrag(cv);
-    var zin = $('mkZoomIn'), zout = $('mkZoomOut'), live = $('mkReset');
-    if (zin) zin.addEventListener('click', function () { state.zoom = Math.max(20, Math.round(state.zoom * 0.7)); state.offset = 0; draw(); });
-    if (zout) zout.addEventListener('click', function () { state.zoom = Math.min(240, Math.round(state.zoom * 1.4)); draw(); });
-    if (live) live.addEventListener('click', function () { state.offset = 0; state.zoom = 70; load(true); });
+    bindChart();
     paintChips();
     draw();
     load(false);
@@ -371,7 +465,7 @@
       if (!$('viewChart') || $('viewChart').classList.contains('hidden')) return;
       load(true);
     }, 6000);
-    window.addEventListener('resize', function () { if (!$('mkCard')) return; draw(); });
+    window.addEventListener('resize', function () { if ($('mkCard')) draw(); });
   }
 
   window.PPKMarket = {
@@ -379,7 +473,15 @@
     refresh: function () { return load(true); },
     setSymbol: setSym,
     setTf: setTf,
-    state: function () { return { sym: state.sym, tf: state.tf, bars: state.bars.length, err: state.err }; },
+    zoomTime: function (f) { zoomTime(f); },
+    zoomPrice: function (f) { zoomPrice(f); },
+    scanHere: function () { startScan(); },
+    state: function () {
+      return {
+        sym: state.sym, tf: state.tf, bars: state.bars.length,
+        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), err: state.err
+      };
+    },
     TIMEFRAMES: TFS.map(function (t) { return t.id; }),
     SYMBOLS: SYMS.map(function (s) { return s.id; })
   };
