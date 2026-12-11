@@ -1171,8 +1171,8 @@
           '<td class="n">' + fmtPrice(x.tp2, m.digits) + '<br><small class="sc-pip">' + x.rr + 'R</small></td>' +
           '<td class="n">1:' + x.rr + '</td></tr>';
       }).join('') + '</tbody></table>' : '') +
-      '<ul class="sc-reasons"><li>' + T('Skenario baru aktif SETELAH candle M15 ditutup melewati level itu. Sebelum itu tidak ada entry, dan skenario ini bukan order otomatis.',
-        'A scenario only activates AFTER an M15 candle closes beyond that level. Before that there is no entry, and this is not an automatic order.') + '</li>' +
+      '<ul class="sc-reasons"><li>' + T('Skenario baru aktif SETELAH candle M5 ditutup melewati level itu (lihat kolom status: “belum tembus” = jangan entry dulu). Sebelum itu tidak ada entry, dan skenario ini bukan order otomatis.',
+        'A scenario only activates AFTER an M5 candle closes beyond that level (see the status column: “not yet” means do not enter yet). Before that there is no entry, and this is not an automatic order.') + '</li>' +
       '<li>' + T('Pemicu = swing M5 terdekat; SL 0,75× ATR M5 di balik swing itu, ditarik ke struktur M15 hanya bila totalnya masih ≤ ' + MAX_ZONE_PIPS + ' pip (tanda “M5” = struktur M15 lebih jauh dari batas). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').',
         'Trigger = nearest M5 swing; SL 0.75× M5 ATR behind it, extended to M15 structure only while the total stays ≤ ' + MAX_ZONE_PIPS + ' pips (the “M5” tag means the M15 structure sits beyond the cap). TP1 = 2R, TP2 = ' + RR_TARGET + 'R (target 1:' + RR_TARGET + ').') + '</li>' +
       '<li>' + T('Saringan v138: sinyal yang melawan tren M15/H1 dibuang (di backtest kelompok ini kena SL 61,2%, setelah dibuang jadi 18,6%). Sinyal baru sah setelah candle M5 tutup menembus level. Setelah harga jalan +1R, SL dipindah ke harga masuk supaya tidak balik jadi minus.',
