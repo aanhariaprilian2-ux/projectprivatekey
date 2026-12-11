@@ -381,11 +381,14 @@
 
     var touches = supB.touch + resB.touch;
     var barsMs = Math.max(60000, bars[lastIdx].time - bars[lastIdx - 1].time);
-    var thr = atrV * 0.06 / barsMs * 1800000;            // ambang kemiringan, dinormalkan ke 30 menit
-    var upS = supB.k > thr, dnS = supB.k < -thr, upR = resB.k > thr, dnR = resB.k < -thr;
+    /* v134 — BUG v133: k sekarang HARGA PER MILIDETIK, jadi ambangnya juga harus per milidetik.
+       Sebelumnya ambang masih per-bar → k selalu di bawah ambang → semua TF jadi RANGE,
+       skor tren 0, dan sinyal berhenti muncul. Di sini kemiringan dinormalkan ke 30 menit. */
+    var thr = atrV * 0.06;                                // 6% ATR per bar TF ini
+    var kSup = supB.k * barsMs, kRes = resB.k * barsMs;    // harga per bar (bebas TF)
+    var upS = kSup > thr, dnS = kSup < -thr, upR = kRes > thr, dnR = kRes < -thr;
+    var shape = (upS && upR) ? 'NAIK' : (dnS && dnR) ? 'TURUN' : (dnR && upS) ? 'SEGITIGA' : (upR && dnS) ? 'BAJIK' : 'DATAR';
     var dir = (upS && upR) ? 'UP' : (dnS && dnR) ? 'DOWN' : 'RANGE';
-    if (dnR && upS) dir = 'TRIANGLE';
-    if (upR && dnS) dir = 'WEDGE';
 
     var spanBars = Math.min(supB.spanBars, resB.spanBars);
     var clean = Math.max(0, 4 - (supB.viol + resB.viol)) / 4;
@@ -414,6 +417,9 @@
     out.violations = supB.viol + resB.viol;
     out.breakOnly = breakOnly;
     out.approx = approx;
+    out.shape = shape;
+    out.slope = { sup: +(kSup / (thr || 1)).toFixed(2), res: +(kRes / (thr || 1)).toFixed(2) };
+    out.atr = atrV;
     // v133: yang dikirim ke chart = DUA TITIK SWING NYATA (waktu, harga), bukan indeks.
     out.lower = {
       kind: 'support', tf: tf,
