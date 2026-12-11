@@ -883,7 +883,13 @@
     if (body) body.classList.remove('hidden');
   }
 
-  function fmtPrice(v, digits) { if (!isFinite(Number(v))) return '—'; return Number(v).toFixed(Math.max(2, Math.min(6, digits || 2))); }
+  function fmtPrice(v, digits) {
+    if (!isFinite(Number(v))) return '—';
+    var s = Number(v).toFixed(Math.max(2, Math.min(6, digits || 2)));
+    var parts = s.split('.');
+    if (Math.abs(Number(v)) >= 1000) parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return parts.join('.');
+  }
 
   function renderResult(res) {
     var host = $('scanOut');
@@ -1030,7 +1036,7 @@
     if (!card || !res) return;
     var d = res.decision, p = res.plan, m = res.meta || {}, t = res.trend || {};
     if (!d) return;
-    lastDecision = { res: res.name, decision: d, plan: p, trend: t };
+    lastDecision = { res: res.name, decision: d, plan: p, trend: t, at: Date.now(), price: (p && p.price) || null, tf: (window.PPKMarket && window.PPKMarket.state ? window.PPKMarket.state().tf : '') };
 
     var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
     var setW = function (id, v) { var el = $(id); if (el) el.style.width = Math.max(2, Math.min(100, v)) + '%'; };
@@ -1084,6 +1090,7 @@
     }
     card.classList.remove('dc-idle');
     card.classList.add('dc-ready');
+    paintLive();
   }
   function resetDecision(msg) {
     var card = $('decisionCard'); if (!card) return;
@@ -1096,6 +1103,71 @@
   }
   try { window.PPKDecision = { render: renderDecision, reset: resetDecision }; } catch (e) { }
   var lastDecision = null;
+
+  /* ---------- v129: harga live + jarak ke pemicu di kartu keputusan ---------- */
+  function liveTick() {
+    try {
+      if (window.PPKMarket && window.PPKMarket.tick) return window.PPKMarket.tick();
+    } catch (e) { }
+    return null;
+  }
+  function paintLive() {
+    var elP = $('dcLive'), elA = $('dcLiveAge'), elD = $('dcDist');
+    if (!elP) return;
+    var tk = liveTick();
+    var d = lastDecision;
+    if (!tk || !isFinite(tk.mid)) {
+      elP.textContent = '—';
+      if (elA) elA.textContent = '';
+      if (elD) { elD.textContent = T('menunggu tick…', 'waiting for tick…'); elD.className = 'dc-live-d warn'; }
+      return;
+    }
+    var dig = (d && d.res ? (lastDecisionMeta() || {}).digits : null);
+    var digits = isFinite(dig) ? dig : 2;
+    elP.textContent = fmtPrice(tk.mid, digits);
+    if (elA) elA.textContent = tk.ageSec != null ? T(tk.ageSec + 's lalu', tk.ageSec + 's ago') : '';
+    if (!elD) return;
+    if (!d) { elD.textContent = T('belum ada analisis', 'no analysis yet'); elD.className = 'dc-live-d'; return; }
+
+    var ageMin = Math.max(0, Math.round((Date.now() - (d.at || Date.now())) / 60000));
+    var pip = (lastDecisionPip() || 0.1);
+    var target = null, kind = '';
+    if (d.plan && d.plan.entry) { target = d.plan.entry; kind = T('entry', 'entry'); }
+    else if (d.decision && d.decision.scn) { target = d.decision.scn.trigger; kind = T('pemicu', 'trigger'); }
+    var parts = [];
+    if (target != null) {
+      var side = d.decision && d.decision.side;
+      var diff = tk.mid - target;
+      var pips = Math.abs(diff) / pip;
+      var crossed = side === 'SELL' ? tk.mid <= target : side === 'BUY' ? tk.mid >= target : false;
+      var where = diff > 0 ? T('di atas', 'above') : T('di bawah', 'below');
+      parts.push(crossed
+        ? T('harga SUDAH melewati ' + kind + ' ' + fmtPrice(target, digits) + ' — pindai ulang', 'price already crossed the ' + kind + ' ' + fmtPrice(target, digits) + ' — rescan')
+        : Math.round(pips) + T(' pip ' + where + ' ' + kind, ' pip ' + where + ' the ' + kind));
+      elD.className = 'dc-live-d' + (crossed ? ' bad' : pips <= 10 ? ' warn' : '');
+    } else {
+      elD.className = 'dc-live-d';
+    }
+    parts.push(T('analisis ' + ageMin + ' mnt lalu', 'analysis ' + ageMin + ' min ago'));
+    if (ageMin >= 5) elD.className = 'dc-live-d bad';
+    elD.textContent = parts.join(' · ');
+  }
+  function lastDecisionMeta() {
+    try { return (lastDecision && lastDecision.res && metaOf(lastDecision.res)) || null; } catch (e) { return null; }
+  }
+  function lastDecisionPip() {
+    try { return lastDecision && lastDecision.res ? pipOf(lastDecision.res) : null; } catch (e) { return null; }
+  }
+  var liveTimer = 0;
+  function startLivePaint() {
+    if (liveTimer) return;
+    liveTimer = setInterval(function () {
+      if (document.hidden) return;
+      if (!$('decisionCard')) return;
+      paintLive();
+    }, 3000);
+    paintLive();
+  }
 
   function setStatus(msg, isErr) {
     var el = $('scanStatus');
@@ -1631,6 +1703,13 @@
   function mount() {
     if (!mounted) {
       resetDecision();
+      startLivePaint();
+      var rs = $('dcRescan');
+      if (rs) rs.addEventListener('click', function () {
+        var symNow = (window.PPKMarket && window.PPKMarket.state) ? window.PPKMarket.state().sym : ($('scanSymbol') && $('scanSymbol').value) || 'XAUUSD';
+        if (!allowed()) { setStatus(T('Pindai chart khusus VVIP.', 'Chart scanning is VVIP only.'), true); return; }
+        scan(symNow);
+      });
       mounted = true;
       var run = $('scanRun'); if (run) run.addEventListener('click', function () { scan($('scanSymbol').value); });
       var sb = $('scanSoundBtn');
