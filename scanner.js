@@ -278,96 +278,152 @@
      garis penopang tidak boleh terpotong candle di antaranya (low < garis),
      garis penahan tidak boleh ditembus candle (high > garis). Garis yang menembus
      harga ditolak, jadi yang tampil di chart benar-benar garis struktur, bukan garis rata-rata. */
-  function anchorLine(bars, pivs, kind, atrV) {
+  function anchorLine(bars, pivs, kind, atrV, relaxed) {
     var pts = pivs.slice(-8);
     if (pts.length < 2) return null;
-    var tol = Math.max(atrV * 0.22, 1e-9);
+    // mode ketat: garis harus benar-benar di luar candle. mode longgar (cadangan) dipakai
+    // hanya kalau tidak ada satu pun garis bersih — supaya chart tidak kosong.
+    var tol = Math.max(atrV * (relaxed ? 0.18 : 0.12), 1e-9);
+    var lastTime = bars[bars.length - 1].time;
     var best = null;
     for (var a = 0; a < pts.length - 1; a++) {
       for (var b2 = a + 1; b2 < pts.length; b2++) {
         var p1 = pts[a], p2 = pts[b2];
-        if (p2.i - p1.i < 3) continue;                       // swing terlalu berdekatan
-        var slope = (p2.price - p1.price) / (p2.i - p1.i);
-        var at = function (i) { return p1.price + slope * (i - p1.i); };
-        var viol = 0, k;
-        for (k = p1.i; k < bars.length; k++) {
-          var bar = bars[k];
+        if (p2.i - p1.i < 3) continue;
+        var tA = bars[p1.i].time, tB = bars[p2.i].time;
+        if (!(tB > tA)) continue;
+        // v133: kemiringan dihitung di RUANG WAKTU (harga per ms) — sama persis dengan
+        // cara chart menggambar garis. Sebelumnya per-indeks, jadi garis di layar meleset
+        // dan menembus candle.
+        var k = (p2.price - p1.price) / (tB - tA);
+        var at = function (t) { return p1.price + k * (t - tA); };
+        var viol = 0;
+        for (var c = p1.i; c < bars.length; c++) {
+          var bar = bars[c];
           if (!bar) continue;
-          if (kind === 'support' ? bar.low < at(k) - tol : bar.high > at(k) + tol) viol++;
+          if (kind === 'support' ? bar.low < at(bar.time) - tol : bar.high > at(bar.time) + tol) viol++;
         }
         var touch = 2;
         pts.forEach(function (o) {
           if (o === p1 || o === p2) return;
-          if (Math.abs(o.price - at(o.i)) <= tol) touch++;
+          if (Math.abs(o.price - at(bars[o.i].time)) <= tol) touch++;
         });
-        var span = p2.i - p1.i;
-        var score = touch * 3 - viol * 2.5 + span * 0.10 - (bars.length - 1 - p2.i) * 0.20;
-        if (!best || score > best.score) best = { score: score, p1: p1, p2: p2, slope: slope, at: at, viol: viol, touch: touch, span: span };
+        var spanMs = tB - tA, spanBars = p2.i - p1.i;
+        // v133: garis yang "menggantung jauh" dari harga jarang berguna — beri penalti jarak
+        var atLastTmp = at(lastTime);
+        var distAtr = Math.abs(atLastTmp - bars[bars.length - 1].close) / Math.max(atrV, 1e-9);
+        // sentuhan & kebersihan paling penting, lalu KEBARUAN garis, lalu kedekatan ke harga
+        var score = touch * 3 - viol * 5 + spanBars * 0.08 - (bars.length - 1 - p2.i) * 0.45
+          - Math.min(distAtr, 8) * 1.2;
+        if (!best || score > best.score) {
+          best = { score: score, p1: p1, p2: p2, k: k, at: at, viol: viol, touch: touch,
+            t1: tA, t2: tB, spanMs: spanMs, spanBars: spanBars, atLast: at(lastTime) };
+        }
       }
     }
     if (!best) return null;
-    if (best.viol > Math.max(2, Math.round(bars.length * 0.02))) return null;   // menembus candle → tolak
+    var cap = relaxed ? Math.max(3, Math.round(bars.length * 0.02)) : Math.max(1, Math.round(bars.length * 0.005));
+    if (best.viol > cap) return null;                 // garis yang menembus candle ditolak
     return best;
+  }
+  /* v133 cadangan terakhir: garis regresi melalui swing terakhir, lalu DIGESER keluar
+     sampai tidak ada satu candle pun yang menembusnya. Jadi selalu "benar" secara gambar. */
+  function envelopeLine(bars, pivs, kind, atrV) {
+    var pts = pivs.slice(-4);
+    if (pts.length < 2) return null;
+    var n = pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+    pts.forEach(function (p) { var t = bars[p.i].time / 60000; sx += t; sy += p.price; sxx += t * t; sxy += t * p.price; });
+    var den = n * sxx - sx * sx;
+    if (!den) return null;
+    var k = (n * sxy - sx * sy) / den;                     // harga per menit
+    var b0 = (sy - k * sx) / n;
+    var t1 = bars[pts[0].i].time / 60000;
+    var shift = kind === 'support' ? -Infinity : Infinity;
+    for (var c = pts[0].i; c < bars.length; c++) {
+      var bar = bars[c];
+      var line = (k * (bar.time / 60000) + b0);
+      if (kind === 'support') shift = Math.max(shift, bar.low - line);
+      else shift = Math.min(shift, bar.high - line);
+    }
+    if (!isFinite(shift)) return null;
+    var pad = Math.max(atrV * 0.05, 1e-9);
+    shift += kind === 'support' ? -pad : pad;              // sedikit di luar candle
+    var at = function (t) { return k * (t / 60000) + b0 + shift; };
+    var lastTime = bars[bars.length - 1].time;
+    return {
+      k: k / 60000, t1: bars[pts[0].i].time, t2: bars[pts[pts.length - 1].i].time,
+      p1: at(bars[pts[0].i].time), p2: at(bars[pts[pts.length - 1].i].time),
+      atLast: at(lastTime), viol: 0, touch: 2,
+      spanBars: pts[pts.length - 1].i - pts[0].i
+    };
   }
   function trendFor(bars, tf) {
     var out = { tf: tf, dir: 'FLAT', quality: 0, r2: 0, touches: 0, upper: null, lower: null, note: 'candle kurang' };
     if (!bars || bars.length < 20) return out;
     var p = pivots(bars, 2, 2);
     var lastIdx = bars.length - 1;
+    var lastTime = bars[lastIdx].time;
     var atrV = atr(bars, 14) || 0;
     var look = Math.min(8, bars.length);
     var lows = p.lows.slice(-look), highs = p.highs.slice(-look);
     if (lows.length < 2 || highs.length < 2) { out.note = 'swing kurang'; return out; }
-    var supB = anchorLine(bars, lows, 'support', atrV);
-    var resB = anchorLine(bars, highs, 'resistance', atrV);
+    var supB = anchorLine(bars, lows, 'support', atrV, false);
+    var resB = anchorLine(bars, highs, 'resistance', atrV, false);
+    var approx = false;
+    if (!supB || !resB) {
+      supB = supB || anchorLine(bars, lows, 'support', atrV, true);
+      resB = resB || anchorLine(bars, highs, 'resistance', atrV, true);
+      approx = true;
+    }
+    if (!supB) { supB = envelopeLine(bars, lows, 'support', atrV); approx = true; }
+    if (!resB) { resB = envelopeLine(bars, highs, 'resistance', atrV); approx = true; }
     if (!supB || !resB) { out.note = 'garis gagal'; return out; }
 
     var touches = supB.touch + resB.touch;
-    var thr = atrV * 0.06;
-    var upS = supB.slope > thr, dnS = supB.slope < -thr, upR = resB.slope > thr, dnR = resB.slope < -thr;
+    var barsMs = Math.max(60000, bars[lastIdx].time - bars[lastIdx - 1].time);
+    var thr = atrV * 0.06 / barsMs * 1800000;            // ambang kemiringan, dinormalkan ke 30 menit
+    var upS = supB.k > thr, dnS = supB.k < -thr, upR = resB.k > thr, dnR = resB.k < -thr;
     var dir = (upS && upR) ? 'UP' : (dnS && dnR) ? 'DOWN' : 'RANGE';
     if (dnR && upS) dir = 'TRIANGLE';
     if (upR && dnS) dir = 'WEDGE';
 
-    var spanBars = Math.min(supB.span, resB.span);
-    var clean = Math.max(0, 4 - (supB.viol + resB.viol)) / 4;         // 1 = tidak ada candle yang ditembus
+    var spanBars = Math.min(supB.spanBars, resB.spanBars);
+    var clean = Math.max(0, 4 - (supB.viol + resB.viol)) / 4;
     var quality = Math.round(Math.max(0, Math.min(100,
       Math.min(touches, 7) * 9 + Math.min(spanBars, 48) * 0.55 + clean * 18)));
     var r2approx = Math.round(clean * Math.min(touches, 4) / 4 * 100) / 100;
 
     var last = bars[lastIdx];
-    var supNow = supB.at(lastIdx), resNow = resB.at(lastIdx);
+    var supNow = supB.atLast, resNow = resB.atLast;
     var note = 'aman';
     if (last.close > resNow + atrV * 0.15) note = 'tembus atas';
     else if (last.close < supNow - atrV * 0.15) note = 'tembus bawah';
     else if (Math.abs(last.close - resNow) < atrV * 0.35) note = 'di garis atas';
     else if (Math.abs(last.close - supNow) < atrV * 0.35) note = 'di garis bawah';
 
-    // v132: garis struktur yang sudah DITEMBUS memberi arah yang lebih jujur daripada
-    // garis yang nyaris datar. RANGE + tembus bawah = TURUN (dan sebaliknya), dengan
-    // penanda breakOnly supaya bobotnya tidak dilebih-lebihkan.
     var breakOnly = false;
     if (dir === 'RANGE') {
       if (note === 'tembus bawah') { dir = 'DOWN'; breakOnly = true; }
       else if (note === 'tembus atas') { dir = 'UP'; breakOnly = true; }
     }
     if (breakOnly) quality = Math.round(quality * 0.8);
+    if (approx) quality = Math.round(quality * 0.7);
 
-    var barsMs = Math.max(60000, (bars[bars.length - 1].time - bars[bars.length - 2].time));
-    out.dir = dir; out.quality = quality; out.breakOnly = breakOnly; out.r2 = r2approx; out.touches = touches; out.note = note;
+    out.dir = dir; out.quality = quality; out.r2 = r2approx; out.touches = touches; out.note = note;
     out.supNow = supNow; out.resNow = resNow;
     out.violations = supB.viol + resB.viol;
+    out.breakOnly = breakOnly;
+    out.approx = approx;
+    // v133: yang dikirim ke chart = DUA TITIK SWING NYATA (waktu, harga), bukan indeks.
     out.lower = {
       kind: 'support', tf: tf,
-      t1: bars[supB.p1.i].time, p1: supB.p1.price,        // tepat di swing low
-      t2: bars[lastIdx].time, p2: supB.at(lastIdx),
-      a: supB.slope, barsMs: barsMs
+      t1: supB.t1, p1: supB.p1.price, t2: supB.t2, p2: supB.p2.price,
+      atLast: supNow, viol: supB.viol, touches: supB.touch
     };
     out.upper = {
       kind: 'resistance', tf: tf,
-      t1: bars[resB.p1.i].time, p1: resB.p1.price,        // tepat di swing high
-      t2: bars[lastIdx].time, p2: resB.at(lastIdx),
-      a: resB.slope, barsMs: barsMs
+      t1: resB.t1, p1: resB.p1.price, t2: resB.t2, p2: resB.p2.price,
+      atLast: resNow, viol: resB.viol, touches: resB.touch
     };
     return out;
   }
@@ -1102,10 +1158,11 @@
       if (!best || !best.lower || !best.upper) { window.PPKMarket.setTrendlines([]); return; }
       // pilih garis dari timeframe yang SEDANG tampil di chart supaya kemiringannya masuk akal
       var tfNow = window.PPKMarket.state ? window.PPKMarket.state().tf : '';
-      var pick = (t.rows || []).filter(function (r) { return r.tf === tfNow && r.lower && r.upper && r.quality > 0; })[0] || best;
+      var pick = (t.rows || []).filter(function (r) { return r.tf === tfNow && r.lower && r.upper && r.quality > 0; })[0];
+      if (!pick) { window.PPKMarket.setTrendlines([]); return; }   // jangan pinjam garis TF lain
       window.PPKMarket.setTrendlines([
-        { kind: 'support', t1: pick.lower.t1, p1: pick.lower.p1, t2: pick.lower.t2, p2: pick.lower.p2, tf: pick.tf },
-        { kind: 'resistance', t1: pick.upper.t1, p1: pick.upper.p1, t2: pick.upper.t2, p2: pick.upper.p2, tf: pick.tf }
+        { kind: 'support', t1: pick.lower.t1, p1: pick.lower.p1, t2: pick.lower.t2, p2: pick.lower.p2, tf: pick.tf, approx: !!pick.approx },
+        { kind: 'resistance', t1: pick.upper.t1, p1: pick.upper.p1, t2: pick.upper.t2, p2: pick.upper.p2, tf: pick.tf, approx: !!pick.approx }
       ]);
     } catch (e) { }
   }
