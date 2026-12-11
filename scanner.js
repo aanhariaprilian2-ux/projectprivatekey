@@ -1269,7 +1269,7 @@
     card.classList.add('dc-ready');
     paintLive();
   }
-  function resetDecision(msg) {
+  function resetDecision(msg, clearLast) {
     var card = $('decisionCard'); if (!card) return;
     card.classList.add('dc-idle');
     var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
@@ -1279,6 +1279,9 @@
     var sc = $('dcRiskScale'); if (sc) Array.prototype.forEach.call(sc.children, function (el) { el.className = ''; });
     try { window.PPKMarket && window.PPKMarket.clearZone && window.PPKMarket.clearZone(); } catch (e) { }
     setTxt('dcCandleVal', '—'); setTxt('dcTrendVal', '—'); setTxt('dcTrendDir', '—'); setTxt('dcTrendLine', '');
+    // v136: harga live & jarak jangan tertinggal dari instrumen sebelumnya (dulu tampil 0.00)
+    setTxt('dcLive', '—'); setTxt('dcLiveAge', ''); setTxt('dcDist', '');
+    if (clearLast) lastDecision = null;   // hanya saat chart pindah instrumen
     var why = $('dcWhy'); if (why) why.innerHTML = '';
   }
   try { window.PPKDecision = { render: renderDecision, reset: resetDecision }; } catch (e) { }
@@ -1296,7 +1299,9 @@
     if (!elP) return;
     var tk = liveTick();
     var d = lastDecision;
-    if (!tk || !isFinite(tk.mid)) {
+    /* v136: isFinite(null) bernilai TRUE di JS — dulu harga tampil 0.00 saat tick belum ada
+       (mis. instrumen yang tidak punya feed tick). */
+    if (!tk || tk.mid == null || !isFinite(tk.mid)) {
       elP.textContent = '—';
       if (elA) elA.textContent = '';
       if (elD) { elD.textContent = T('menunggu tick…', 'waiting for tick…'); elD.className = 'dc-live-d warn'; }
@@ -1966,7 +1971,7 @@
     else setTimeout(function () { try { watch(); gate(); } catch (e) { } }, 0);
   }
 
-  window.PPKScanner = { mount: mount, scan: scan, analyze: analyzePair, allowed: allowed, gate: gate, decide: decide, last: function () { return lastDecision; } };
+  window.PPKScanner = { mount: mount, scan: scan, analyze: analyzePair, allowed: allowed, gate: gate, decide: decide, symbols: loadSymbols, last: function () { return lastDecision; } };
   // untuk uji otomatis: bukti bunyi benar-benar diputar (bukan hanya 'ada API audio')
   window.PPKScanFx = {
     state: function () { return { on: fx.on, tones: fx.tones || 0, hum: !!fx.hum, loops: fx.loops.length, ctx: fx.ctx ? fx.ctx.state : 'none' }; },
