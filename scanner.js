@@ -423,6 +423,14 @@
     if (p && p.status === 'LEWATI') conf = Math.max(0, conf - 20);
     d.conf = conf;
 
+    // v122: kalau belum ada zona entry, pakai SKENARIO BERSYARAT (pemicu + SL + TP) supaya
+    // kartu keputusan tetap memberi angka entry, bukan kosong.
+    d.scn = null;
+    if ((!p || !p.entry) && (res.scenarios || []).length) {
+      var pickScn = (res.scenarios || []).filter(function (x) { return x.dir === d.side; })[0] || res.scenarios[0];
+      if (pickScn) d.scn = pickScn;
+    }
+
     if (!p || !p.entry) {
       d.action = bias === 'FLAT' ? 'TUNGGU ARAH' : 'TUNGGU ZONA';
     } else if (p.status === 'VALID' && d.risk === 'LOW') d.action = 'ENTRY SEKARANG';
@@ -431,6 +439,7 @@
     else if (p.status === 'TUNGGU') d.action = 'SIAP — TUNGGU PICU';
     else d.action = 'LEWATI';
     if (lean && d.action !== 'LEWATI') d.action = T('KECENDERUNGAN ' + d.side + ' — TUNGGU PICU', 'LEAN ' + d.side + ' — WAIT FOR TRIGGER');
+    if (d.scn && d.action !== 'LEWATI') d.action = T('TUNGGU PICU ' + d.scn.dir + ' @ ' + fmtPrice(d.scn.trigger, (res.meta || {}).digits), 'WAIT FOR ' + d.scn.dir + ' TRIGGER @ ' + fmtPrice(d.scn.trigger, (res.meta || {}).digits));
     return d;
   }
 
@@ -1044,12 +1053,15 @@
 
     // level entry
     var dig = m.digits == null ? 2 : m.digits;
-    setTxt('dcEntry', p && p.entry ? fmtPrice(p.entry, dig) : '—');
-    setTxt('dcSl', p && p.sl ? fmtPrice(p.sl, dig) : '—');
-    setTxt('dcTp1', p && p.tps && p.tps[0] ? fmtPrice(p.tps[0], dig) : '—');
-    setTxt('dcTp2', p && p.tps && p.tps[2] ? fmtPrice(p.tps[2], dig) : '—');
-    setTxt('dcRr', p && p.entry ? '1:' + p.rr : '—');
-    setTxt('dcPips', p && p.riskPips != null ? Math.round(p.riskPips) + ' pip' : '—');
+    var scn = d.scn;
+    setTxt('dcEntry', p && p.entry ? fmtPrice(p.entry, dig) : scn ? fmtPrice(scn.trigger, dig) : '—');
+    setTxt('dcSl', p && p.sl ? fmtPrice(p.sl, dig) : scn ? fmtPrice(scn.sl, dig) : '—');
+    setTxt('dcTp1', p && p.tps && p.tps[0] ? fmtPrice(p.tps[0], dig) : scn ? fmtPrice(scn.tp1, dig) : '—');
+    setTxt('dcTp2', p && p.tps && p.tps[2] ? fmtPrice(p.tps[2], dig) : scn ? fmtPrice(scn.tp2, dig) : '—');
+    setTxt('dcRr', p && p.entry ? '1:' + p.rr : scn ? '1:' + scn.rr : '—');
+    setTxt('dcPips', p && p.riskPips != null ? Math.round(p.riskPips) + ' pip' : scn && scn.riskPips != null ? Math.round(scn.riskPips) + ' pip' : '—');
+    var lvlTag = $('dcLevelTag');
+    if (lvlTag) lvlTag.textContent = (p && p.entry) ? T('level zona', 'zone levels') : scn ? T('level pemicu (belum aktif)', 'trigger levels (not active yet)') : '';
 
     // dua meter: candle & garis tren (muncul bersamaan)
     setTxt('dcCandleVal', (d.candleScore || 0) + '/100');
