@@ -396,7 +396,6 @@
     cv.addEventListener('pointermove', move, { passive: false });
     cv.addEventListener('pointerup', up);
     cv.addEventListener('pointercancel', up);
-    cv.addEventListener('pointerleave', function (e) { if (pts[e.pointerId]) up(e); });
     cv.addEventListener('wheel', function (e) {
       e.preventDefault();
       if (e.shiftKey || e.altKey) zoomPrice(e.deltaY < 0 ? 1.08 : 0.93);
