@@ -284,6 +284,8 @@
   }
 
   // API kecil supaya mesin sinyal bisa melihat catatan tanpa membuka variabel internal.
+  // v139: pip per simbol dipakai modul Rem Saldo untuk mengubah jarak harga jadi pips.
+  window.PPKSymbolPip = (sym) => SYMBOL_PIP[sym] || 0.1;
   window.PPKLog = {
     reconcileCandles,
     auditClosed,
