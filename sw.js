@@ -1,4 +1,4 @@
-const CACHE = 'projectprivatekey-shell-v139';
+const CACHE = 'projectprivatekey-shell-v140';
 const SHELL = ['./', './index.html', './features.js', './views.js', './news.js', './market.js', './scanner.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
