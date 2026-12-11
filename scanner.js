@@ -836,8 +836,11 @@
       while (a && a !== document.body) { if (a.classList && a.classList.contains('hidden')) return true; a = a.parentElement; }
       return false;
     };
-    // v116: Tab Scanner → sapuan HANYA di KOTAK PINDAI (kotak kecil di atas hasil),
-    // bukan di seluruh kolom hasil — supaya tidak menimpa level/skenario.
+    // v118: sapuan/radar berjalan DI CHART LIVE (tombol otak), bukan di kotak terpisah
+    var mk = $('mkWrap');
+    if (mk && visible(mk) && !blockedBy(mk)) return { el: mk, cls: 'in-chart' };
+    // cadangan lama: kotak pindai tersendiri (kalau halaman masih punya)
+
     var box = $('scScanBox');
     if (box && !blockedBy(box)) {
       box.classList.remove('hidden');
@@ -943,7 +946,8 @@
     }
   }
   function radarEl() {
-    var box = $('scScanBox');
+    // radar menempel di wadah HUD (chart Market / kotak pindai) — bukan layar penuh
+    var box = (hudEl && hudEl.parentElement) || $('mkWrap') || $('scScanBox');
     if (!box) return null;
     var r = $('scRadar');
     if (!r) {
