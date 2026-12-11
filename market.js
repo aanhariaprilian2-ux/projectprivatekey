@@ -63,7 +63,7 @@
   function T(id, en) { return isEN() ? en : id; }
 
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
     busy: false, timer: null, mounted: false, err: ''
   };
   var reqSeq = 0;
@@ -299,12 +299,60 @@
         g.beginPath(); g.moveTo(xa, px(xa)); g.lineTo(xEnd, px(xEnd)); g.stroke();
         g.setLineDash([]);
         if (prog > 0.98) {
-          g.fillStyle = sup ? 'rgba(15,157,88,.95)' : 'rgba(217,48,37,.9)';
+          var tlbl = sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND');
           g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
-          g.fillText(sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND'), xa + 2, px(xa) + (sup ? 10 : -4));
+          var tlw = g.measureText(tlbl).width + 8;
+          var tlx = Math.max(left + 2, Math.min(right - tlw - 2, xa + 2));
+          var tly = px(xa) + (sup ? 10 : -4);
+          tly = Math.max(top + 10, Math.min(bottom - 2, tly));
+          g.fillStyle = 'rgba(255,255,255,.86)';
+          g.fillRect(tlx - 2, tly - 8, tlw, 10);
+          g.fillStyle = sup ? 'rgba(15,120,68,.98)' : 'rgba(190,40,30,.98)';
+          g.fillText(tlbl, tlx + 2, tly);
         }
         g.restore();
       });
+    }
+
+    /* v131: ZONA ENTRY hasil pindai digambar sebagai pita harga (seperti kotak OB di MT5),
+       plus garis SL tipis. Satu label gabungan supaya tidak bertumpuk dengan candle. */
+    if (state.zone && isFinite(state.zone.low) && isFinite(state.zone.high)) {
+      var zLo = Math.min(state.zone.low, state.zone.high), zHi = Math.max(state.zone.low, state.zone.high);
+      var zTop = Math.max(top - 4, Math.min(bottom + 4, y(zHi)));
+      var zBot = Math.max(top - 4, Math.min(bottom + 4, y(zLo)));
+      var zBad = state.zone.state === 'LEBAR', zWarn = state.zone.state === 'CUKUP';
+      var zCol = zBad ? '217,48,37' : zWarn ? '203,132,26' : '37,99,235';
+      g.save();
+      g.fillStyle = 'rgba(' + zCol + ',.18)';
+      g.fillRect(left, zTop, right - left, Math.max(3, zBot - zTop));
+      g.strokeStyle = 'rgba(' + zCol + ',.75)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(left, zTop); g.lineTo(right, zTop); g.moveTo(left, zBot); g.lineTo(right, zBot); g.stroke();
+      // penanda tebal di tepi kiri sebagai "dinding" zona
+      g.fillStyle = 'rgba(' + zCol + ',.9)';
+      g.fillRect(left, zTop, 2.5, Math.max(3, zBot - zTop));
+      if (isFinite(state.zone.sl)) {
+        var slY = y(state.zone.sl);
+        if (slY > top - 2 && slY < bottom + 2) {
+          g.strokeStyle = 'rgba(217,48,37,.8)'; g.lineWidth = 1.1; g.setLineDash([5, 3]);
+          g.beginPath(); g.moveTo(left, slY); g.lineTo(right, slY); g.stroke();
+          g.setLineDash([]);
+        }
+      }
+      // satu label gabungan, di atas pita (atau di bawah kalau tidak ada ruang)
+      var zLbl = T('ZONA ', 'ZONE ') + fmt(zLo, digits) + '–' + fmt(zHi, digits)
+        + (isFinite(state.zone.sl) ? ' · SL ' + fmt(state.zone.sl, digits) : '');
+      g.font = '800 7.5px ui-monospace,monospace';
+      var zw = g.measureText(zLbl).width + 10, zh = 12;
+      var zx2 = left + 3;
+      var zy2 = zBot + 3;                                 // label di bawah pita (tidak menimpa garis SL)
+      if (zy2 + zh > bottom - 1) zy2 = zTop - zh - 3;
+      if (zy2 < top) zy2 = Math.max(top, Math.min(bottom - zh, zBot - zh - 3));
+      g.fillStyle = 'rgba(' + zCol + ',.94)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(zx2, zy2, zw, zh, 4); g.fill(); }
+      else g.fillRect(zx2, zy2, zw, zh);
+      g.fillStyle = '#fff'; g.textAlign = 'left';
+      g.fillText(zLbl, zx2 + 5, zy2 + 8.6);
+      g.restore();
     }
 
     // garis harga terakhir + label  (v130: = harga tick live, dijepit di dalam chart)
@@ -719,10 +767,19 @@
       return state.trends.length;
     },
     clearTrendlines: function () { state.trends = []; state.trendProg = 1; draw(); },
+    setZone: function (z) {
+      state.zone = (z && isFinite(z.low) && isFinite(z.high) && z.high > z.low)
+        ? { low: +z.low, high: +z.high, sl: isFinite(z.sl) ? +z.sl : null, state: z.state || 'VALID' }
+        : null;
+      draw();
+      return !!state.zone;
+    },
+    clearZone: function () { state.zone = null; draw(); },
     state: function () {
       return {
         sym: state.sym, tf: state.tf, bars: state.bars.length,
-        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length, scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
+        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length,
+        zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null, scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
       };
     },
     TIMEFRAMES: TFS.map(function (t) { return t.id; }),
