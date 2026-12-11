@@ -496,13 +496,39 @@
       var tx = function (t) { return left + step * ((t - t00) / dtv + 0.5); };
       var prog = Math.max(0, Math.min(1, state.trendProg));
       var takenX = [ly];                                  // hindari label harga & label lain
-      state.trends.forEach(function (L) {
+      /* v136: candle BARU yang menutup setelah pemindaian bisa menyentuh garis sedikit.
+         Garis digeser keluar seperlunya (maks 1,2% tinggi jendela) supaya tetap tidak menembus
+         candle — tanpa mengubah kemiringannya. Geseran besar = struktur berubah, garis dibiarkan. */
+      var padRange = (pb.hi - pb.lo) * 0.012;
+      var nudge = function (L) {
+        if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return L;
+        var kk = (L.p2 - L.p1) / (L.t2 - L.t1);
+        var sup2 = L.kind === 'support', worst = 0, firstBrk = null;
+        for (var c2 = 0; c2 < state.bars.length - 1; c2++) {
+          var bb2 = state.bars[c2];
+          if (bb2.time < L.t1) continue;
+          var lv = L.p1 + kk * (bb2.time - L.t1);
+          var gp = sup2 ? bb2.low - lv : lv - bb2.high;
+          if (gp < 0) { if (firstBrk == null) firstBrk = bb2.time; if (gp < worst) worst = gp; }
+        }
+        if (firstBrk == null) return L;
+        if (-worst <= padRange) {
+          var d2 = worst * 1.12;
+          return { kind: L.kind, t1: L.t1, p1: L.p1 + d2, t2: L.t2, p2: L.p2 + d2, tf: L.tf, approx: L.approx, nudged: true };
+        }
+        /* candle benar-benar menembus garis (bukan sekadar gesekan) → garis berhenti di titik
+           tembusnya. Tidak ada candle yang "ditembus" garis, dan member melihat garisnya patah. */
+        return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: L.approx, cutT: firstBrk };
+      };
+      state.drawnTrends = state.trends.map(nudge);
+      (state.drawnTrends || []).forEach(function (L) {
         if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return;
         var k = (L.p2 - L.p1) / (L.t2 - L.t1);              // harga per milidetik
         var priceAtX = function (x) { var t = t00 + ((x - left) / step - 0.5) * dtv; return L.p2 + k * (t - L.t2); };
         var sup = L.kind === 'support';
         var xa = Math.max(left + 1, Math.min(right, tx(L.t1)));
         var xEnd = xa + (right - xa) * prog;
+        if (L.cutT && isFinite(L.cutT)) xEnd = Math.min(xEnd, Math.max(xa + 2, tx(L.cutT) - 2));
         // v133: potong garis tepat di tepi area harga — label nempel di ujung yang benar-benar terlihat
         var yA = y(priceAtX(xa)), yB = y(priceAtX(xEnd));
         var xClip = xEnd;
@@ -1345,6 +1371,7 @@
     },
     setTrendlines: function (list) {
       state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
+      state.drawnTrends = null;
       state.trendProg = 0;
       var t0 = Date.now(), dur = 900;
       (function step() {
@@ -1371,7 +1398,9 @@
         meta: state.meta ? { name: state.meta.name, type: state.meta.type, digits: state.meta.digits } : null,
         offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length,
         zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null,
-        trendLines: (state.trends || []).map(function (L) { return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: !!L.approx }; }), scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
+        trendLines: ((state.drawnTrends && state.drawnTrends.length ? state.drawnTrends : state.trends) || []).map(function (L) {
+          return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: !!L.approx, cutT: L.cutT || null, nudged: !!L.nudged };
+        }), scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
       };
     },
     bars: function () { return state.bars; },
