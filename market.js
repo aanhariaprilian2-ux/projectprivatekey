@@ -62,9 +62,28 @@
   function isEN() { try { return localStorage.getItem('ppk-locale') === 'en'; } catch (e) { return false; } }
   function T(id, en) { return isEN() ? en : id; }
 
+  /* ---------- v135: INDIKATOR ----------
+     Pilihan indikator disimpan di perangkat (localStorage) supaya tidak hilang saat app ditutup.
+     Semua perhitungan memakai deret yang sama dengan yang digambar (termasuk candle live),
+     jadi angka legenda = angka di layar. */
+  var IND_KEY = 'ppk.chart.ind.v1';
+  var IND_DEFS = [
+    { k: 'ema', label: 'EMA 20/50' },
+    { k: 'bb', label: 'BB 20·2' },
+    { k: 'rsi', label: 'RSI 14' },
+    { k: 'macd', label: 'MACD' }
+  ];
+  function loadInd() {
+    var out = { ema: false, bb: false, rsi: false, macd: false };
+    try {
+      var raw = localStorage.getItem(IND_KEY);
+      if (raw) { var o = JSON.parse(raw) || {}; IND_DEFS.forEach(function (d) { out[d.k] = !!o[d.k]; }); }
+    } catch (e) { }
+    return out;
+  }
   var state = {
     sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
-    busy: false, timer: null, mounted: false, err: ''
+    busy: false, timer: null, mounted: false, err: '', ind: loadInd()
   };
   var reqSeq = 0;
   var cache = {};
@@ -163,6 +182,80 @@
     return { hi: mid + half * 1.06, lo: mid - half * 1.06, mid: mid };
   }
 
+  /* ---------- v135: hitung indikator (EMA, Bollinger, RSI Wilder, MACD) ---------- */
+  function closes(bars) { return bars.map(function (b) { return b.close; }); }
+  function emaVec(vals, n) {
+    var out = [], k = 2 / (n + 1), prev = null, sum = 0;
+    for (var i = 0; i < vals.length; i++) {
+      if (prev === null) {
+        sum += vals[i];
+        if (i === n - 1) { prev = sum / n; out[i] = prev; } else out[i] = null;
+      } else { prev = vals[i] * k + prev * (1 - k); out[i] = prev; }
+    }
+    return out;
+  }
+  function bollVec(vals, n, mult) {
+    var up = [], mid = [], lo = [], from = -1;
+    for (var i = n - 1; i < vals.length; i++) {
+      var sum = 0, j;
+      for (j = i - n + 1; j <= i; j++) sum += vals[j];
+      var m = sum / n, v = 0;
+      for (j = i - n + 1; j <= i; j++) v += (vals[j] - m) * (vals[j] - m);
+      var sd = Math.sqrt(v / n);
+      up[i] = m + mult * sd; mid[i] = m; lo[i] = m - mult * sd;
+      if (from < 0) from = i;
+    }
+    return { up: up, mid: mid, lo: lo, from: from };
+  }
+  function rsiVec(vals, n) {
+    var out = [], gain = 0, loss = 0, i;
+    for (i = 0; i < vals.length; i++) out[i] = null;
+    if (vals.length <= n) return out;
+    for (i = 1; i <= n; i++) {
+      var d = vals[i] - vals[i - 1];
+      if (d >= 0) gain += d; else loss -= d;
+    }
+    gain /= n; loss /= n;
+    out[n] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+    for (i = n + 1; i < vals.length; i++) {
+      var dd = vals[i] - vals[i - 1];
+      gain = (gain * (n - 1) + (dd > 0 ? dd : 0)) / n;
+      loss = (loss * (n - 1) + (dd < 0 ? -dd : 0)) / n;
+      out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
+    }
+    return out;
+  }
+  function macdVec(vals) {
+    var e12 = emaVec(vals, 12), e26 = emaVec(vals, 26), dif = [], i;
+    for (i = 0; i < vals.length; i++) dif[i] = (e12[i] == null || e26[i] == null) ? null : e12[i] - e26[i];
+    var valid = dif.filter(function (x) { return x != null; });
+    var deaValid = emaVec(valid, 9), dea = [], p = 0;
+    for (i = 0; i < dif.length; i++) dea[i] = dif[i] == null ? null : (deaValid[p++] == null ? null : deaValid[p - 1]);
+    var hist = [];
+    for (i = 0; i < dif.length; i++) hist[i] = (dif[i] == null || dea[i] == null) ? null : dif[i] - dea[i];
+    return { dif: dif, dea: dea, hist: hist };
+  }
+  function indSeries(bars) {
+    if (!bars || !bars.length) return null;
+    var c = closes(bars);
+    return {
+      c: c,
+      e20: emaVec(c, 20), e50: emaVec(c, 50),
+      bb: bollVec(c, 20, 2),
+      rsi: rsiVec(c, 14),
+      macd: macdVec(c)
+    };
+  }
+  function indLast(IND) {
+    if (!IND || !IND.c.length) return null;
+    var i = IND.c.length - 1, r2 = function (v) { return v == null || !isFinite(v) ? null : Math.round(v * 10000) / 10000; };
+    return {
+      ema20: r2(IND.e20[i]), ema50: r2(IND.e50[i]),
+      bbUp: r2(IND.bb.up[i]), bbMid: r2(IND.bb.mid[i]), bbLo: r2(IND.bb.lo[i]),
+      rsi: r2(IND.rsi[i]), dif: r2(IND.macd.dif[i]), dea: r2(IND.macd.dea[i]), hist: r2(IND.macd.hist[i])
+    };
+  }
+
   /* ---------- gambar ---------- */
   function draw() {
     var cv = $('mktChart');
@@ -178,7 +271,17 @@
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
 
-    var left = 6, right = W - PAD_R, top = 12, bottom = H - 20;
+    var left = 6, right = W - PAD_R, top = 12, axisY = H - 20;
+    /* v135: panel indikator di bawah chart (RSI / MACD). Area harga menyusut, tidak menimpa
+       candle atau label harga. Kalau layar terlalu pendek, hanya satu panel yang dipakai. */
+    var subs = [];
+    if (state.ind.rsi) subs.push({ k: 'rsi', h: 38 });
+    if (state.ind.macd) subs.push({ k: 'macd', h: 38 });
+    var subGap = 6;
+    var subTotal = 0;
+    subs.forEach(function (p2) { subTotal += p2.h + subGap; });
+    if (subTotal && (axisY - subTotal - top) < 120) { subs = subs.slice(0, 1); subTotal = subs.length ? subs[0].h + subGap : 0; }
+    var bottom = axisY - subTotal;
     var bars = state.bars;
     if (!bars.length) {
       g.fillStyle = 'rgba(107,127,153,.85)';
@@ -228,6 +331,50 @@
       }
       g.restore();
     });
+
+    /* ---------- v135: indikator di atas candle (EMA 20/50 + Bollinger) ---------- */
+    var IND = null;
+    if (state.ind.ema || state.ind.bb || state.ind.rsi || state.ind.macd) IND = indSeries(src);
+    if (IND) {
+      var ix = function (gi) { return left + step * (gi - r.start + 0.5); };
+      var first = Math.max(r.start, 0);
+      g.save();
+      g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
+      var lineVec = function (vec, color, width, dash, from) {
+        g.strokeStyle = color; g.lineWidth = width || 1.4; g.setLineDash(dash || []);
+        g.beginPath();
+        var started = false;
+        for (var i = from != null ? Math.max(first, from) : first; i < r.end; i++) {
+          var v = vec[i];
+          if (v == null || !isFinite(v)) { started = false; continue; }
+          var X = ix(i), Y = y(v);
+          if (!started) { g.moveTo(X, Y); started = true; } else g.lineTo(X, Y);
+        }
+        g.stroke(); g.setLineDash([]);
+      };
+      if (state.ind.bb && IND.bb && IND.bb.from >= 0) {
+        var bf = Math.max(first, IND.bb.from), ok = false, i2;
+        g.fillStyle = 'rgba(99,102,241,.07)';
+        g.beginPath();
+        for (i2 = bf; i2 < r.end; i2++) {
+          var u = IND.bb.up[i2]; if (u == null) continue;
+          var X2 = ix(i2), Y2 = y(u); if (!ok) { g.moveTo(X2, Y2); ok = true; } else g.lineTo(X2, Y2);
+        }
+        for (i2 = r.end - 1; i2 >= bf; i2--) {
+          var l2 = IND.bb.lo[i2]; if (l2 == null) continue;
+          g.lineTo(ix(i2), y(l2));
+        }
+        g.closePath(); g.fill();
+        lineVec(IND.bb.up, 'rgba(99,102,241,.55)', 1, [3, 3], IND.bb.from);
+        lineVec(IND.bb.lo, 'rgba(99,102,241,.55)', 1, [3, 3], IND.bb.from);
+        lineVec(IND.bb.mid, 'rgba(99,102,241,.32)', 1, [1, 2], IND.bb.from);
+      }
+      if (state.ind.ema) {
+        lineVec(IND.e50, 'rgba(37,99,235,.75)', 1.6, []);
+        lineVec(IND.e20, 'rgba(245,158,11,.9)', 1.6, []);
+      }
+      g.restore();
+    }
 
     // v124: SCAN CANDLE — penanda berjalan mengikuti CANDLE satu per satu (bukan garis layar)
     if (state.scan && state.scan.on) {
@@ -406,10 +553,15 @@
     var tag = fmt(last, digits);
     g.font = '800 9px ui-monospace,monospace';
     var tw = g.measureText(tag).width + 10;
+    /* v135: kalau harga terakhir berada di puncak jendela, labelnya bisa menimpa tombol
+       toolbar (Live / PINDAI). Label ditahan di bawah baris tombol, garis putus-putusnya
+       tetap di harga asli. */
+    var tagY = Math.max(ly, top + 34);
     g.fillStyle = chg >= 0 ? '#0f9d58' : '#d93025';
-    g.fillRect(W - tw - 2, ly - 8, tw, 16);
+    g.fillRect(W - tw - 2, tagY - 8, tw, 16);
+    if (tagY !== ly) { g.strokeStyle = chg >= 0 ? 'rgba(15,157,88,.5)' : 'rgba(217,48,37,.5)'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(W - tw - 2, tagY + 8); g.lineTo(W - tw - 2, ly); g.stroke(); g.setLineDash([]); }
     g.fillStyle = '#fff'; g.textAlign = 'center';
-    g.fillText(tag, W - tw / 2 - 2, ly + 3);
+    g.fillText(tag, W - tw / 2 - 2, tagY + 3);
 
     // label waktu
     g.textAlign = 'left'; g.fillStyle = 'rgba(107,127,153,0.9)'; g.font = '700 8px ui-monospace,monospace';
@@ -421,6 +573,79 @@
       g.textAlign = idx === 0 ? 'left' : idx === view.length - 1 ? 'right' : 'center';
       g.fillText(lbl, idx === 0 ? left + 1 : idx === view.length - 1 ? right : x, H - 6);
     });
+
+    /* ---------- v135: panel indikator di bawah harga (RSI / MACD) ---------- */
+    if (subs.length && IND) {
+      var ix2 = function (gi) { return left + step * (gi - r.start + 0.5); };
+      var pBot = axisY;
+      subs.forEach(function (p2) {
+        var pTop = pBot - p2.h;
+        g.save();
+        g.beginPath(); g.rect(left, pTop, right - left, pBot - pTop); g.clip();
+        // latar panel
+        g.fillStyle = 'rgba(13,99,201,.03)';
+        g.fillRect(left, pTop, right - left, pBot - pTop);
+        var val = function (v) { return v == null || !isFinite(v) ? null : v; };
+        if (p2.k === 'rsi') {
+          var mapR = function (v) { return pBot - (Math.max(0, Math.min(100, v)) / 100) * (pBot - pTop); };
+          // pita 30–70
+          g.fillStyle = 'rgba(8,145,178,.07)';
+          g.fillRect(left, mapR(70), right - left, mapR(30) - mapR(70));
+          g.strokeStyle = 'rgba(8,145,178,.35)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+          [30, 50, 70].forEach(function (lv) {
+            g.beginPath(); g.moveTo(left, mapR(lv)); g.lineTo(right, mapR(lv)); g.stroke();
+          });
+          g.setLineDash([]);
+          g.strokeStyle = 'rgba(8,145,178,.95)'; g.lineWidth = 1.5;
+          g.beginPath(); var st2 = false;
+          for (var i3 = first; i3 < r.end; i3++) {
+            var v3 = val(IND.rsi[i3]); if (v3 == null) { st2 = false; continue; }
+            var X3 = ix2(i3), Y3 = mapR(v3);
+            if (!st2) { g.moveTo(X3, Y3); st2 = true; } else g.lineTo(X3, Y3);
+          }
+          g.stroke();
+          g.font = '700 7px ui-monospace,monospace'; g.fillStyle = 'rgba(8,145,178,.9)'; g.textAlign = 'left';
+          var rv = val(IND.rsi[r.end - 1]);
+          g.fillText('RSI 14 ' + (rv == null ? '—' : rv.toFixed(1)) + ' · zona 30/70', left + 3, pTop + 8);
+        } else {
+          var lo4 = Infinity, hi4 = -Infinity;
+          for (var i4 = Math.max(first, 26); i4 < r.end; i4++) {
+            [IND.macd.dif[i4], IND.macd.dea[i4], IND.macd.hist[i4]].forEach(function (v) {
+              if (v != null && isFinite(v)) { if (v < lo4) lo4 = v; if (v > hi4) hi4 = v; }
+            });
+          }
+          if (!isFinite(lo4) ) { lo4 = 0; hi4 = 0; }
+          if (hi4 <= lo4) { hi4 = lo4 + 1; lo4 -= 1; }
+          var pad4 = (hi4 - lo4) * 0.12; lo4 -= pad4; hi4 += pad4;
+          var mapM = function (v) { return pBot - (v - lo4) / (hi4 - lo4) * (pBot - pTop); };
+          g.strokeStyle = 'rgba(107,127,153,.35)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+          g.beginPath(); g.moveTo(left, mapM(0)); g.lineTo(right, mapM(0)); g.stroke(); g.setLineDash([]);
+          var bw2 = Math.max(1, Math.min(4, step * 0.5)), zero = mapM(0);
+          for (var i5 = first; i5 < r.end; i5++) {
+            var hv = val(IND.macd.hist[i5]); if (hv == null) continue;
+            var X5 = ix2(i5), Y5 = mapM(hv);
+            g.fillStyle = hv >= 0 ? 'rgba(15,157,88,.55)' : 'rgba(217,48,37,.5)';
+            g.fillRect(X5 - bw2 / 2, Math.min(Y5, zero), bw2, Math.max(1, Math.abs(Y5 - zero)));
+          }
+          var strokeM = function (vec, color) {
+            g.strokeStyle = color; g.lineWidth = 1.3; g.beginPath(); var s5 = false;
+            for (var i6 = first; i6 < r.end; i6++) {
+              var v6 = val(vec[i6]); if (v6 == null) { s5 = false; continue; }
+              var X6 = ix2(i6), Y6 = mapM(v6);
+              if (!s5) { g.moveTo(X6, Y6); s5 = true; } else g.lineTo(X6, Y6);
+            }
+            g.stroke();
+          };
+          strokeM(IND.macd.dif, 'rgba(37,99,235,.9)');
+          strokeM(IND.macd.dea, 'rgba(245,158,11,.85)');
+          g.font = '700 7px ui-monospace,monospace'; g.fillStyle = 'rgba(37,99,235,.9)'; g.textAlign = 'left';
+          var dv = val(IND.macd.dif[r.end - 1]), sv2 = val(IND.macd.dea[r.end - 1]);
+          g.fillText('MACD ' + (dv == null ? '—' : dv.toFixed(2)) + ' · signal ' + (sv2 == null ? '—' : sv2.toFixed(2)), left + 3, pTop + 8);
+        }
+        g.restore();
+        pBot = pTop - subGap;
+      });
+    }
 
     paintHead(last, chg);
   }
@@ -547,6 +772,24 @@
     }
     if (s) s.textContent = symOf(state.sym).label;
     if (t) t.textContent = state.tf;
+    var im = $('mkIndMeta');
+    if (im) {
+      var any = state.ind.ema || state.ind.bb || state.ind.rsi || state.ind.macd;
+      if (!any) im.textContent = '';
+      else {
+        var series0 = series();
+        var vals0 = indLast(indSeries(series0));
+        var bits = [];
+        if (state.ind.ema && vals0) {
+          if (vals0.ema20 != null) bits.push('EMA20 ' + fmt(vals0.ema20, digitsOf()));
+          if (vals0.ema50 != null) bits.push('EMA50 ' + fmt(vals0.ema50, digitsOf()));
+        }
+        if (state.ind.bb && vals0 && vals0.bbUp != null) bits.push('BB ' + fmt(vals0.bbLo, digitsOf()) + '–' + fmt(vals0.bbUp, digitsOf()));
+        if (state.ind.rsi && vals0 && vals0.rsi != null) bits.push('RSI ' + vals0.rsi.toFixed(1));
+        if (state.ind.macd && vals0 && vals0.dif != null) bits.push('MACD ' + vals0.dif.toFixed(2) + ' / ' + (vals0.dea == null ? '—' : vals0.dea.toFixed(2)));
+        im.textContent = bits.join(' · ');
+      }
+    }
     if (m) {
       var tfx = tfOf(state.tf);
       var head = bars.length
@@ -579,6 +822,28 @@
     state.zoom = (id === 'M1' || id === 'M3') ? 90 : 70;
     paintChips();
     load(true);
+  }
+  function paintInds() {
+    var row = $('mkInds');
+    if (!row) return;
+    row.innerHTML = IND_DEFS.map(function (d) {
+      var on = !!state.ind[d.k];
+      return '<button type="button" class="mk-ind' + (on ? ' active' : '') + '" data-ind="' + d.k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + T(d.label, d.label) + '</button>';
+    }).join('');
+    row.querySelectorAll('[data-ind]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-ind');
+        setIndicator(k, !state.ind[k]);
+      });
+    });
+  }
+  function setIndicator(k, on) {
+    if (!state.ind.hasOwnProperty(k)) return false;
+    state.ind[k] = !!on;
+    try { localStorage.setItem(IND_KEY, JSON.stringify(state.ind)); } catch (e) { }
+    paintInds();
+    draw();
+    return state.ind[k];
   }
   function paintChips() {
     document.querySelectorAll('#mkSyms [data-sym]').forEach(function (b) {
@@ -732,6 +997,7 @@
         b.addEventListener('click', function () { setTf(b.getAttribute('data-mtf')); });
       });
     }
+    paintInds();
     bindChart();
     startTick();
     paintChips();
@@ -752,6 +1018,14 @@
     setSymbol: setSym,
     setTf: setTf,
     zoomTime: function (f) { zoomTime(f); },
+    setIndicator: setIndicator,
+    indicators: function () {
+      var src = series();
+      var IND = src.length ? indSeries(src) : null;
+      var v = IND ? indLast(IND) : null;
+      return { on: { ema: !!state.ind.ema, bb: !!state.ind.bb, rsi: !!state.ind.rsi, macd: !!state.ind.macd },
+        bars: src.length, values: v };
+    },
     zoomPrice: function (f) { zoomPrice(f); },
     scanHere: function () { startScan(); },
     candleScanStart: function (ms) {
