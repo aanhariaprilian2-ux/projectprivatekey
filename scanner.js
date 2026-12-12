@@ -1051,6 +1051,80 @@
     var cls = status === 'VALID' ? 'sc-ok' : status === 'TUNGGU' ? 'sc-wait' : 'sc-skip';
     return '<span class="sc-badge ' + cls + '">' + status + '</span>';
   }
+  /* ---------- v145: info langganan (rekening admin) ----------
+     Diminta Bang: saat member membuka scanner / menu VVIP, layar langsung
+     menampilkan paket 1 bulan $10 + nomor rekening supaya tidak perlu tanya dulu.
+     Angka rekening diambil dari data yang diberikan Bang — bukan karangan. */
+  var PAY = { months: 1, usd: 10, bank: 'CIMB Niaga', no: '707781725300', name: 'AAN HARI APRILIAN' };
+  function payBoxHTML() {
+    return '<div class="vvip-pay">' +
+      '<div class="vvip-pay-head">' + T('PAKET VVIP', 'VVIP PLAN') + ' · ' + PAY.months + ' ' + T('BULAN', 'MONTH') +
+      ' <b>$' + PAY.usd + '</b></div>' +
+      '<div class="vvip-pay-row"><span>' + T('Bank', 'Bank') + '</span><b>' + esc(PAY.bank) + '</b></div>' +
+      '<div class="vvip-pay-row"><span>' + T('No. rekening', 'Account no.') + '</span><b class="vvip-pay-no">' + esc(PAY.no) + '</b></div>' +
+      '<div class="vvip-pay-row"><span>' + T('Atas nama', 'Account name') + '</span><b>' + esc(PAY.name) + '</b></div>' +
+      '<div class="vvip-pay-act"><button class="mini-secondary" type="button" data-copy="' + esc(PAY.no) + '">' +
+      T('Salin nomor rekening', 'Copy account number') + '</button>' +
+      '<button class="mini-primary" type="button" data-vvip-wa="1">' + T('Kirim bukti ke admin', 'Send proof to admin') + '</button></div>' +
+      '<small>' + T('Sudah transfer? Kirim bukti lewat WhatsApp. Paket diaktifkan manual oleh admin setelah bukti dicek — aplikasi ini tidak memotong uang otomatis dan tidak menjanjikan profit.',
+        'Transferred already? Send the proof on WhatsApp. The admin activates the plan manually after checking it — this app never charges you automatically and promises no profit.') + '</small>' +
+      '</div>';
+  }
+  window.PPKVvipPayHTML = payBoxHTML;
+  window.PPKVvipPayBind = bindPayBox;
+  window.PPKVvipPayFill = function (slotId) {
+    var slot = document.getElementById(slotId || 'vvipPaySlot');
+    if (!slot) return false;
+    if (!slot.dataset.filled) { slot.innerHTML = payBoxHTML(); slot.dataset.filled = '1'; }
+    bindPayBox(slot);
+    return true;
+  };
+  function waLink(txt) {
+    var num = '';
+    try { num = (window.PPK_CONFIG && window.PPK_CONFIG.adminWhatsapp) || ''; } catch (e) { }
+    if (!num) { try { num = (window.adminWhatsapp) || ''; } catch (e) { } }
+    num = String(num).replace(/\D/g, '');
+    if (!num) return '';
+    return 'https://wa.me/' + num + '?text=' + encodeURIComponent(txt || T('Halo admin, saya mau langganan VVIP 1 bulan ($10).', 'Hi admin, I want the 1-month VVIP plan ($10).'));
+  }
+  function bindPayBox(root) {
+    if (!root) return;
+    var cp = root.querySelector('[data-copy]');
+    if (cp && !cp.dataset.bound) {
+      cp.dataset.bound = '1';
+      cp.addEventListener('click', function () {
+        var no = cp.getAttribute('data-copy') || PAY.no;
+        var done = function () {
+          var old = cp.textContent;
+          cp.textContent = T('Tersalin ✓', 'Copied ✓');
+          setTimeout(function () { cp.textContent = old; }, 1600);
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(no).then(done)['catch'](fallback); }
+          else fallback();
+        } catch (e) { fallback(); }
+        function fallback() {
+          try {
+            var ta = document.createElement('textarea'); ta.value = no; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); done();
+          } catch (e) { }
+        }
+      });
+    }
+    var wa = root.querySelector('[data-vvip-wa]');
+    if (wa && !wa.dataset.bound) {
+      wa.dataset.bound = '1';
+      wa.addEventListener('click', function () {
+        var link = waLink(T('Halo admin, saya sudah transfer VVIP 1 bulan ($10). Ini bukti transfernya:', 'Hi admin, I have paid for the 1-month VVIP ($10). Here is the proof:'));
+        if (link) window.open(link, '_blank', 'noopener');
+        else {
+          var item = document.querySelector('#acctMenu [data-menu="vvip"]');
+          if (item) item.click();
+        }
+      });
+    }
+  }
+
   function renderTeaser() {
     var lock = $('scanLock'), body = $('scanBody');
     if (body) body.classList.add('hidden');
@@ -1071,6 +1145,7 @@
       '<ul>' + bullets.map(function (b) {
         return '<li><i>' + b[0] + '</i><span><b>' + esc(b[1]) + '</b><br>' + esc(b[2]) + '</span></li>';
       }).join('') + '</ul>' +
+      payBoxHTML() +
       '<div class="sc-tease-cta">' +
       '<button class="mini-primary" type="button" id="scanTeaseAsk">' + T('Langganan VVIP', 'Get VVIP') + '</button>' +
       '<button class="mini-secondary" type="button" id="scanTeaseBack">' + T('Kembali', 'Back') + '</button>' +
@@ -1078,6 +1153,7 @@
       '<small>' + T('Status akun Bang sekarang: ', 'Your current account status: ') + '<b>' + esc(planLabel()) + '</b>. ' +
       T('Minta admin mengaktifkan paket VVIP untuk akun ini, lalu buka ulang tab Scanner.', 'Ask the admin to enable VVIP for this account, then reopen the Scanner tab.') + '</small>';
 
+    bindPayBox(lock);
     var ask = $('scanTeaseAsk');
     if (ask) ask.onclick = function () {
       var item = document.querySelector('#acctMenu [data-menu="vvip"]');
