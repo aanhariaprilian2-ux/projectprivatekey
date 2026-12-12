@@ -30,9 +30,9 @@
 
   var S = {
     sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 110,
-    ind: { ema: true, vwap: true, heat: true, cvd: true, vol: true },
+    ind: { ema: true, vwap: true, heat: true, cvd: true, vol: true, foot: true },
     loading: false, err: '', mounted: false, raf: 0,
-    real: null,            /* data asli Binance untuk BTC: {vol:{t:v}, delta:{t:d}, depth:[]} */
+    real: null,            /* data asli bursa untuk BTC: {vol, delta, bids, asks, trades} */
     realAt: 0, realErr: '',
     cross: null, gateOn: null
   };
@@ -66,11 +66,67 @@
     } catch (e) { }
     return h;
   }
+  /* ---------- candle BURSA untuk BTCUSD ----------
+     Feed aplikasi (ScoreCM) beku saat pasar tutup, sementara BTC jalan 24 jam.
+     Kalau dibiarkan, order book & transaksi bursa tidak pernah sejajar dengan candle.
+     Jadi khusus BTC: candle diambil dari bursa (OKX → Coinbase → Kraken).
+     Chart ini chart tampilan; sinyal otomatis tetap memakai feed resmi aplikasi. */
+  var BAR_TRIES = [
+    { id: 'OKX', url: function (tf) { return 'https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=' + (OKX_BAR[S.tf] || '5m') + '&limit=300'; },
+      parse: function (j) {
+        return (j.data || []).map(function (k) {
+          return { time: +k[0], open: +k[1], high: +k[2], low: +k[3], close: +k[4], isOpen: k[8] === '0' };
+        }).reverse();
+      } },
+    { id: 'Coinbase', url: function (tf) { return 'https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=' + (CB_SEC[S.tf] || 300); },
+      parse: function (arr) {
+        return (arr || []).map(function (k) {
+          return { time: k[0] * 1000, low: +k[1], high: +k[2], open: +k[3], close: +k[4], isOpen: false };
+        }).reverse();
+      } },
+    { id: 'Kraken', url: function () { return 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=' + (KRAKEN_MIN[S.tf] || 5); },
+      parse: function (j) {
+        var r = (j.result || {}).XXBTZUSD || [];
+        return r.map(function (k) {
+          return { time: k[0] * 1000, open: +k[1], high: +k[2], low: +k[3], close: +k[4], isOpen: false };
+        });
+      } }
+  ];
+  var KRAKEN_MIN = { M5: 5, M15: 15, M30: 30, H1: 60, H4: 240, D1: 1440 };
+
+  function loadExchangeBars() {
+    return tryEach(BAR_TRIES, function (p) {
+      return fetch(p.url(S.tf), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        var arr = p.parse(j).filter(function (b) {
+          return isFinite(b.time) && [b.open, b.high, b.low, b.close].every(isFinite) && b.high >= b.low;
+        });
+        if (arr.length < 20) throw new Error('kurang');
+        S.bars = arr;
+        S.barsSrc = p.id;
+      });
+    }).catch(function () { S.barsSrc = ''; });
+  }
+
   function loadBars() {
     var url = fnUrl();
     if (!url) { S.err = T('Konfigurasi server tidak ada', 'Server config missing'); draw(); return Promise.resolve(); }
     S.loading = true; S.err = ''; paintStatus();
     var d = symDef(S.sym);
+    if (d.binance) {
+      /* BTC: coba candle bursa dulu supaya sejajar dengan order book & transaksi */
+      return loadExchangeBars().then(function () {
+        S.loading = false;
+        if (S.barsSrc && S.bars.length) { draw(); paintStatus(); return loadReal(); }
+        return fetchFeed(url, d);
+      });
+    }
+    return fetchFeed(url, d);
+  }
+
+  function fetchFeed(url, d) {
     return fetch(url + '?symbol=' + encodeURIComponent(d.id) + '&interval=' + encodeURIComponent(tfDef(S.tf).base) + '&limit=400',
       { headers: authHeaders(), cache: 'no-store' })
       .then(function (r) {
@@ -83,6 +139,7 @@
         S.bars = (j.bars || []).map(function (b) {
           return { time: Date.parse(b.openTime), open: +b.open, high: +b.high, low: +b.low, close: +b.close, isOpen: !!b.isOpen };
         }).filter(function (b) { return isFinite(b.time) && [b.open, b.high, b.low, b.close].every(isFinite); });
+        S.barsSrc = '';   /* candle dari feed aplikasi */
         S.loading = false;
         if (!S.bars.length) S.err = T('Belum ada candle', 'No candles yet');
         draw(); paintStatus();
@@ -118,6 +175,66 @@
       return fn(it).catch(function () { return next(); });
     }
     return next();
+  }
+
+  /* ---------- transaksi asli (untuk footprint) — khusus BTCUSD ----------
+     Sumber: OKX → Coinbase → Kraken (yang menjawab duluan dipakai).
+     Yang didapat hanya transaksi TERAKHIR dari bursa, jadi footprint hanya
+     tergambar di kolom-kolom terakhir. Itu batas nyata, bukan bug. */
+  var TRADE_TRIES = [
+    { id: 'OKX', url: function () { return 'https://www.okx.com/api/v5/market/history-trades?instId=BTC-USDT&limit=500'; },
+      parse: function (j) {
+        return (j.data || []).map(function (t) {
+          return { t: +t.ts, p: +t.px, q: +t.sz, side: t.side === 'buy' ? 'buy' : 'sell' };
+        });
+      } },
+    { id: 'Coinbase', url: function () { return 'https://api.exchange.coinbase.com/products/BTC-USD/trades'; },
+      parse: function (j) {
+        return (j || []).map(function (t) {
+          return { t: Date.parse(t.time), p: +t.price, q: +t.size, side: t.side === 'buy' ? 'buy' : 'sell' };
+        });
+      } },
+    { id: 'Kraken', url: function () { return 'https://api.kraken.com/0/public/Trades?pair=XBTUSD&count=500'; },
+      parse: function (j) {
+        var r = (j.result || {}).XXBTZUSD || [];
+        return r.map(function (t) {
+          return { t: Math.round(+t[2] * 1000), p: +t[0], q: +t[1], side: t[3] === 'b' ? 'buy' : 'sell' };
+        });
+      } }
+  ];
+
+  function loadTrades() {
+    var d = symDef(S.sym);
+    if (!d.binance) return Promise.resolve();
+    /* ambil DARI BEBERAPA BURSA sekaligus lalu gabung — satu bursa biasanya hanya
+       memberi 300–1000 transaksi terakhir, kurang untuk mengisi sel footprint. */
+    var tried = [];
+    var jobs = TRADE_TRIES.map(function (p) {
+      return fetch(p.url(), { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      }).then(function (j) {
+        var arr = p.parse(j).filter(function (x) { return isFinite(x.t) && isFinite(x.p) && isFinite(x.q) && x.q > 0; });
+        if (!arr.length) throw new Error('kosong');
+        tried.push(p.id);
+        return arr;
+      }).catch(function () { return []; });
+    });
+    return Promise.all(jobs).then(function (lists) {
+      var all = [], seen = {};
+      lists.forEach(function (arr) {
+        arr.forEach(function (x) {
+          var k = x.t + '|' + x.p + '|' + x.q;
+          if (seen[k]) return;
+          seen[k] = 1; all.push(x);
+        });
+      });
+      if (!all.length) { S.trades = null; S.tradeSrc = ''; return; }
+      all.sort(function (a, b) { return a.t - b.t; });
+      S.trades = all.slice(-2500);
+      S.tradeSrc = tried.join('+');
+      S.tradesAt = Date.now();
+    }).catch(function () { S.trades = null; S.tradeSrc = ''; });
   }
 
   function loadReal() {
@@ -168,7 +285,7 @@
       })
       .catch(function () { out.srcVol = ''; });
 
-    return Promise.all([pDepth, pVol]).then(function () {
+    return Promise.all([pDepth, pVol, loadTrades()]).then(function () {
       if (!out.srcDepth && !out.srcVol) {
         S.real = null;
         S.realErr = T('sumber order book tidak menjawab', 'order-book source unavailable');
@@ -262,7 +379,7 @@
     var padR = 60, padL = 8, padT = 8, padB = 18;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     var end = Math.max(20, bars.length - Math.max(0, S.offset));
-    var start = Math.max(0, end - Math.max(20, S.zoom));
+    var start = Math.max(0, end - Math.max(8, S.zoom));
     var vis = bars.slice(start, end);
     if (!vis.length) { drawEmpty(g, W, H); return; }
 
@@ -353,6 +470,76 @@
       g.fillRect(x - bw / 2, y1, bw, Math.max(1, y2 - y1));
     }
 
+    /* ---- 2b. FOOTPRINT: angka transaksi per sel (khusus BTC, data transaksi bursa asli) ---- */
+    if (S.ind.foot) {
+      var colWf = plotW / vis.length;
+      var ROWF = 22;                                  /* grid kasar untuk angka, biar tidak bertumpuk */
+      if (!S.trades || !S.trades.length) {
+        /* tidak ada data transaksi (XAU/US100) → jangan mengarang angka */
+      } else if (colWf < 16) {
+        /* kolom terlalu sempit untuk angka → beri petunjuk, jangan dipaksa (biar tidak jadi noda) */
+        g.font = '700 9px system-ui,Arial';
+        var hint = T('cubit untuk lihat angka footprint', 'pinch in for footprint numbers');
+        var hw = g.measureText(hint).width + 10;
+        g.fillStyle = 'rgba(255,255,255,.85)';
+        g.fillRect(padL + plotW / 2 - hw / 2, padT + plotH - 17, hw, 13);
+        g.fillStyle = 'rgba(18,56,95,.75)';
+        g.fillText(hint, padL + plotW / 2 - hw / 2 + 5, padT + plotH - 7.5);
+      } else {
+        var cellMap = {};
+        var tcols = {};
+        for (var ti = 0; ti < S.trades.length; ti++) {
+          var tr = S.trades[ti];
+          if (tr.t < vis[0].time || tr.t > vis[vis.length - 1].time + tfDef(S.tf).ms) continue;
+          /* cari kolom (candle) yang memuat waktu transaksi */
+          var colIdx = -1;
+          for (var ci = 0; ci < vis.length; ci++) {
+            if (tr.t >= vis[ci].time && tr.t < vis[ci].time + tfDef(S.tf).ms) { colIdx = ci; break; }
+          }
+          if (colIdx < 0) continue;
+          if (tr.p < lo || tr.p > hi) continue;
+          var row = Math.floor((tr.p - lo) / (hi - lo) * ROWF);
+          if (row < 0 || row >= ROWF) continue;
+          var key = colIdx + ':' + row;
+          if (!cellMap[key]) cellMap[key] = { b: 0, s: 0 };
+          if (tr.side === 'buy') cellMap[key].b += tr.q; else cellMap[key].s += tr.q;
+          tcols[colIdx] = (tcols[colIdx] || 0) + tr.q;
+        }
+        S.footCells = Object.keys(cellMap).length;   /* untuk diagnosa/uji */
+        g.font = '800 7px ui-monospace,SFMono-Regular,Menlo,monospace';
+        g.textAlign = 'center';
+        var colW2 = plotW / vis.length, rowHf = plotH / ROWF;
+        Object.keys(cellMap).forEach(function (key2) {
+          var parts = key2.split(':'), ci2 = +parts[0], row2 = +parts[1];
+          var v = cellMap[key2];
+          var vol = v.b + v.s;
+          if (vol <= 0) return;
+          /* format ringkas supaya muat di sel sempit: 1.2k / 340 / 12 / 1.4 / .42 */
+          var txt = vol >= 1000 ? (vol / 1000).toFixed(1) + 'k'
+            : vol >= 100 ? String(Math.round(vol))
+            : vol >= 10 ? String(Math.round(vol))
+            : vol >= 1 ? vol.toFixed(1)
+            : vol.toFixed(2).replace(/^0/, '');
+          var x2 = padL + ci2 * colW2 + colW2 / 2;
+          var y2 = padT + (ROWF - 1 - row2) * rowHf + rowHf / 2 + 3;
+          /* latar tipis supaya angka tetap terbaca di atas heat/candle */
+          var tw = g.measureText(txt).width;
+          g.fillStyle = 'rgba(255,255,255,.92)';
+          g.fillRect(x2 - tw / 2 - 1, y2 - 6.5, tw + 2, 9);
+          g.fillStyle = v.b > v.s ? '#0b6b4f' : '#a33018';
+          g.fillText(txt, x2, y2);
+        });
+        g.textAlign = 'start';
+        g.font = '700 8px system-ui,Arial';
+        var fcap = 'FOOT · ' + (S.tradeSrc || '') + ' · ' + S.trades.length;
+        var fw = g.measureText(fcap).width + 8;
+        g.fillStyle = 'rgba(255,255,255,.86)';
+        g.fillRect(W - padR - fw - 2, padT + 15, fw, 12);
+        g.fillStyle = 'rgba(18,56,95,.7)';
+        g.fillText(fcap, W - padR - fw + 2, padT + 24);
+      }
+    }
+
     /* ---- 3. EMA + VWAP ---- */
     if (S.ind.ema) {
       var closes = bars.map(function (b) { return b.close; });
@@ -418,6 +605,27 @@
       var lvl = lo + (hi - lo) * ((q2 + 0.5) / 64);
       g.fillStyle = lvl > lastCloseForZones ? 'rgba(235,96,52,.42)' : 'rgba(24,160,132,.42)';
       g.fillRect(W - padR - len, yy2, len, rowH2 + 0.4);
+    }
+
+    /* ---- 4b. WALL: level dengan order terbesar di kolom kanan ---- */
+    if (S.ind.heat && pmax > 0) {
+      var wallRow = 0, wallVal = 0;
+      for (var wr = 0; wr < 64; wr++) { if (srcArr[wr] > wallVal) { wallVal = srcArr[wr]; wallRow = wr; } }
+      var wallPrice = lo + (hi - lo) * ((wallRow + 0.5) / 64);
+      var wallY = yOf(wallPrice);
+      if (wallVal > 0 && wallY > padT + 8 && wallY < padT + plotH - 8) {
+        var wallIsAsk = wallPrice > lastCloseForZones;
+        g.strokeStyle = wallIsAsk ? 'rgba(200,60,20,.85)' : 'rgba(10,120,95,.85)';
+        g.setLineDash([2, 3]); g.lineWidth = 1.4;
+        g.beginPath(); g.moveTo(padL + plotW * 0.55, wallY); g.lineTo(W - padR, wallY); g.stroke();
+        g.setLineDash([]);
+        var lbl = 'WALL ' + px(wallPrice, symDef(S.sym).digits) + (depthQty ? '' : ' *');
+        g.font = '800 8.5px system-ui,Arial';
+        var lw = g.measureText(lbl).width + 8;
+        g.fillStyle = wallIsAsk ? 'rgba(200,60,20,.92)' : 'rgba(10,120,95,.92)';
+        g.fillRect(padL + 2, wallY - 7, lw, 13);
+        g.fillStyle = '#fff'; g.fillText(lbl, padL + 6, wallY + 2.5);
+      }
     }
 
     /* ---- 5. sumbu harga + harga terakhir ---- */
@@ -605,7 +813,8 @@
         if (gap >= 0.5) gapTxt = T(' · harga feed beda ' + gap.toFixed(1) + '% dari bursa (feed tertinggal)', ' · feed price differs ' + gap.toFixed(1) + '% from exchange (feed behind)');
       }
     } catch (e) { }
-    st.textContent = d.id + ' · ' + tf.id + ' · ' + S.bars.length + ' candle · ' + src + gapTxt + (S.realErr ? ' · ' + S.realErr : '');
+    var cdlSrc = S.barsSrc ? T('candle BURSA (' + S.barsSrc + ')', 'exchange candles (' + S.barsSrc + ')') : T('candle feed aplikasi', 'app feed candles');
+    st.textContent = d.id + ' · ' + tf.id + ' · ' + S.bars.length + ' ' + cdlSrc + ' · ' + src + gapTxt + (S.realErr ? ' · ' + S.realErr : '');
     st.classList.toggle('warn', !(S.real && S.real.vol));
   }
 
@@ -637,7 +846,7 @@
         scheduleDraw();
       } else if (k.length === 2 && startDist > 0) {
         var f = dist() / startDist;
-        S.zoom = Math.max(30, Math.min(320, Math.round(startZoom / f)));
+        S.zoom = Math.max(8, Math.min(320, Math.round(startZoom / f)));
         scheduleDraw();
       }
     });
@@ -653,7 +862,7 @@
     cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', function (e) {
       e.preventDefault();
-      S.zoom = Math.max(30, Math.min(320, Math.round(S.zoom * (e.deltaY > 0 ? 1.12 : 0.9))));
+      S.zoom = Math.max(8, Math.min(320, Math.round(S.zoom * (e.deltaY > 0 ? 1.12 : 0.9))));
       scheduleDraw();
     }, { passive: false });
   }
@@ -729,6 +938,9 @@
         var k = b.dataset.ind; S.ind[k] = !S.ind[k]; paintControls(); draw();
       });
     });
+    var zin = el('lvcZoomIn'), zout = el('lvcZoomOut');
+    if (zin) zin.addEventListener('click', function () { S.zoom = Math.max(8, Math.round(S.zoom * 0.75)); draw(); });
+    if (zout) zout.addEventListener('click', function () { S.zoom = Math.min(320, Math.round(S.zoom * 1.35)); draw(); });
     var rf = el('lvcRefresh');
     if (rf) rf.addEventListener('click', function () { if (allowed()) loadBars(); });
     var cta = el('lvcVvipBtn');
@@ -752,13 +964,15 @@
     mount: mount, refresh: loadBars, allowed: allowed, gate: renderGate,
     state: function () {
       return { sym: S.sym, tf: S.tf, bars: S.bars.length, mounted: S.mounted, ind: S.ind,
+        trades: (S.trades || []).length, tradeSrc: S.tradeSrc || '', zoom: S.zoom, barsSrc: S.barsSrc || '', footCells: S.footCells || 0,
         real: !!(S.real && S.real.vol), realErr: S.realErr, err: S.err,
         last: S.bars.length ? S.bars[S.bars.length - 1].close : null,
         ladder: document.querySelectorAll('#lvcLadder .lvc-lad-row').length };
     },
     setSym: function (s) { S.sym = s; S.offset = 0; S.real = null; paintControls(); return loadBars(); },
     setTf: function (t) { S.tf = t; S.offset = 0; S.real = null; paintControls(); return loadBars(); },
-    toggle: function (k) { S.ind[k] = !S.ind[k]; paintControls(); draw(); return S.ind[k]; }
+    toggle: function (k) { S.ind[k] = !S.ind[k]; paintControls(); draw(); return S.ind[k]; },
+    zoom: function (n) { S.zoom = Math.max(8, Math.min(320, Math.round(n || S.zoom))); draw(); return S.zoom; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
