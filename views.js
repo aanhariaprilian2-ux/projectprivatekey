@@ -1021,7 +1021,7 @@
     $('tabBar')?.classList.remove('hidden');
   }
 
-  const VIEWS = ['home', 'chart', 'signals', 'stats', 'news', 'analyzer'];
+  const VIEWS = ['home', 'chart', 'live', 'signals', 'stats', 'news', 'analyzer'];
   let currentView = 'home';
 
   function showView(name, opts) {
@@ -1050,6 +1050,10 @@
         try { app()?.redraw?.(); } catch (err) {}
         window.dispatchEvent(new Event('resize'));
       });
+    }
+    if (target === 'live') {
+      // v165 — Chart Live (VVIP). Modulnya sendiri: livechart.js
+      try { window.PPKLiveChart?.mount?.(); } catch (err) {}
     }
     if (target === 'home') renderHome();
     if (target === 'signals') { renderSignalList(); renderZones(); }
