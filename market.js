@@ -172,6 +172,7 @@
       bars = closed.length >= 20 ? closed : bars.slice(0, -1);
       if (!bars.length) throw new Error('NO_DATA');
       state.bars = bars;
+      state.barsKey = key;                    // v151: penanda candle ini milik simbol/TF apa
       state.err = '';
       cache[key] = { at: Date.now(), bars: bars };
       state.busy = false;
@@ -182,7 +183,8 @@
       state.busy = false;
       var msg = String(err && err.message || '');
       state.err = msg;
-      state.bars = [];
+      // v151: jangan kosongkan chart kalau candle yang sudah ada memang milik simbol/TF ini
+      if (state.barsKey !== key) state.bars = [];
       draw();
       if (msg === 'NO_SESSION') retryWhenSignedIn();
       setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
