@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ProjectPrivateKey VVIP100PIPS">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ProjectPrivateKey VVIP 100PIPS">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#0c1a2e"/><stop offset="1" stop-color="#102844"/>
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="42%" r="46%">
+    <radialGradient id="glow" cx="50%" cy="40%" r="46%">
       <stop offset="0" stop-color="#2878c8" stop-opacity=".38"/><stop offset="1" stop-color="#2878c8" stop-opacity="0"/>
     </radialGradient>
     <clipPath id="round"><rect width="512" height="512" rx="112"/></clipPath>
@@ -13,20 +13,19 @@
     <rect width="512" height="512" fill="url(#glow)"/>
     <!-- candle: naik, naik, naik, turun, naik kuat -->
     <g stroke-linecap="round">
-      <line x1="112" y1="205" x2="112" y2="292" stroke="#1ea87e" stroke-width="7"/>
-      <rect x="91" y="222" width="43" height="56" rx="8" fill="#1ea87e"/>
-      <line x1="175" y1="180" x2="175" y2="272" stroke="#2ee6a8" stroke-width="7"/>
-      <rect x="154" y="197" width="43" height="61" rx="8" fill="#2ee6a8"/>
-      <line x1="238" y1="155" x2="238" y2="253" stroke="#2ee6a8" stroke-width="7"/>
-      <rect x="217" y="172" width="43" height="66" rx="8" fill="#2ee6a8"/>
-      <line x1="301" y1="192" x2="301" y2="277" stroke="#ff6b6b" stroke-width="7"/>
-      <rect x="280" y="205" width="43" height="52" rx="8" fill="#ff6b6b"/>
-      <line x1="364" y1="112" x2="364" y2="242" stroke="#ffc857" stroke-width="7"/>
-      <rect x="343" y="130" width="43" height="90" rx="8" fill="#ffc857"/>
+      <line x1="146" y1="186" x2="146" y2="268" stroke="#1ea87e" stroke-width="6"/>
+      <rect x="128" y="200" width="36" height="48" rx="7" fill="#1ea87e"/>
+      <line x1="199" y1="163" x2="199" y2="250" stroke="#2ee6a8" stroke-width="6"/>
+      <rect x="181" y="178" width="36" height="54" rx="7" fill="#2ee6a8"/>
+      <line x1="252" y1="140" x2="252" y2="232" stroke="#2ee6a8" stroke-width="6"/>
+      <rect x="234" y="156" width="36" height="58" rx="7" fill="#2ee6a8"/>
+      <line x1="305" y1="172" x2="305" y2="250" stroke="#ff6b6b" stroke-width="6"/>
+      <rect x="287" y="185" width="36" height="48" rx="7" fill="#ff6b6b"/>
+      <line x1="358" y1="105" x2="358" y2="212" stroke="#ffc857" stroke-width="6"/>
+      <rect x="340" y="120" width="36" height="76" rx="7" fill="#ffc857"/>
     </g>
-    <line x1="86" y1="300" x2="404" y2="300" stroke="#ffffff" stroke-opacity=".18" stroke-width="3"/>
-    <text x="256" y="380" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="62" font-weight="800" letter-spacing="2">
-      <tspan fill="#ffc857">VVIP</tspan><tspan fill="#f0f6ff" dx="10">100PIPS</tspan>
-    </text>
+    <line x1="120" y1="282" x2="384" y2="282" stroke="#ffffff" stroke-opacity=".18" stroke-width="3"/>
+    <text x="256" y="360" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="84" font-weight="800" fill="#ffc857" letter-spacing="5">VVIP</text>
+    <text x="256" y="444" text-anchor="middle" font-family="system-ui,-apple-system,'Segoe UI',Arial,sans-serif" font-size="59" font-weight="800" fill="#f0f6ff" letter-spacing="3">100PIPS</text>
   </g>
 </svg>
