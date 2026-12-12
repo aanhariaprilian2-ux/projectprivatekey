@@ -187,7 +187,10 @@
       if (state.barsKey !== key) state.bars = [];
       draw();
       if (msg === 'NO_SESSION') retryWhenSignedIn();
-      setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
+      var keepBars = !!(state.bars.length && state.barsKey === key);
+      setState(keepBars && msg !== 'NO_SESSION' && msg !== 'NOT_ACTIVE' && msg !== 'NO_PROFILE'
+        ? T('Feed lambat — data terakhir tetap ditahan di layar.', 'Feed is slow — keeping the last data on screen.')
+        : msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
         'The feed has no ' + state.tf + ' for ' + sym.label + ' — pick another timeframe (M5 and up usually exist).')
         : msg === 'NO_SESSION' ? T('Sesi habis — memperbarui otomatis… (kalau tetap begini, masuk ulang)', 'Session expired — refreshing automatically… (if it stays like this, sign in again)')
           : msg === 'NOT_ACTIVE' ? T('Akun ini dinonaktifkan admin — hubungi admin untuk mengaktifkan.', 'This account is disabled by the admin — contact the admin.')
