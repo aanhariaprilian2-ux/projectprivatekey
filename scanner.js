@@ -1063,6 +1063,8 @@
       '<div class="vvip-pay-row"><span>' + T('Bank', 'Bank') + '</span><b>' + esc(PAY.bank) + '</b></div>' +
       '<div class="vvip-pay-row"><span>' + T('No. rekening', 'Account no.') + '</span><b class="vvip-pay-no">' + esc(PAY.no) + '</b></div>' +
       '<div class="vvip-pay-row"><span>' + T('Atas nama', 'Account name') + '</span><b>' + esc(PAY.name) + '</b></div>' +
+      (waNumber() ? '<div class="vvip-pay-row"><span>' + T('WhatsApp admin', 'Admin WhatsApp') + '</span><b class="vvip-pay-no">' +
+        esc(String((window.APP_CONFIG && window.APP_CONFIG.adminWhatsapp) || '')) + '</b></div>' : '') +
       '<div class="vvip-pay-act"><button class="mini-secondary" type="button" data-copy="' + esc(PAY.no) + '">' +
       T('Salin nomor rekening', 'Copy account number') + '</button>' +
       '<button class="mini-primary" type="button" data-vvip-wa="1">' + T('Kirim bukti ke admin', 'Send proof to admin') + '</button></div>' +
@@ -1079,11 +1081,19 @@
     bindPayBox(slot);
     return true;
   };
+  /* v157: nomor admin diambil dari config.js (APP_CONFIG.adminWhatsapp).
+     Ditulis 08xx pun aman — diubah otomatis ke 62xx untuk tautan wa.me. */
+  function waNumber() {
+    var raw = '';
+    try { raw = String((window.APP_CONFIG && window.APP_CONFIG.adminWhatsapp) || ''); } catch (e) { }
+    if (!raw) { try { raw = String((window.PPK_CONFIG && window.PPK_CONFIG.adminWhatsapp) || ''); } catch (e) { } }
+    var digits = raw.replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits.charAt(0) === '0') digits = '62' + digits.slice(1);
+    return digits;
+  }
   function waLink(txt) {
-    var num = '';
-    try { num = (window.PPK_CONFIG && window.PPK_CONFIG.adminWhatsapp) || ''; } catch (e) { }
-    if (!num) { try { num = (window.adminWhatsapp) || ''; } catch (e) { } }
-    num = String(num).replace(/\D/g, '');
+    var num = waNumber();
     if (!num) return '';
     return 'https://wa.me/' + num + '?text=' + encodeURIComponent(txt || T('Halo admin, saya mau langganan VVIP 1 bulan ($10).', 'Hi admin, I want the 1-month VVIP plan ($10).'));
   }
