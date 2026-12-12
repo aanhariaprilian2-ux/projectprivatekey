@@ -619,9 +619,10 @@
 
   function renderGate() {
     var on = allowed();
-    var body = el('lvcBody'), lock = el('lvcLock');
+    var body = el('lvcBody'), lock = el('lvcLock'), host = el('viewLive');
     if (body) body.classList.toggle('hidden', !on);
     if (lock) lock.classList.toggle('hidden', on);
+    if (host) host.classList.toggle('locked', !on);   /* sembunyikan tombol simbol/TF saat terkunci */
     var tab = document.querySelector('#tabBar .tab[data-view="live"]');
     if (tab) { tab.classList.remove('hidden'); tab.classList.toggle('locked', !on); }
     if (on && !S.mounted) mountChart();
