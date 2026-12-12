@@ -1256,7 +1256,9 @@
         out.innerHTML = '<div class="card sc-tools"><div class="tool-title">' + T('PINDAI CHART · KHUSUS VVIP', 'CHART SCAN · VVIP ONLY') + '</div>' +
           '<p class="tool-copy">' + T('Tombol otak memindai chart ini dengan mesin scanner (6 timeframe, zona, SL, TP 1:5). Fitur ini khusus member VVIP yang aktif.', 'The brain button scans this chart with the scanner engine (6 timeframes, zones, SL, TP 1:5). VVIP only.') + '</p>' +
           // v143: dulu member biasa cuma dapat teks tanpa jalan keluar. Sekarang ada tombolnya.
-          '<div class="sc-tease-cta"><button class="mini-primary" type="button" id="mkVvipAsk">' + T('Langganan VVIP', 'Get VVIP') + '</button></div></div>';
+          '<div class="sc-tease-cta"><button class="mini-primary" type="button" id="mkVvipAsk">' + T('Langganan VVIP', 'Get VVIP') + '</button></div>' +
+          ((window.PPKVvipPayHTML && window.PPKVvipPayHTML()) || '') + '</div>';
+        try { if (window.PPKVvipPayBind) window.PPKVvipPayBind(out); } catch (e) { }
         var ask = document.getElementById('mkVvipAsk');
         if (ask) ask.onclick = function () {
           var item = document.querySelector('#acctMenu [data-menu="vvip"]');
