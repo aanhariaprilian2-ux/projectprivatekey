@@ -1115,12 +1115,20 @@
     if (wa && !wa.dataset.bound) {
       wa.dataset.bound = '1';
       wa.addEventListener('click', function () {
-        var link = waLink(T('Halo admin, saya sudah transfer VVIP 1 bulan ($10). Ini bukti transfernya:', 'Hi admin, I have paid for the 1-month VVIP ($10). Here is the proof:'));
-        if (link) window.open(link, '_blank', 'noopener');
-        else {
-          var item = document.querySelector('#acctMenu [data-menu="vvip"]');
-          if (item) item.click();
-        }
+        var msg = T('Halo admin, saya sudah transfer VVIP 1 bulan ($10) ke ' + PAY.bank + ' ' + PAY.no + ' a.n. ' + PAY.name + '. Ini bukti transfernya:',
+          'Hi admin, I have paid for the 1-month VVIP ($10) to ' + PAY.bank + ' ' + PAY.no + ' (' + PAY.name + '). Here is the proof:');
+        var link = waLink(msg);
+        if (link) { window.open(link, '_blank', 'noopener'); return; }
+        // Nomor WhatsApp admin belum diisi di config: kirim pesan siap-pakai ke clipboard
+        var done = function () {
+          var old = wa.textContent;
+          wa.textContent = T('Pesan disalin ✓ — tempel di chat admin', 'Message copied ✓ — paste in the admin chat');
+          setTimeout(function () { wa.textContent = old; }, 2200);
+        };
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(msg).then(done)['catch'](done);
+          else done();
+        } catch (e) { done(); }
       });
     }
   }
