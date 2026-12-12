@@ -273,9 +273,13 @@
     var xOf = function (k) { return padL + (k + 0.5) * (plotW / vis.length); };
     var bw = Math.max(1.5, (plotW / vis.length) * 0.62);
 
-    /* ---- 1. HEAT: peta likuiditas (estimasi dari candle) ---- */
+    /* ---- 1. HEAT: sel zona jual / zona beli ----
+       Aturan sisi mengikuti Bookmap: SEMUA level DI ATAS harga terakhir = zona JUAL (ask,
+       oranye-merah), SEMUA level DI BAWAH harga terakhir = zona BELI (bid, hijau-biru).
+       Makin pekat = makin banyak/besar order yang menunggu di level itu. */
+    var lastCloseForZones = vis[vis.length - 1].close;
     if (S.ind.heat) {
-      var ROWS = 64;
+      var ROWS = 56;
       var grid = [];
       for (var r = 0; r < ROWS; r++) grid.push(new Float32Array(vis.length));
       var maxW = 0;
@@ -284,27 +288,56 @@
         var bLow = Math.floor((b.low - lo) / (hi - lo) * ROWS), bHigh = Math.ceil((b.high - lo) / (hi - lo) * ROWS);
         if (bHigh < bLow) { var t2 = bLow; bLow = bHigh; bHigh = t2; }
         var span = Math.max(1, bHigh - bLow);
-        for (var r2 = bLow; r2 <= bHigh; r2++) {
+        var age = (vis.length - 1 - c) / vis.length;                 /* 0 baru → 1 lama */
+        var decay = 1 - 0.55 * age;
+        /* halo ±2 baris: meniru "glow" bookmap supaya band likuiditas terbaca,
+           bukan cuma garis tipis setinggi satu candle */
+        for (var r2 = bLow - 2; r2 <= bHigh + 2; r2++) {
           if (r2 < 0 || r2 >= ROWS) continue;
-          var age = (vis.length - 1 - c) / vis.length;               /* 0 baru → 1 lama */
-          grid[r2][c] = w0 * (1 - 0.55 * age) / span;
+          var halo = (r2 < bLow || r2 > bHigh) ? (Math.min(Math.abs(r2 - bLow), Math.abs(r2 - bHigh)) === 1 ? 0.45 : 0.2) : 1;
+          var val = w0 * decay * halo / span;
+          if (val > grid[r2][c]) grid[r2][c] = val;
           if (grid[r2][c] > maxW) maxW = grid[r2][c];
         }
       }
       var rowH = plotH / ROWS;
+      /* normalisasi per kolom (per candle) + akar pangkat supaya sel "hangat" tetap kelihatan
+         walau satu candle punya level yang jauh lebih padat — ini yang membuat band bookmap
+         terbaca tebal di level tempat harga berhenti. */
+      var colMax = new Float32Array(vis.length);
+      for (var cm = 0; cm < vis.length; cm++) {
+        var mx = 0;
+        for (var rm = 0; rm < ROWS; rm++) if (grid[rm][cm] > mx) mx = grid[rm][cm];
+        colMax[cm] = mx || 1;
+      }
       for (var c2 = 0; c2 < vis.length; c2++) {
         for (var r3 = 0; r3 < ROWS; r3++) {
           var w = grid[r3][c2];
           if (!w) continue;
-          var a = Math.min(0.72, (w / (maxW || 1)) * 0.85);
-          if (a < 0.02) continue;
-          /* biru-hijau untuk sisi bawah (bid-ish), oranye-merah untuk atas (ask-ish),
-             meniru Bookmap: makin "panas" makin pekat */
-          var up = r3 / ROWS;
-          var col = up > 0.55 ? '255,132,74' : up > 0.42 ? '120,196,255' : '46,196,168';
+          var rel = w / colMax[c2];
+          var a = Math.min(0.94, 0.16 + Math.pow(rel, 0.5) * 0.82);
+          if (a < 0.05) continue;
+          /* sisi = posisi harga level ini terhadap harga terakhir → zona jual / zona beli */
+          var levelPrice = lo + (hi - lo) * ((r3 + 0.5) / ROWS);
+          var col = levelPrice > lastCloseForZones ? '235,96,52' : '24,160,132';
           g.fillStyle = 'rgba(' + col + ',' + a.toFixed(3) + ')';
           g.fillRect(padL + c2 * (plotW / vis.length), padT + (ROWS - 1 - r3) * rowH, plotW / vis.length + 0.6, rowH + 0.4);
         }
+      }
+    }
+
+    if (S.ind.heat) {
+      var yZone = yOf(lastCloseForZones);
+      var tagJ = T('ZONA JUAL (ask)', 'SELL ZONE (ask)'), tagB = T('ZONA BELI (bid)', 'BUY ZONE (bid)');
+      g.font = '800 8.5px system-ui,Arial';
+      var wJ = g.measureText(tagJ).width + 8, wB = g.measureText(tagB).width + 8;
+      if (yZone - 22 > padT) {
+        g.fillStyle = 'rgba(235,96,52,.16)'; g.fillRect(padL, padT, wJ, 13);
+        g.fillStyle = '#a8391a'; g.fillText(tagJ, padL + 4, padT + 10);
+      }
+      if (yZone + 18 < padT + plotH) {
+        g.fillStyle = 'rgba(24,160,132,.16)'; g.fillRect(padL, padT + plotH - 13, wB, 13);
+        g.fillStyle = '#0b6b57'; g.fillText(tagB, padL + 4, padT + plotH - 3.5);
       }
     }
 
@@ -352,34 +385,39 @@
       }
     }
 
-    /* ---- 4. profil likuiditas kanan (estimasi; BTC: tabrakan dengan depth asli) ---- */
+    /* ---- 4. kolom kanan: tebal order per level, dibagi zona jual / zona beli ---- */
     var prof = new Float32Array(64);
     for (var c4 = 0; c4 < vis.length; c4++) {
       var b4 = vis[c4];
       var rl = Math.floor((b4.low - lo) / (hi - lo) * 64), rh = Math.ceil((b4.high - lo) / (hi - lo) * 64);
       for (var rr = Math.max(0, rl); rr <= Math.min(63, rh); rr++) prof[rr] += activity(bars, start + c4);
     }
-    var pmax = 0; for (var q = 0; q < 64; q++) if (prof[q] > pmax) pmax = prof[q];
-    var profW = 44, rowH2 = plotH / 64;
+    /* BTC: kalau ada order book asli, tebal bar = jumlah order nyata (bukan estimasi) */
+    var depthQty = null;
+    if (S.real && (S.real.bids.length || S.real.asks.length)) {
+      depthQty = new Float32Array(64);
+      var all0 = S.real.bids.concat(S.real.asks);
+      var gapCheck = S.real.bids.reduce(function (m, o) { return Math.max(m, o.p); }, 0);
+      var px0 = S.bars.length ? S.bars[S.bars.length - 1].close : 0;
+      var dekat = gapCheck && px0 ? Math.abs(gapCheck - px0) / gapCheck <= 0.01 : false;
+      if (dekat) {
+        all0.forEach(function (o) {
+          if (o.p < lo || o.p > hi) return;
+          var idx = Math.floor((o.p - lo) / (hi - lo) * 64);
+          if (idx >= 0 && idx < 64) depthQty[idx] += o.q;
+        });
+      } else { depthQty = null; }   /* harga feed beda jauh → jangan digambar (bisa menyesatkan) */
+    }
+    var srcArr = depthQty || prof;
+    var pmax = 0; for (var q = 0; q < 64; q++) if (srcArr[q] > pmax) pmax = srcArr[q];
+    var profW = 46, rowH2 = plotH / 64;
     for (var q2 = 0; q2 < 64; q2++) {
-      var wv = prof[q2]; if (!wv || !pmax) continue;
+      var wv = srcArr[q2]; if (!wv || !pmax) continue;
       var len = (wv / pmax) * profW;
       var yy2 = padT + (64 - 1 - q2) * rowH2;
-      g.fillStyle = 'rgba(70,110,170,.30)';
+      var lvl = lo + (hi - lo) * ((q2 + 0.5) / 64);
+      g.fillStyle = lvl > lastCloseForZones ? 'rgba(235,96,52,.42)' : 'rgba(24,160,132,.42)';
       g.fillRect(W - padR - len, yy2, len, rowH2 + 0.4);
-    }
-    /* depth ASLI Binance (BTC) digambar di kolom paling kanan */
-    if (S.real && (S.real.bids.length || S.real.asks.length)) {
-      var side = S.real.bids.concat(S.real.asks).filter(function (o) { return o.p >= lo && o.p <= hi; });
-      var qmax = 0; side.forEach(function (o) { if (o.q > qmax) qmax = o.q; });
-      side.forEach(function (o) {
-        var len2 = qmax ? (o.q / qmax) * 16 : 0;
-        var isBid = S.real.bids.indexOf(o) >= 0;
-        g.fillStyle = isBid ? 'rgba(15,157,99,.85)' : 'rgba(217,58,58,.85)';
-        g.fillRect(W - padR + 1, yOf(o.p) - 1, Math.max(1.5, len2), 2.2);
-      });
-      g.fillStyle = '#8fa3bb'; g.font = '700 8px system-ui,Arial';
-      g.fillText(String((S.real.srcDepth || 'DEPTH')).toUpperCase().slice(0, 8), W - padR + 3, H - padB - 2);
     }
 
     /* ---- 5. sumbu harga + harga terakhir ---- */
