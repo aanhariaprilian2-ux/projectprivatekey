@@ -57,6 +57,18 @@
       return { apikey: cfg().supabaseAnonKey || '', Authorization: 'Bearer ' + tok };
     });
   }
+  /* v151: token bisa kedaluwarsa saat aplikasi lama terbuka. Dulu chart langsung
+     menampilkan "Sign in to see the live chart" dan berhenti di situ. Sekarang:
+     satu kali perbarui sesi → ulangi permintaan → kalau tetap gagal, coba lagi berkala. */
+  function refreshSession() {
+    try {
+      var c = window.memberApp && window.memberApp.client;
+      if (!c || !c.auth || !c.auth.refreshSession) return Promise.resolve(false);
+      return c.auth.refreshSession().then(function (r) {
+        return !!(r && r.data && r.data.session && r.data.session.access_token);
+      })['catch'](function () { return false; });
+    } catch (e) { return Promise.resolve(false); }
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   function isEN() { try { return localStorage.getItem('ppk-locale') === 'en'; } catch (e) { return false; } }
@@ -101,14 +113,20 @@
   }
 
   /* ---------- data ---------- */
-  function fetchBase(feed, iv, limit) {
+  function fetchBase(feed, iv, limit, tried) {
     var url = fnUrl();
     if (!url) return Promise.reject(new Error('NO_CONFIG'));
     return authHeaders().then(function (h) {
       return fetch(url + '?symbol=' + encodeURIComponent(feed) + '&interval=' + encodeURIComponent(iv) + '&limit=' + limit, { headers: h, cache: 'no-store' });
     }).then(function (r) {
       // v144: chart bukan barang VVIP — bedakan "belum masuk", "akun dinonaktifkan", dan galat lain
-      if (r.status === 401) throw new Error('NO_SESSION');
+      if (r.status === 401) {
+        if (tried) throw new Error('NO_SESSION');
+        return refreshSession().then(function (ok) {
+          if (!ok) throw new Error('NO_SESSION');
+          return fetchBase(feed, iv, limit, true);      // v151: ulangi setelah token baru
+        });
+      }
       if (r.status === 403) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           throw new Error(j && j.code ? j.code : 'DENIED');
@@ -166,9 +184,10 @@
       state.err = msg;
       state.bars = [];
       draw();
+      if (msg === 'NO_SESSION') retryWhenSignedIn();
       setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
         'The feed has no ' + state.tf + ' for ' + sym.label + ' — pick another timeframe (M5 and up usually exist).')
-        : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
+        : msg === 'NO_SESSION' ? T('Sesi habis — memperbarui otomatis… (kalau tetap begini, masuk ulang)', 'Session expired — refreshing automatically… (if it stays like this, sign in again)')
           : msg === 'NOT_ACTIVE' ? T('Akun ini dinonaktifkan admin — hubungi admin untuk mengaktifkan.', 'This account is disabled by the admin — contact the admin.')
             : msg === 'NO_PROFILE' ? T('Profil member belum ada — daftar ulang lewat tab Daftar.', 'No member profile yet — register again from the Sign-up tab.')
               : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
@@ -180,6 +199,26 @@
     if (!el) return;
     el.textContent = msg || '';
     el.classList.toggle('bad', !!bad);
+    el.onclick = null;
+    el.style.cursor = '';
+    el.style.textDecoration = '';
+  }
+  /* v151: jalan keluar terakhir — sesi benar-benar tidak bisa diperbarui */
+  function offerRelogin() {
+    var el = $('mkState');
+    if (!el) return;
+    el.textContent = T('Sesi habis — ketuk di sini untuk masuk ulang', 'Session expired — tap here to sign in again');
+    el.classList.add('bad');
+    el.style.cursor = 'pointer';
+    el.style.textDecoration = 'underline';
+    el.onclick = function () {
+      try {
+        var c = window.memberApp && window.memberApp.client;
+        if (c && c.auth && c.auth.signOut) c.auth.signOut();
+      } catch (e) { }
+      try { localStorage.removeItem('ppk.session.hint'); } catch (e) { }
+      setTimeout(function () { location.reload(); }, 250);
+    };
   }
 
   /* ---------- geometri ---------- */
@@ -1063,7 +1102,16 @@
     return window.PPKScanner.symbols().then(function (list) {
       state.symList = (list || []).slice();
       return state.symList;
-    }).catch(function () { return []; });
+    }).catch(function () {
+      // v151: sekali lagi setelah sesi diperbarui — dulu daftar instrumen langsung menyerah
+      return refreshSession().then(function (ok) {
+        if (!ok || !window.PPKScanner || !window.PPKScanner.symbols) return [];
+        return window.PPKScanner.symbols().then(function (list2) {
+          state.symList = (list2 || []).slice();
+          return state.symList;
+        })['catch'](function () { return []; });
+      });
+    });
   }
   var TYPE_LABEL = { candle: T('Candlestick', 'Candlestick'), bar: T('Bar OHLC', 'OHLC bar'), line: T('Garis', 'Line'), area: T('Area', 'Area') };
   function paintPicker() {
@@ -1214,6 +1262,20 @@
   }
   function clampOffset() {
     state.offset = Math.max(0, Math.min(Math.max(0, state.bars.length - 8), state.offset));
+  }
+  var authRetry = 0, authTimer = 0;
+  function retryWhenSignedIn() {
+    if (authTimer) return;                                   // sudah dijadwalkan
+    if (authRetry >= 6) { offerRelogin(); return; }           // jangan mengulang selamanya
+    var wait = [1500, 3000, 6000, 10000, 15000, 20000][Math.min(authRetry, 5)];
+    authRetry++;
+    authTimer = setTimeout(function () {
+      authTimer = 0;
+      refreshSession().then(function (ok) {
+        if (ok) { authRetry = 0; load(true); }
+        else retryWhenSignedIn();
+      });
+    }, wait);
   }
   function resetView() {
     state.offset = 0; state.zoom = 70; state.priceZoom = 1; state.priceShift = 0; state.cross = null;
