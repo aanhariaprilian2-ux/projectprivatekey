@@ -406,12 +406,15 @@
 
     /* ---- 6. label waktu ---- */
     g.fillStyle = '#7b8899'; g.font = '500 9px system-ui,Arial';
-    var tickEvery = Math.max(1, Math.round(vis.length / 6));
+    var perCol = plotW / vis.length;
+    var minGap = 52;                                  /* jangan sampai label saling menimpa */
+    var tickEvery = Math.max(1, Math.ceil(minGap / Math.max(0.001, perCol)));
+    var lastTx = -999;
     for (var k5 = 0; k5 < vis.length; k5 += tickEvery) {
       var t3 = new Date(vis[k5].time);
       var hh = ('0' + t3.getHours()).slice(-2), mm = ('0' + t3.getMinutes()).slice(-2);
       var tx = Math.min(W - padR - 26, xOf(k5) - 10);
-      if (tx > padL - 2) g.fillText(hh + ':' + mm, tx, H - 5);
+      if (tx > padL - 2 && tx - lastTx >= minGap) { g.fillText(hh + ':' + mm, tx, H - 5); lastTx = tx; }
     }
 
     drawPanels();
@@ -531,10 +534,11 @@
       }
     }
     var pmax = 0; prof.forEach(function (r) { if (r.q > pmax) pmax = r.q; });
-    host.innerHTML = prof.map(function (r) {
+    /* mode estimasi: angka harga sudah terbaca di skala chart, jadi kolom ini cukup
+       menampilkan tebal bar saja — tidak menduplikasi angka. */
+    host.innerHTML = '<div class="lvc-lad-head">' + T('ESTIMASI', 'ESTIMATE') + '</div>' + prof.map(function (r) {
       var w3 = pmax ? Math.round((r.q / pmax) * 100) : 0;
-      return '<div class="lvc-lad-row"><span class="lvc-lad-p">' + px(r.p, d.digits) + '</span>' +
-        '<span class="lvc-lad-bar"><i style="width:' + w3 + '%"></i></span></div>';
+      return '<div class="lvc-lad-row"><span class="lvc-lad-bar"><i style="width:' + w3 + '%"></i></span></div>';
     }).join('');
   }
 
