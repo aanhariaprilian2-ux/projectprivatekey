@@ -21,7 +21,9 @@ window.APP_CONFIG = {
   // Bisa satu teks, atau dua bahasa (dipakai sesuai bahasa aplikasi: ID / EN).
   aiFallback: { id: "Aku Tidak Tahu Kontol", en: "I Do Not Know" },
   // Nomor WhatsApp admin untuk tombol bantuan pendaftaran, format 08xx atau 62xx.
-  adminWhatsapp: "",
+  // Nomor WhatsApp admin resmi (dipakai tombol bantuan daftar, tombol "Kirim bukti",
+  // dan menu Membership). Boleh ditulis 08xx — kode menormalkan sendiri ke 62xx.
+  adminWhatsapp: "0882-3806-9282",
 
   // ---- Identitas merek. Ubah bagian ini saja untuk membuat versi klien baru (white-label). ----
   branding: {
