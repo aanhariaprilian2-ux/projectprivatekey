@@ -82,7 +82,7 @@
     return out;
   }
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, priceShift: 0, cross: null, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
     busy: false, timer: null, mounted: false, err: '', ind: loadInd(),
     type: (function () { try { var v = localStorage.getItem('ppk.chart.type.v1'); return v === 'bar' || v === 'line' || v === 'area' ? v : 'candle'; } catch (e) { return 'candle'; } })(),
     meta: null, tickOff: false, symList: null, symCat: 'all', symQ: '', favs: (function () { try { return JSON.parse(localStorage.getItem('ppk.chart.favs.v1') || '[]') || []; } catch (e) { return []; } })()
@@ -195,6 +195,8 @@
     view.forEach(function (b) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
     if (!isFinite(hi) || !isFinite(lo) || hi <= lo) { hi = (hi || 1) + 0.5; lo = (lo || 0) - 0.5; }
     var mid = (hi + lo) / 2, half = ((hi - lo) / 2) / Math.max(0.25, Math.min(6, state.priceZoom));
+    // v148: geser naik/turun bebas (gaya MT5). 1 = satu tinggi layar penuh.
+    mid += (state.priceShift || 0) * half * 2.12;
     return { hi: mid + half * 1.06, lo: mid - half * 1.06, mid: mid };
   }
 
@@ -298,6 +300,13 @@
     subs.forEach(function (p2) { subTotal += p2.h + subGap; });
     if (subTotal && (axisY - subTotal - top) < 120) { subs = subs.slice(0, 1); subTotal = subs.length ? subs[0].h + subGap : 0; }
     var bottom = axisY - subTotal;
+
+    /* v148: panel sumbu harga kanan ala MT5 (latar terpisah + garis pemisah) */
+    g.fillStyle = 'rgba(246,250,255,.95)';
+    g.fillRect(right, 0, W - right, H);
+    g.strokeStyle = 'rgba(13,99,201,.18)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(right + .5, 0); g.lineTo(right + .5, H); g.stroke();
+
     var bars = state.bars;
     if (!bars.length) {
       g.fillStyle = 'rgba(107,127,153,.85)';
@@ -323,6 +332,14 @@
       g.beginPath(); g.moveTo(left, gy); g.lineTo(right, gy); g.stroke();
       g.fillText(fmt(pb.hi - (pb.hi - pb.lo) * i / 4, digits), right + 5, gy + 3);
     }
+    /* v148: grid waktu vertikal (MT5 punya kisi dua arah) */
+    var stepG = (right - left) / Math.max(1, view.length);
+    g.strokeStyle = 'rgba(13,99,201,0.07)';
+    [Math.floor(view.length * 0.25), Math.floor(view.length * 0.5), Math.floor(view.length * 0.75)].forEach(function (gi2) {
+      if (!view[gi2]) return;
+      var gx2 = left + stepG * (gi2 + 0.5);
+      g.beginPath(); g.moveTo(gx2, top); g.lineTo(gx2, bottom); g.stroke();
+    });
 
     // candle
     var step = (right - left) / view.length;
@@ -733,6 +750,53 @@
       });
     }
 
+    /* ---------- v148: garis silang (crosshair) ala MT5 ---------- */
+    if (state.cross) {
+      var ci = Math.max(0, Math.min(view.length - 1, state.cross.idx | 0));
+      var cbar = view[ci];
+      if (cbar) {
+        var cx2 = left + step * (ci + 0.5);
+        var cy2 = Math.max(top + 2, Math.min(bottom - 2, state.cross.y || y(cbar.close)));
+        var cprice = pb.hi - (cy2 - top) / Math.max(1, bottom - top) * (pb.hi - pb.lo);
+        g.save();
+        g.strokeStyle = 'rgba(15,42,74,.5)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(cx2, top); g.lineTo(cx2, axisY); g.stroke();
+        g.beginPath(); g.moveTo(left, cy2); g.lineTo(right, cy2); g.stroke();
+        g.setLineDash([]);
+        // label harga di sumbu kanan
+        var ptxt = fmt(cprice, digits);
+        g.font = '800 8.5px ui-monospace,monospace';
+        var pw = Math.max(PAD_R - 4, g.measureText(ptxt).width + 8);
+        g.fillStyle = '#0f2a4a';
+        g.fillRect(right + 1, cy2 - 8, Math.min(W - right - 1, pw), 16);
+        g.fillStyle = '#fff'; g.textAlign = 'left';
+        g.fillText(ptxt, right + 5, cy2 + 3);
+        // label waktu di bawah
+        var ttxt = timeLabel(cbar.time, state.tf);
+        g.font = '700 8px ui-monospace,monospace';
+        var tw2 = g.measureText(ttxt).width + 10;
+        var tx2 = Math.max(left, Math.min(W - tw2 - 2, cx2 - tw2 / 2));
+        g.fillStyle = '#0f2a4a';
+        if (g.roundRect) { g.beginPath(); g.roundRect(tx2, H - 17, tw2, 14, 4); g.fill(); }
+        else g.fillRect(tx2, H - 17, tw2, 14);
+        g.fillStyle = '#fff'; g.textAlign = 'center';
+        g.fillText(ttxt, tx2 + tw2 / 2, H - 7);
+        // OHLC candle yang ditunjuk
+        var oh = 'O ' + fmt(cbar.open, digits) + '   H ' + fmt(cbar.high, digits) +
+          '   L ' + fmt(cbar.low, digits) + '   C ' + fmt(cbar.close, digits);
+        g.font = '700 8px ui-monospace,monospace'; g.textAlign = 'left';
+        var ow = Math.min(right - left - 6, g.measureText(oh).width + 10);
+        var oy2 = Math.max(top + 2, bottom - 17);        // di bawah kiri, tidak tertutup tombol alat
+        g.fillStyle = 'rgba(255,255,255,.95)';
+        g.strokeStyle = 'rgba(13,99,201,.22)'; g.lineWidth = 1;
+        if (g.roundRect) { g.beginPath(); g.roundRect(left + 2, oy2, ow, 14, 4); g.fill(); g.stroke(); }
+        else { g.fillRect(left + 2, oy2, ow, 14); g.strokeRect(left + 2, oy2, ow, 14); }
+        g.fillStyle = 'rgba(15,42,74,.92)';
+        g.fillText(oh, left + 7, oy2 + 10);
+        g.restore();
+      }
+    }
+
     paintHead(last, chg);
   }
 
@@ -907,7 +971,7 @@
     if (state.sym === id && !meta) return;
     state.sym = id;
     state.meta = meta || (state.symList || []).filter(function (x) { return x.name === id; })[0] || null;
-    state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1;
+    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null; state.trends = []; state.trendProg = 1;
     state.tick = { mid: null, bid: null, ask: null, at: 0, age0: 0, day: null };
     state.tickOff = !TICK_SYMS[id];
     paintChips(); cache = {};
@@ -947,7 +1011,7 @@
   function setTf(id) {
     if (state.tf === id) return;
     state.tf = id;
-    state.offset = 0; state.priceZoom = 1; state.trends = []; state.trendProg = 1;
+    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null; state.trends = []; state.trendProg = 1;
     state.zoom = (id === 'M1' || id === 'M3') ? 90 : 70;
     paintChips();
     load(true);
@@ -1152,16 +1216,36 @@
     state.offset = Math.max(0, Math.min(Math.max(0, state.bars.length - 8), state.offset));
   }
   function resetView() {
-    state.offset = 0; state.zoom = 70; state.priceZoom = 1;
+    state.offset = 0; state.zoom = 70; state.priceZoom = 1; state.priceShift = 0; state.cross = null;
     load(true);
   }
+  /* v148: "tengahkan" — tampilkan candle terbaru di tengah harga, tanpa mengubah zoom */
+  function centerView() {
+    state.offset = 0; state.priceShift = 0; state.cross = null;
+    draw();
+    var el = $('mkState');
+    if (el) {
+      el.textContent = T('tampilan ditengahkan', 'view centered');
+      el.classList.remove('bad');
+      clearTimeout(centerView._t);
+      centerView._t = setTimeout(function () { if (el.textContent === T('tampilan ditengahkan', 'view centered')) el.textContent = ''; }, 1600);
+    }
+  }
 
-  /* geser bebas + zoom waktu (pinch/roda) + seret sumbu harga */
+  /* ---------- v148: interaksi ala MT5 ----------
+     - seret satu jari: candle ikut jari ke KIRI/KANAN dan ATAS/BAWAH (dua arah, bebas)
+     - cubit dua jari: zoom waktu
+     - seret di sumbu harga kanan: regangkan/rapatkan skala harga
+     - KETUK: garis silang (crosshair) + harga & waktu di titik itu
+     - KETUK 2x: tengahkan tampilan
+     - roda mouse: zoom waktu (Shift/Alt: zoom harga) */
   function bindChart() {
-    var cv = $('mktChart'), wrap = $('mkWrap');
+    var cv = $('mktChart');
     if (!cv) return;
     cv.style.touchAction = 'none';
-    var pts = {}, np = 0, mode = null, startX = 0, startY = 0, startOffset = 0, startDist = 0, startZoom = 70, startPz = 1, startZoomTime = 70;
+    var pts = {}, np = 0, mode = null;
+    var startX = 0, startY = 0, startOffset = 0, startShift = 0, startDist = 0, startZoom = 70, startPz = 1;
+    var moved = 0, downAt = 0, lastTapAt = 0, lastTapX = 0, lastTapY = 0;
 
     var dist = function () {
       var ids = Object.keys(pts);
@@ -1169,8 +1253,28 @@
       var a = pts[ids[0]], b = pts[ids[1]];
       return Math.hypot(a.x - b.x, a.y - b.y);
     };
+    var geom = function () {
+      var rect = cv.getBoundingClientRect();
+      var H = rect.height || 280, W = rect.width || 320;
+      var left = 6, right = W - PAD_R, top = 12, bottom = H - 20;
+      return { rect: rect, W: W, H: H, left: left, right: right, top: top, bottom: bottom };
+    };
+    /* posisi sentuhan → indeks candle & harga */
+    function atPoint(clientX, clientY) {
+      var G = geom(), src = series();
+      var r = viewRange(src), view = r.view.length ? r.view : src.slice(-Math.min(state.zoom, src.length));
+      if (!view.length) return null;
+      var pb = priceBounds(view);
+      var px = clientX - G.rect.left, py = clientY - G.rect.top;
+      if (px < G.left || px > G.right || py < G.top || py > G.bottom) return null;
+      var step = (G.right - G.left) / view.length;
+      var idx = Math.max(0, Math.min(view.length - 1, Math.floor((px - G.left) / Math.max(0.001, step))));
+      var price = pb.lo + (G.bottom - py) / Math.max(1, G.bottom - G.top) * (pb.hi - pb.lo);
+      return { view: view, idx: idx, bar: view[idx], price: price, x: G.left + step * (idx + 0.5), y: py, pb: pb, G: G };
+    }
+
     var down = function (e) {
-      try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (err) { }   // sentuhan sintetis bisa menolak capture
+      try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (err) { }
       pts[e.pointerId] = { x: e.clientX, y: e.clientY }; np = Object.keys(pts).length;
       var rect = cv.getBoundingClientRect();
       if (np >= 2) {
@@ -1178,8 +1282,10 @@
       } else {
         var onAxis = (e.clientX - rect.left) > (rect.width - PAD_R);
         mode = onAxis ? 'price' : 'pan';
-        startX = e.clientX; startY = e.clientY; startOffset = state.offset; startPz = state.priceZoom;
-        cv.classList.add('chart-dragging');
+        startX = e.clientX; startY = e.clientY;
+        startOffset = state.offset; startShift = state.priceShift || 0; startPz = state.priceZoom;
+        moved = 0; downAt = Date.now();
+        cv.style.cursor = 'grabbing';
       }
     };
     var move = function (e) {
@@ -1192,30 +1298,48 @@
           state.zoom = Math.max(16, Math.min(400, Math.round(startZoom * f)));
           clampOffset(); draw();
         }
-        e.preventDefault && e.preventDefault();
+        if (e.cancelable) e.preventDefault();
         return;
       }
-      var rect = cv.getBoundingClientRect();
+      var G = geom();
       if (mode === 'pan') {
-        var plotW = Math.max(40, rect.width - PAD_R - 6);
+        moved = Math.max(moved, Math.abs(e.clientX - startX) + Math.abs(e.clientY - startY));
+        var plotW = Math.max(40, G.right - G.left);
         var perBar = plotW / Math.max(10, Math.min(state.zoom, state.bars.length || 10));
-        // dihitung dari TITIK AWAL seret, bukan per gerakan kecil — supaya geserannya terasa penuh
+        var plotH = Math.max(60, G.bottom - G.top);
+        // geser ke kiri/kanan
         state.offset = startOffset + Math.round((e.clientX - startX) / Math.max(1, perBar));
         clampOffset();
+        // geser ke atas/bawah (candle ikut jari), dibatasi supaya chart tidak hilang
+        state.priceShift = Math.max(-4, Math.min(4, startShift + (e.clientY - startY) / plotH));
         draw();
-        e.preventDefault && e.preventDefault();
+        if (e.cancelable) e.preventDefault();
       } else if (mode === 'price') {
-        // tarik ke atas = regangkan skala harga, ke bawah = rapatkan
+        moved = Math.max(moved, Math.abs(e.clientY - startY));
         var f2 = 1 + (-(e.clientY - startY) / 200);
         state.priceZoom = Math.max(0.3, Math.min(6, startPz * f2));
         draw();
-        e.preventDefault && e.preventDefault();
+        if (e.cancelable) e.preventDefault();
       }
     };
     var up = function (e) {
+      var wasMode = mode;
       delete pts[e.pointerId]; np = Object.keys(pts).length;
       if (np < 2 && mode === 'pinch') mode = np === 1 ? 'pan' : null;
-      if (!np) { mode = null; cv.classList.remove('chart-dragging'); }
+      if (!np) {
+        mode = null; cv.style.cursor = 'grab';
+        // ketukan (bukan seret) → crosshair / tengahkan
+        if (wasMode === 'pan' && moved < 9 && Date.now() - downAt < 600) {
+          var now = Date.now();
+          if (now - lastTapAt < 340 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 34) {
+            lastTapAt = 0; centerView(); return;               // ketuk 2×
+          }
+          lastTapAt = now; lastTapX = e.clientX; lastTapY = e.clientY;
+          var hit = atPoint(e.clientX, e.clientY);
+          state.cross = (state.cross && hit && state.cross.idx === hit.idx) ? null : (hit ? { idx: hit.idx, y: hit.y } : null);
+          draw();
+        }
+      }
     };
     cv.addEventListener('pointerdown', down);
     cv.addEventListener('pointermove', move, { passive: false });
@@ -1226,14 +1350,15 @@
       if (e.shiftKey || e.altKey) zoomPrice(e.deltaY < 0 ? 1.08 : 0.93);
       else zoomTime(e.deltaY < 0 ? 0.9 : 1.1);
     }, { passive: false });
-    cv.addEventListener('dblclick', resetView);
+    cv.addEventListener('dblclick', centerView);
 
-    var zin = $('mkZoomIn'), zout = $('mkZoomOut'), pup = $('mkPriceUp'), pdn = $('mkPriceDown'), live = $('mkReset');
+    var zin = $('mkZoomIn'), zout = $('mkZoomOut'), pup = $('mkPriceUp'), pdn = $('mkPriceDown'), live = $('mkReset'), ctr = $('mkCenter');
     if (zin) zin.addEventListener('click', function () { zoomTime(0.75); });
     if (zout) zout.addEventListener('click', function () { zoomTime(1.33); });
     if (pup) pup.addEventListener('click', function () { zoomPrice(1.2); });
     if (pdn) pdn.addEventListener('click', function () { zoomPrice(0.83); });
-    if (live) live.addEventListener('click', resetView);
+    if (ctr) ctr.addEventListener('click', centerView);
+    if (live) live.addEventListener('click', function () { resetView(); });
 
     var brain = $('mkBrain');
     if (brain) {
@@ -1418,6 +1543,7 @@
         type: state.type, tickOff: !!state.tickOff, ind: { ema: !!state.ind.ema, bb: !!state.ind.bb, rsi: !!state.ind.rsi, macd: !!state.ind.macd },
         meta: state.meta ? { name: state.meta.name, type: state.meta.type, digits: state.meta.digits } : null,
         offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length,
+        priceShift: +(state.priceShift || 0).toFixed(3), cross: state.cross ? { idx: state.cross.idx, y: Math.round(state.cross.y) } : null,
         zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null,
         trendLines: ((state.drawnTrends && state.drawnTrends.length ? state.drawnTrends : state.trends) || []).map(function (L) {
           return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: !!L.approx, cutT: L.cutT || null, nudged: !!L.nudged };
