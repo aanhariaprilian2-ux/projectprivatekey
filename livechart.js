@@ -257,9 +257,9 @@
     var bars = S.bars;
     if (!bars.length) { drawEmpty(g, W, H); return; }
 
-    /* ladder kanan sudah memuat harga, jadi kanvas hanya menyisakan ruang tipis
-       untuk badge harga terakhir — plot jadi lebih lebar (permintaan: layar lebar). */
-    var padR = 40, padL = 8, padT = 8, padB = 18;
+    /* v167 — sumbu harga dikembalikan: Bang minta angka harga terbaca lengkap.
+       Ladder di kanan tetap ada, tapi isinya keterangan sisi (bid/ask), bukan satu-satunya harga. */
+    var padR = 60, padL = 8, padT = 8, padB = 18;
     var plotW = W - padL - padR, plotH = H - padT - padB;
     var end = Math.max(20, bars.length - Math.max(0, S.offset));
     var start = Math.max(0, end - Math.max(20, S.zoom));
@@ -378,25 +378,31 @@
         g.fillStyle = isBid ? 'rgba(15,157,99,.85)' : 'rgba(217,58,58,.85)';
         g.fillRect(W - padR + 1, yOf(o.p) - 1, Math.max(1.5, len2), 2.2);
       });
-      g.fillStyle = '#123'; g.font = '600 9px system-ui,Arial';
-      g.fillText(String((S.real.srcDepth || 'DEPTH')).toUpperCase().slice(0, 8), W - padR + 3, padT + 10);
+      g.fillStyle = '#8fa3bb'; g.font = '700 8px system-ui,Arial';
+      g.fillText(String((S.real.srcDepth || 'DEPTH')).toUpperCase().slice(0, 8), W - padR + 3, H - padB - 2);
     }
 
     /* ---- 5. sumbu harga + harga terakhir ---- */
-    g.font = '500 10px system-ui,Arial';
+    var lastBar = vis[vis.length - 1];
+    var yLastBar = yOf(lastBar.close);
+    g.font = '600 9.5px ui-monospace,SFMono-Regular,Menlo,monospace';
     var steps = 5;
     for (var s2 = 0; s2 <= steps; s2++) {
       var p2 = lo + (hi - lo) * (s2 / steps), y4 = yOf(p2);
       g.strokeStyle = 'rgba(20,40,70,.10)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(padL, y4); g.lineTo(W - padR, y4); g.stroke();
+      /* jangan tulis label yang bertabrakan dengan badge harga terakhir */
+      if (Math.abs(y4 - yLastBar) > 9 && y4 < padT + plotH - 10) {
+        g.fillStyle = '#5a6b80';
+        g.fillText(px(p2, symDef(S.sym).digits), W - padR + 4, y4 + 3.5);
+      }
     }
-    var last = vis[vis.length - 1];
-    var yLast = yOf(last.close);
     g.strokeStyle = 'rgba(20,40,70,.55)'; g.setLineDash([4, 4]);
-    g.beginPath(); g.moveTo(padL, yLast); g.lineTo(W - padR, yLast); g.stroke(); g.setLineDash([]);
-    g.fillStyle = last.close >= last.open ? '#0f9d63' : '#d93a3a';
-    g.fillRect(W - padR + 1, yLast - 7, padR - 2, 14);
-    g.fillStyle = '#fff'; g.fillText(px(last.close, symDef(S.sym).digits), W - padR + 4, yLast + 4);
+    g.beginPath(); g.moveTo(padL, yLastBar); g.lineTo(W - padR, yLastBar); g.stroke(); g.setLineDash([]);
+    g.fillStyle = lastBar.close >= lastBar.open ? '#0f9d63' : '#d93a3a';
+    g.fillRect(W - padR + 1, yLastBar - 8, padR - 3, 16);
+    g.fillStyle = '#fff'; g.font = '700 10px ui-monospace,SFMono-Regular,Menlo,monospace';
+    g.fillText(px(lastBar.close, symDef(S.sym).digits), W - padR + 4, yLastBar + 4);
 
     /* ---- 6. label waktu ---- */
     g.fillStyle = '#7b8899'; g.font = '500 9px system-ui,Arial';
@@ -404,7 +410,8 @@
     for (var k5 = 0; k5 < vis.length; k5 += tickEvery) {
       var t3 = new Date(vis[k5].time);
       var hh = ('0' + t3.getHours()).slice(-2), mm = ('0' + t3.getMinutes()).slice(-2);
-      g.fillText(hh + ':' + mm, Math.min(W - padR - 26, xOf(k5) - 10), H - 5);
+      var tx = Math.min(W - padR - 26, xOf(k5) - 10);
+      if (tx > padL - 2) g.fillText(hh + ':' + mm, tx, H - 5);
     }
 
     drawPanels();
@@ -486,12 +493,21 @@
     var real = S.real && S.real.bids.length && S.real.asks.length ? S.real : null;
 
     if (real) {
+      /* v167 — kalau harga feed tertinggal jauh dari harga bursa (mis. pasar tutup),
+         ladder bursa TETAP ditampilkan karena itu data asli, tapi diberi catatan
+         selisih di atasnya supaya angka 48.xxx tidak disangka nyambung ke candle 46.xxx. */
+      var lastClose0 = S.bars.length ? S.bars[S.bars.length - 1].close : 0;
+      var bestBid0 = real.bids.reduce(function (m, o) { return Math.max(m, o.p); }, 0);
+      var gapPct = bestBid0 && lastClose0 ? Math.abs(lastClose0 - bestBid0) / bestBid0 * 100 : 0;
+      var head = gapPct > 1
+        ? '<div class="lvc-lad-head">' + T('BURSA', 'EXCHANGE') + ' −' + gapPct.toFixed(1) + '%</div>'
+        : '<div class="lvc-lad-head">' + T('BURSA', 'EXCHANGE') + '</div>';
       var asks = real.asks.slice().sort(function (x, y) { return x.p - y.p; }).slice(0, 7);   /* terdekat dulu */
       var bids = real.bids.slice().sort(function (x, y) { return y.p - x.p; }).slice(0, 7);
       var rows = asks.slice().reverse().concat(bids);   /* harga tinggi di atas */
       var qmax = 0;
       rows.forEach(function (r) { if (r.q > qmax) qmax = r.q; });
-      host.innerHTML = rows.map(function (r, i) {
+      host.innerHTML = head + rows.map(function (r, i) {
         var isBid = i >= asks.length;
         var w = qmax ? Math.max(3, Math.round((r.q / qmax) * 100)) : 0;
         return '<div class="lvc-lad-row ' + (isBid ? 'bid' : 'ask') + '">' +
