@@ -1066,8 +1066,8 @@
     lock.innerHTML =
       '<div class="sc-tease-ico">◇</div>' +
       '<h2>' + T('Hayo <em>Langganan</em> Dulu', 'Hey, <em>Subscribe</em> First') + '</h2>' +
-      '<p>' + T('Panel Scanner sekarang ada di tab Market, dan isinya khusus member VVIP. Channel chart live, sinyal, analyzer, news, dan kalkulator tetap bisa Bang pakai seperti biasa.',
-        'The Scanner panel now lives in the Market tab and its content is VVIP-only. The live-chart channels, signals, analyzer, news and calculator keep working as usual.') + '</p>' +
+      '<p>' + T('Panel Scanner sekarang ada di tab Chart, dan isinya khusus member VVIP. Channel chart live, sinyal, analyzer, news, dan kalkulator tetap bisa Bang pakai seperti biasa.',
+        'The Scanner panel now lives in the Chart tab and its content is VVIP-only. The live-chart channels, signals, analyzer, news and calculator keep working as usual.') + '</p>' +
       '<ul>' + bullets.map(function (b) {
         return '<li><i>' + b[0] + '</i><span><b>' + esc(b[1]) + '</b><br>' + esc(b[2]) + '</span></li>';
       }).join('') + '</ul>' +
