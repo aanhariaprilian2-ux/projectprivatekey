@@ -107,7 +107,13 @@
     return authHeaders().then(function (h) {
       return fetch(url + '?symbol=' + encodeURIComponent(feed) + '&interval=' + encodeURIComponent(iv) + '&limit=' + limit, { headers: h, cache: 'no-store' });
     }).then(function (r) {
-      if (r.status === 401 || r.status === 403) throw new Error('NO_PLAN');
+      // v144: chart bukan barang VVIP — bedakan "belum masuk", "akun dinonaktifkan", dan galat lain
+      if (r.status === 401) throw new Error('NO_SESSION');
+      if (r.status === 403) {
+        return r.json().catch(function () { return {}; }).then(function (j) {
+          throw new Error(j && j.code ? j.code : 'DENIED');
+        });
+      }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (j) {
@@ -162,9 +168,10 @@
       draw();
       setState(msg === 'NO_DATA' ? T('Feed tidak punya ' + state.tf + ' untuk ' + sym.label + ' — pilih timeframe lain (M5 ke atas biasanya ada).',
         'The feed has no ' + state.tf + ' for ' + sym.label + ' — pick another timeframe (M5 and up usually exist).')
-        : msg === 'NO_PLAN' ? T('Chart live hanya untuk paket VVIP.', 'Live chart is VVIP only.')
-          : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
-            : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
+        : msg === 'NO_SESSION' ? T('Masuk dulu untuk melihat chart live.', 'Sign in to see the live chart.')
+          : msg === 'NOT_ACTIVE' ? T('Akun ini dinonaktifkan admin — hubungi admin untuk mengaktifkan.', 'This account is disabled by the admin — contact the admin.')
+            : msg === 'NO_PROFILE' ? T('Profil member belum ada — daftar ulang lewat tab Daftar.', 'No member profile yet — register again from the Sign-up tab.')
+              : T('Feed sedang tidak menjawab. Coba lagi.', 'Feed is not answering. Try again.'), true);
     });
   }
 
