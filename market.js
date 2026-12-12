@@ -1259,6 +1259,8 @@
           '<div class="sc-tease-cta"><button class="mini-primary" type="button" id="mkVvipAsk">' + T('Langganan VVIP', 'Get VVIP') + '</button></div>' +
           ((window.PPKVvipPayHTML && window.PPKVvipPayHTML()) || '') + '</div>';
         try { if (window.PPKVvipPayBind) window.PPKVvipPayBind(out); } catch (e) { }
+        // v145: layar langsung turun ke info langganan, jangan cuma muncul di bawah lipatan
+        try { out.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { }
         var ask = document.getElementById('mkVvipAsk');
         if (ask) ask.onclick = function () {
           var item = document.querySelector('#acctMenu [data-menu="vvip"]');
