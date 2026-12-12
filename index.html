@@ -5244,18 +5244,19 @@ let zoneSignalState = null;
          LOW RISK   : SL < 40 pip
        Notif tampil di dalam aplikasi (toast) dan, kalau diizinkan, sebagai notifikasi browser.
        Tidak ada order otomatis, tidak ada klaim profit. */
+    const tx=(id,en)=>(typeof isEN==='function'&&isEN())?en:id;
     const NOTIF_KEY='ppk.signalnotif.v1';
     const notifOn=()=>{try{return localStorage.getItem(NOTIF_KEY)==='1';}catch(e){return false;}};
     function paintNotifBtn(){
       const b=$('signalNotifBtn');if(!b)return;
       const on=notifOn();b.setAttribute('aria-pressed',String(on));
-      b.textContent=on?tr('Notif sinyal: Nyala','Signal notif: On'):tr('Notif sinyal: Mati','Signal notif: Off');
+      b.textContent=on?tx('Notif sinyal: Nyala','Signal notif: On'):tx('Notif sinyal: Mati','Signal notif: Off');
       b.classList.toggle('on',on);
     }
     function riskLabelOf(risk){
-      if(risk==='HIGH')return tr('SIGNAL HIGH RISK','SIGNAL HIGH RISK');
-      if(risk==='MID')return tr('SIGNAL MID RISK','SIGNAL MID RISK');
-      return tr('SIGNAL LOW RISK','SIGNAL LOW RISK');
+      if(risk==='HIGH')return tx('SIGNAL HIGH RISK','SIGNAL HIGH RISK');
+      if(risk==='MID')return tx('SIGNAL MID RISK','SIGNAL MID RISK');
+      return tx('SIGNAL LOW RISK','SIGNAL LOW RISK');
     }
     let sigToastTimer=null;
     function showSignalToast(html,cls){
@@ -5295,9 +5296,9 @@ let zoneSignalState = null;
             else granted=Notification.permission==='granted';
           }
         }catch(e){granted=false;}
-        showSignalToast('<b>'+tr('Notif sinyal nyala','Signal notifications on')+'</b><div>'+
-          (granted?tr('Kamu akan diberi tahu setiap sinyal terbit, lengkap dengan tingkat risikonya (HIGH / MID / LOW).','You will be notified whenever a signal fires, with its risk level (HIGH / MID / LOW).')
-                 :tr('Notifikasi browser diblokir, jadi notif hanya muncul di dalam aplikasi. Itu tetap jalan selama halaman terbuka.','Browser notifications are blocked, so notifications appear inside the app only. That still works while the page is open.'))+'</div>','wait');
+        showSignalToast('<b>'+tx('Notif sinyal nyala','Signal notifications on')+'</b><div>'+
+          (granted?tx('Kamu akan diberi tahu setiap sinyal terbit, lengkap dengan tingkat risikonya (HIGH / MID / LOW).','You will be notified whenever a signal fires, with its risk level (HIGH / MID / LOW).')
+                 :tx('Notifikasi browser diblokir, jadi notif hanya muncul di dalam aplikasi. Itu tetap jalan selama halaman terbuka.','Browser notifications are blocked, so notifications appear inside the app only. That still works while the page is open.'))+'</div>','wait');
       }
     });
     try{window.addEventListener('ppk-new-signal',(e)=>onNewSignal(e.detail));}catch(e){}
