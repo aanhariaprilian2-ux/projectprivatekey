@@ -280,6 +280,15 @@
     };
     log.push(record);
     saveLog();
+    /* v159: beri tahu aplikasi bahwa ada sinyal BARU terbit (untuk notifikasi
+       HIGH / MID / LOW RISK). Tingkat risiko memakai aturan kartu sinyal: jarak SL dalam pip. */
+    try {
+      const slPips = Math.round(recordSlPips(record));
+      const risk = slPips >= 80 ? 'HIGH' : slPips >= 40 ? 'MID' : 'LOW';
+      window.dispatchEvent(new CustomEvent('ppk-new-signal', {
+        detail: { id: record.id, sym: record.sym, dir: record.dir, entry: record.entry, sl: record.sl, slPips, risk, mode: record.mode },
+      }));
+    } catch (err) { }
     return record;
   }
 
