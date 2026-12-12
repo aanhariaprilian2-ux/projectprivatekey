@@ -187,7 +187,7 @@
 
   /* ---------- ambil data ---------- */
   function fetchTf(name, iv) {
-    var q = '?symbol=' + encodeURIComponent(name) + '&interval=' + encodeURIComponent(iv) + '&limit=300';
+    var q = '?symbol=' + encodeURIComponent(name) + '&interval=' + encodeURIComponent(iv) + '&limit=300&mode=scan';
     return fetchJson(q).then(function (j) {
       var bars = (j.bars || []).map(function (b) {
         return { time: Date.parse(b.openTime), open: +b.open, high: +b.high, low: +b.low, close: +b.close, isOpen: !!b.isOpen };
