@@ -482,9 +482,9 @@
         var hint = T('cubit untuk lihat angka footprint', 'pinch in for footprint numbers');
         var hw = g.measureText(hint).width + 10;
         g.fillStyle = 'rgba(255,255,255,.85)';
-        g.fillRect(padL + plotW / 2 - hw / 2, padT + plotH - 17, hw, 13);
+        g.fillRect(padL + plotW - hw - 4, padT + plotH - 17, hw, 13);
         g.fillStyle = 'rgba(18,56,95,.75)';
-        g.fillText(hint, padL + plotW / 2 - hw / 2 + 5, padT + plotH - 7.5);
+        g.fillText(hint, padL + plotW - hw + 1, padT + plotH - 7.5);
       } else {
         var cellMap = {};
         var tcols = {};
@@ -596,6 +596,7 @@
       } else { depthQty = null; }   /* harga feed beda jauh → jangan digambar (bisa menyesatkan) */
     }
     var srcArr = depthQty || prof;
+    depthQtyNow = depthQty;
     var pmax = 0; for (var q = 0; q < 64; q++) if (srcArr[q] > pmax) pmax = srcArr[q];
     var profW = 46, rowH2 = plotH / 64;
     for (var q2 = 0; q2 < 64; q2++) {
@@ -627,6 +628,40 @@
         g.fillStyle = '#fff'; g.fillText(lbl, padL + 6, wallY + 2.5);
       }
     }
+
+    /* ---- 4c. RENCANA ENTRY: zona, entry, SL, TP1 ---- */
+    var plan = computePlan(srcArr, 64, lo, hi);
+    if (plan) {
+      var bandTop = yOf(Math.min(plan.zone.top, hi)), bandBot = yOf(Math.max(plan.zone.bottom, lo));
+      if (bandBot > bandTop) {
+        g.fillStyle = plan.side === 'BUY' ? 'rgba(15,157,99,.14)' : 'rgba(217,58,58,.14)';
+        g.fillRect(padL, bandTop, plotW, bandBot - bandTop);
+        g.strokeStyle = plan.side === 'BUY' ? 'rgba(15,157,99,.55)' : 'rgba(217,58,58,.55)';
+        g.lineWidth = 1;
+        g.beginPath(); g.moveTo(padL, bandTop); g.lineTo(padL + plotW, bandTop); g.stroke();
+        g.beginPath(); g.moveTo(padL, bandBot); g.lineTo(padL + plotW, bandBot); g.stroke();
+      }
+      var drawLvl = function (price, color, label, dashed) {
+        if (price < lo || price > hi) return;
+        var y = yOf(price);
+        g.strokeStyle = color; g.lineWidth = 1.4;
+        if (dashed) g.setLineDash([5, 4]);
+        g.beginPath(); g.moveTo(padL, y); g.lineTo(padL + plotW, y); g.stroke();
+        g.setLineDash([]);
+        g.font = '800 8px system-ui,Arial';
+        var tw = g.measureText(label).width + 8;
+        g.fillStyle = color;
+        g.fillRect(padL + plotW - tw - 2, y - 6.5, tw, 12);
+        g.fillStyle = '#fff';
+        g.fillText(label, padL + plotW - tw + 2, y + 2.5);
+      };
+      drawLvl(plan.entry, plan.side === 'BUY' ? '#0f9d63' : '#d93a3a',
+        (plan.side === 'BUY' ? T('ENTRY BELI ', 'BUY ENTRY ') : T('ENTRY JUAL ', 'SELL ENTRY ')) + px(plan.entry, symDef(S.sym).digits), false);
+      drawLvl(plan.sl, '#b32020', 'SL ' + px(plan.sl, symDef(S.sym).digits), true);
+      drawLvl(plan.tp1, '#0b6b57', 'TP1 ' + px(plan.tp1, symDef(S.sym).digits), true);
+    }
+    S.plan = plan;
+    renderPlan(plan);
 
     /* ---- 5. sumbu harga + harga terakhir ---- */
     var lastBar = vis[vis.length - 1];
@@ -665,6 +700,127 @@
 
     drawPanels();
     drawLadder();
+  }
+
+  /* ===========================================================================
+     RENCANA ENTRY — menerjemahkan peta likuiditas jadi area acuan entry.
+     Aturan yang dipakai (sama dengan mesin sinyal aplikasi):
+       - Entry di tepi zona likuiditas (wall), bukan mengejar harga.
+       - SL di balik tepi jauh zona + buffer 0,6 × ATR(M5), maksimum 100 pip.
+       - TP1 = 5 × jarak SL (R:R 1:5).
+       - Batal kalau candle tutup melewati zona.
+     Ini ACUAN, bukan jaminan. Tidak ada order otomatis.
+     ======================================================================== */
+  function atrNow() {
+    var i = S.bars.length - 1;
+    var a = atrAt(S.bars, i, 14);
+    return a || 0;
+  }
+
+  function computePlan(profArr, rows, lo, hi) {
+    var bars = S.bars;
+    if (!bars.length) return null;
+    var price = bars[bars.length - 1].close;
+    var d = symDef(S.sym), pip = d.pip;
+    var cap = 100;                                     /* batas SL aplikasi (pip) */
+    var atr = atrNow();
+    var step = (hi - lo) / rows;
+
+    /* cari puncak likuiditas terkuat di bawah & di atas harga */
+    var bestBelow = -1, bestBelowVal = 0, bestAbove = -1, bestAboveVal = 0;
+    for (var r = 0; r < rows; r++) {
+      var lvl = lo + step * (r + 0.5);
+      var v = profArr[r] || 0;
+      if (!v) continue;
+      if (lvl < price && v > bestBelowVal) { bestBelowVal = v; bestBelow = r; }
+      if (lvl > price && v > bestAboveVal) { bestAboveVal = v; bestAbove = r; }
+    }
+    if (bestBelow < 0 && bestAbove < 0) return null;
+
+    var zoneOf = function (row) {
+      var top = lo + step * (row + 1), bot = lo + step * row;
+      return { top: top, bottom: bot, mid: (top + bot) / 2 };
+    };
+
+    /* arah: EMA20 vs EMA200 + posisi terhadap VWAP */
+    var closes = bars.map(function (b) { return b.close; });
+    var e20 = ema(closes, 20), e200 = ema(closes, 200);
+    var vwapArr = vwapSeries(bars, Math.max(0, bars.length - 200));
+    var last = bars.length - 1;
+    var upTrend = e20[last] != null && e200[last] != null ? e20[last] > e200[last] : null;
+    var aboveVwap = vwapArr[last] != null ? price > vwapArr[last] : null;
+    var bias = upTrend === null ? 'NETRAL' : (upTrend && aboveVwap !== false) ? 'NAIK' : (!upTrend && aboveVwap !== true) ? 'TURUN' : 'CAMPUR';
+
+    /* sisi yang diutamakan: tren naik → beli di zona bawah; tren turun → jual di zona atas */
+    var side = bias === 'NAIK' ? 'BUY' : bias === 'TURUN' ? 'SELL' : (bestBelow >= 0 && bestAbove >= 0
+      ? (Math.abs(zoneOf(bestBelow).mid - price) <= Math.abs(zoneOf(bestAbove).mid - price) ? 'BUY' : 'SELL')
+      : (bestBelow >= 0 ? 'BUY' : 'SELL'));
+
+    var row = side === 'BUY' ? bestBelow : bestAbove;
+    if (row < 0) { side = side === 'BUY' ? 'SELL' : 'BUY'; row = side === 'BUY' ? bestBelow : bestAbove; }
+    if (row < 0) return null;
+
+    var z = zoneOf(row);
+    var entry = side === 'BUY' ? z.top : z.bottom;     /* masuk dari tepi zona yang lebih dekat harga */
+    var buffer = Math.max(2 * pip, 0.6 * atr);
+    var sl = side === 'BUY' ? z.bottom - buffer : z.top + buffer;
+    var slPips = Math.abs(entry - sl) / pip;
+    var capped = slPips > cap;
+    if (capped) slPips = cap;
+    var tp1 = side === 'BUY' ? entry + 5 * Math.abs(entry - sl) : entry - 5 * Math.abs(entry - sl);
+    var distPips = Math.abs(price - entry) / pip;
+
+    return {
+      side: side, bias: bias, price: price,
+      zone: { top: z.top, bottom: z.bottom },
+      entry: entry, sl: sl, tp1: tp1,
+      slPips: Math.round(slPips), capped: capped,
+      distPips: Math.round(distPips),
+      atr: atr, pip: pip,
+      otherSide: side === 'BUY'
+        ? (bestAbove >= 0 ? zoneOf(bestAbove) : null)
+        : (bestBelow >= 0 ? zoneOf(bestBelow) : null)
+    };
+  }
+
+  var planSig = '';
+  var depthQtyNow = null;
+  function renderPlan(plan) {
+    var box = el('lvcPlan');
+    if (!box) return;
+    if (!plan) { box.innerHTML = '<div class="lvc-plan-empty">' + T('Belum ada data untuk rencana entry', 'No data for an entry plan yet') + '</div>'; return; }
+    var sig = [plan.side, plan.entry.toFixed(2), plan.sl.toFixed(2), plan.tp1.toFixed(2), plan.distPips, plan.bias, plan.capped, !!depthQtyNow].join('|');
+    if (sig === planSig) return;
+    planSig = sig;
+    var d = symDef(S.sym);
+    var buy = plan.side === 'BUY';
+    var rows = [
+      ['Entry', px(plan.entry, d.digits)],
+      ['SL', px(plan.sl, d.digits) + ' (' + plan.slPips + ' pip)'],
+      ['TP1', px(plan.tp1, d.digits) + ' (1:5)'],
+      [T('Jarak dari harga', 'Distance from price'), plan.distPips + ' pip']
+    ];
+    box.className = 'lvc-plan ' + (buy ? 'buy' : 'sell');
+    box.innerHTML =
+      '<div class="lvc-plan-head">' +
+        '<b>' + (buy ? T('RENCANA BELI', 'BUY PLAN') : T('RENCANA JUAL', 'SELL PLAN')) + '</b>' +
+        '<span>' + T('struktur ', 'structure ') + plan.bias + '</span>' +
+      '</div>' +
+      '<div class="lvc-plan-zone">' + T('Zona acuan', 'Reference zone') + ': <b>' + px(plan.zone.bottom, d.digits) + ' – ' + px(plan.zone.top, d.digits) + '</b>'
+        + (depthQtyNow ? '' : ' <i style="color:#8a5a00">(' + T('estimasi candle', 'candle estimate') + ')</i>') + '</div>' +
+      '<div class="lvc-plan-grid">' + rows.map(function (r) {
+        return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
+      }).join('') + '</div>' +
+      (plan.distPips > 60 ? '<div class="lvc-plan-wait">' + T('Harga masih ' + plan.distPips + ' pip dari zona — tunggu harga masuk, jangan mengejar.', 'Price is still ' + plan.distPips + ' pips away — wait for it, do not chase.') + '</div>' : '') +
+      '<div class="lvc-plan-note">' +
+        (plan.capped
+          ? T('SL melewati batas 100 pip — rencana ini TIDAK diambil, tunggu setup lain.', 'SL exceeds the 100-pip cap — skip this plan, wait for another setup.')
+          : (buy
+            ? T('Berlaku kalau harga turun masuk zona lalu ada candle menolak naik. Batal kalau candle M5 tutup di bawah SL.', 'Valid if price drops into the zone and a candle rejects upward. Cancel if an M5 candle closes below SL.')
+            : T('Berlaku kalau harga naik masuk zona lalu ada candle menolak turun. Batal kalau candle M5 tutup di atas SL.', 'Valid if price rises into the zone and a candle rejects downward. Cancel if an M5 candle closes above SL.'))) +
+        ' ' + T('Acuan saja, bukan jaminan.', 'Reference only, not a guarantee.') +
+      '</div>' +
+      (plan.otherSide ? '<div class="lvc-plan-other">' + T('Zona lawan terdekat', 'Nearest opposite zone') + ': ' + px(plan.otherSide.bottom, d.digits) + ' – ' + px(plan.otherSide.top, d.digits) + '</div>' : '');
   }
 
   function drawEmpty(g, W, H) {
@@ -972,6 +1128,7 @@
     setSym: function (s) { S.sym = s; S.offset = 0; S.real = null; paintControls(); return loadBars(); },
     setTf: function (t) { S.tf = t; S.offset = 0; S.real = null; paintControls(); return loadBars(); },
     toggle: function (k) { S.ind[k] = !S.ind[k]; paintControls(); draw(); return S.ind[k]; },
+    plan: function () { return S.plan ? { side: S.plan.side, bias: S.plan.bias, entry: S.plan.entry, sl: S.plan.sl, tp1: S.plan.tp1, slPips: S.plan.slPips, capped: S.plan.capped } : null; },
     zoom: function (n) { S.zoom = Math.max(8, Math.min(320, Math.round(n || S.zoom))); draw(); return S.zoom; }
   };
 
