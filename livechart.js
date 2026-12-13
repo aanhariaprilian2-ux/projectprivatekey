@@ -543,7 +543,7 @@
     /* ---- 3. EMA + VWAP ---- */
     if (S.ind.ema) {
       var closes = bars.map(function (b) { return b.close; });
-      [[20, '#2f6fd0'], [50, '#7a4bd0'], [200, '#8a6d3b']].forEach(function (pair) {
+      [[20, '#111418'], [50, '#8A919B'], [200, '#B45309']].forEach(function (pair) {
         var arr = ema(closes, pair[0]);
         g.strokeStyle = pair[1]; g.lineWidth = 1.4; g.beginPath();
         var started = false;
@@ -557,7 +557,7 @@
     }
     if (S.ind.vwap) {
       var vw = vwapSeries(bars, start);
-      g.strokeStyle = '#e8a51b'; g.lineWidth = 1.8; g.beginPath();
+      g.strokeStyle = '#0A0B0D'; g.lineWidth = 1.4; g.setLineDash([5, 3]); g.beginPath();
       var st = false;
       for (var k3 = 0; k3 < vis.length; k3++) {
         var v2 = vw[start + k3]; if (v2 == null) continue;
@@ -567,9 +567,10 @@
       g.stroke();
       var lastVw = vw[bars.length - 1];
       if (lastVw != null) {
-        g.fillStyle = '#b07800'; g.font = '600 10px system-ui,Arial';
+        g.fillStyle = '#3F4753'; g.font = '600 10px system-ui,Arial';
         g.fillText('VWAP ' + px(lastVw, symDef(S.sym).digits), padL + 4, Math.max(10, yOf(lastVw) - 3));
       }
+      g.setLineDash([]);
     }
 
     /* ---- 4. kolom kanan: tebal order per level, dibagi zona jual / zona beli ---- */
@@ -670,15 +671,15 @@
     var steps = 5;
     for (var s2 = 0; s2 <= steps; s2++) {
       var p2 = lo + (hi - lo) * (s2 / steps), y4 = yOf(p2);
-      g.strokeStyle = 'rgba(20,40,70,.10)'; g.lineWidth = 1;
+      g.strokeStyle = 'rgba(10,11,13,.07)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(padL, y4); g.lineTo(W - padR, y4); g.stroke();
       /* jangan tulis label yang bertabrakan dengan badge harga terakhir */
       if (Math.abs(y4 - yLastBar) > 9 && y4 < padT + plotH - 10) {
-        g.fillStyle = '#5a6b80';
+        g.fillStyle = '#6B7280';
         g.fillText(px(p2, symDef(S.sym).digits), W - padR + 4, y4 + 3.5);
       }
     }
-    g.strokeStyle = 'rgba(20,40,70,.55)'; g.setLineDash([4, 4]);
+    g.strokeStyle = 'rgba(10,11,13,.45)'; g.setLineDash([4, 4]);
     g.beginPath(); g.moveTo(padL, yLastBar); g.lineTo(W - padR, yLastBar); g.stroke(); g.setLineDash([]);
     g.fillStyle = lastBar.close >= lastBar.open ? '#0f9d63' : '#d93a3a';
     g.fillRect(W - padR + 1, yLastBar - 8, padR - 3, 16);
@@ -686,7 +687,7 @@
     g.fillText(px(lastBar.close, symDef(S.sym).digits), W - padR + 4, yLastBar + 4);
 
     /* ---- 6. label waktu ---- */
-    g.fillStyle = '#7b8899'; g.font = '500 9px system-ui,Arial';
+    g.fillStyle = '#8A919B'; g.font = '500 9px system-ui,Arial';
     var perCol = plotW / vis.length;
     var minGap = 52;                                  /* jangan sampai label saling menimpa */
     var tickEvery = Math.max(1, Math.ceil(minGap / Math.max(0.001, perCol)));
@@ -824,7 +825,7 @@
   }
 
   function drawEmpty(g, W, H) {
-    g.fillStyle = '#8b97a6'; g.font = '600 12px system-ui,Arial';
+    g.fillStyle = '#9AA1AB'; g.font = '600 12px system-ui,Arial';
     var msg = S.loading ? T('Memuat candle…', 'Loading candles…') : (S.err || T('Belum ada data', 'No data yet'));
     g.fillText(msg, 14, H / 2);
   }
@@ -842,7 +843,7 @@
     var g = cv.getContext('2d');
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, W, H);
-    g.fillStyle = '#fbfdff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, W, H);
     var bars = S.bars;
     if (!bars.length) return;
 
@@ -867,7 +868,7 @@
                                  : (b.close >= b.open ? 'rgba(15,157,99,.42)' : 'rgba(217,58,58,.42)');
         g.fillRect(padL + k * colW, volH - hgt, Math.max(1, colW * 0.7), hgt);
       }
-      g.fillStyle = '#5a6b80'; g.font = '600 9px system-ui,Arial';
+      g.fillStyle = '#6B7280'; g.font = '600 9px system-ui,Arial';
       g.fillText(S.real && S.real.vol ? ('VOLUME · ' + (S.real.srcVol || '') + ' ASLI') : T('VOLUME · estimasi candle', 'VOLUME · candle estimate'), padL + 2, 10);
     }
 
@@ -875,14 +876,14 @@
       var cum = 0, series = [], dmax = 1;
       for (var j = start; j < end; j++) { cum += deltaAt(j).d; series.push(cum); if (Math.abs(cum) > dmax) dmax = Math.abs(cum); }
       var zeroY = cvdTop + cvdH / 2;
-      g.strokeStyle = 'rgba(20,40,70,.15)'; g.beginPath(); g.moveTo(padL, zeroY); g.lineTo(W - padR, zeroY); g.stroke();
-      g.strokeStyle = '#1d7fd6'; g.lineWidth = 1.6; g.beginPath();
+      g.strokeStyle = 'rgba(10,11,13,.12)'; g.beginPath(); g.moveTo(padL, zeroY); g.lineTo(W - padR, zeroY); g.stroke();
+      g.strokeStyle = '#3F4753'; g.lineWidth = 1.6; g.beginPath();
       for (var m = 0; m < series.length; m++) {
         var xx = padL + m * colW + colW / 2, yy = zeroY - (series[m] / dmax) * (cvdH / 2 - 2);
         if (m === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
       }
       g.stroke();
-      g.fillStyle = '#5a6b80'; g.font = '600 9px system-ui,Arial';
+      g.fillStyle = '#6B7280'; g.font = '600 9px system-ui,Arial';
       g.fillText(S.real && S.real.delta ? ('CVD · delta taker ' + (S.real.srcVol || '') + ' ASLI')
                                         : T('CVD · estimasi dari candle', 'CVD · candle estimate'), padL + 2, cvdTop + 9);
     }
