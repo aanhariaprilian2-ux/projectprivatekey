@@ -1202,6 +1202,12 @@
     reconcile(app()?.quote?.mid, app()?.quote?.symbol || currentSymbol());
     renderHome();
     setSignalSeg('signals');
+
+    /* v176: panaskan chart di latar belakang supaya tab Chart langsung terisi.
+       Candle tersimpan digambar dulu, jadi tidak perlu menunggu jaringan. */
+    const warmChart = () => { try { window.PPKMarket?.prefetch?.(); } catch (err) {} };
+    setTimeout(warmChart, 900);
+    window.addEventListener('member-dashboard-open', () => setTimeout(warmChart, 400), { once: true });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
