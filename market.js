@@ -156,16 +156,50 @@
     return out;
   }
 
+  /* v176: simpan candle terakhir per simbol+TF di perangkat.
+     Tujuan: chart TIDAK kosong menunggu jaringan — candle tersimpan digambar dulu,
+     lalu diam-diam diperbarui dari feed. Angka lama ditandai "tersimpan". */
+  var LSK = 'ppk.bars176.';
+  function cachedBars(sym, tf) {
+    try {
+      var raw = localStorage.getItem(LSK + sym + '.' + tf);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.bars || !o.bars.length || !o.at) return null;
+      if (Date.now() - o.at > 1000 * 60 * 60 * 72) return null;   // lebih tua dari 3 hari = buang
+      return o;
+    } catch (e) { return null; }
+  }
+  function saveBars(sym, tf, bars) {
+    try { localStorage.setItem(LSK + sym + '.' + tf, JSON.stringify({ at: Date.now(), bars: bars.slice(-400) })); } catch (e) {}
+  }
+
   function load(force) {
     var tf = tfOf(state.tf), sym = symOf(state.sym);
     var key = state.sym + '|' + state.tf;
     var hit = cache[key];
-    if (hit && !force && Date.now() - hit.at < 4000) { state.bars = hit.bars; draw(); return Promise.resolve(); }
+    if (hit && !force && Date.now() - hit.at < 4000) { state.bars = hit.bars; state.barsKey = key; draw(); return Promise.resolve(); }
+    /* v176: kalau layar masih milik simbol/TF lain (atau kosong), gambar candle tersimpan dulu */
+    if (state.barsKey !== key) {
+      var saved = cachedBars(state.sym, state.tf);
+      if (saved) {
+        state.bars = saved.bars; state.barsKey = key;
+        draw();
+        setState(T('candle tersimpan (' + agoText(saved.at) + ') — memperbarui…',
+          'saved candles (' + agoText(saved.at) + ') — updating…'));
+      }
+    }
     state.busy = true;
     var mySeq = ++reqSeq;
     var need = tf.x > 1 ? Math.min(1500, 300 * tf.x) : 300;
     if (!state.bars.length) setState(T('memuat candle…', 'loading candles…'));
+    /* v176: kalau feed tidak menjawab >7 detik, beri tahu jujur (jangan diam saja) */
+    var slowTimer = setTimeout(function () {
+      if (mySeq !== reqSeq || !state.busy) return;
+      setState(T('feed lambat — masih mencoba… (bisa tekan Muat ulang)', 'feed is slow — still trying… (you can press Reload)'));
+    }, 7000);
     return fetchBase(sym.id, tf.base, need).then(function (base) {
+      clearTimeout(slowTimer);
       if (mySeq !== reqSeq) return;                      // sudah ganti simbol/TF — buang jawaban basi
       var bars = aggregate(base, tf.x);
       var closed = bars.filter(function (b) { return !b.isOpen; });
@@ -175,10 +209,12 @@
       state.barsKey = key;                    // v151: penanda candle ini milik simbol/TF apa
       state.err = '';
       cache[key] = { at: Date.now(), bars: bars };
+      saveBars(state.sym, state.tf, bars);          // v176: untuk pembukaan berikutnya
       state.busy = false;
       setState('');
       draw();
     }).catch(function (err) {
+      clearTimeout(slowTimer);
       if (mySeq !== reqSeq) return;
       state.busy = false;
       var msg = String(err && err.message || '');
@@ -199,6 +235,13 @@
     });
   }
 
+  function agoText(at) {
+    var d = Math.max(0, Math.round((Date.now() - at) / 60000));
+    if (d < 1) return T('baru saja', 'just now');
+    if (d < 60) return d + T(' menit lalu', ' min ago');
+    var h = Math.round(d / 60);
+    return h + T(' jam lalu', ' h ago');
+  }
   function setState(msg, bad) {
     var el = $('mkState');
     if (!el) return;
@@ -1784,6 +1827,7 @@
           best: sc.plan.best, pips: sc.plan.pips, runPips: sc.plan.runPips } : null };
     },
     refresh: function () { return load(true); },
+    prefetch: function () { try { if (!state.mounted) mount(); load(false); } catch (e) {} },   // v176: panaskan chart di latar belakang
     setSymbol: function (id) { setSym(id); },
     setTf: setTf,
     setType: setType,
