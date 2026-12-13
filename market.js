@@ -319,6 +319,247 @@
   }
 
   /* ---------- gambar ---------- */
+  /* ============================================================
+     v175 — MESIN PINDAI SATU GARIS (pengganti scanner lama)
+     - alur: garis dari dua swing terakhir (pivot high/low)
+     - BOS  : harga tutup menembus swing sebelumnya
+     - Sweep: sumbu melewati swing lalu tutup balik ke dalam
+     - rencana: entry = harga terakhir, SL di luar swing (maks 100 pip),
+                target berjalan (trailing) mengikuti harga terbaik
+     Semua dihitung dari candle yang benar-benar ada. Tidak ada angka karangan.
+     ============================================================ */
+  function pipSizeV175() {
+    var s2 = state.sym;
+    if (s2 === 'XAUUSD') return 0.1;
+    if (s2 === 'USDJPY') return 0.01;
+    if (s2 === 'BTCUSD') return 1;
+    if (s2 === 'USTEC' || s2 === 'US500') return 1;
+    return 0.0001;
+  }
+  function atrV175(bars, n) {
+    if (!bars || bars.length < 3) return 0;
+    var k = Math.min(n || 14, bars.length - 1), sum = 0;
+    for (var i = bars.length - k; i < bars.length; i++) {
+      var b = bars[i], p = bars[i - 1];
+      var tr = Math.max(b.high - b.low, Math.abs(b.high - p.close), Math.abs(b.low - p.close));
+      sum += tr;
+    }
+    return sum / k;
+  }
+  function scanV175(bars) {
+    if (!bars || bars.length < 30) return null;
+    var n = bars.length, L = 2, R = 2, hs = [], ls = [];
+    for (var i = L; i < n - R; i++) {
+      var b = bars[i], ih = true, il = true;
+      for (var j = i - L; j <= i + R; j++) {
+        if (j === i || j < 0 || j >= n) continue;
+        if (bars[j].high >= b.high) ih = false;
+        if (bars[j].low <= b.low) il = false;
+      }
+      if (ih) hs.push({ i: i, p: b.high, t: b.time });
+      if (il) ls.push({ i: i, p: b.low, t: b.time });
+    }
+    if (!hs.length || !ls.length) return null;
+    var last = bars[n - 1], hiRef = null, loRef = null, k;
+    for (k = hs.length - 1; k >= 0; k--) { if (hs[k].i < n - 3) { hiRef = hs[k]; break; } }
+    for (k = ls.length - 1; k >= 0; k--) { if (ls[k].i < n - 3) { loRef = ls[k]; break; } }
+
+    /* BOS: pernah menembus swing dalam 12 candle terakhir */
+    var side = null, bos = null, i2, c;
+    for (i2 = n - 1; i2 >= Math.max(1, n - 12) && !bos; i2--) {
+      c = bars[i2];
+      if (hiRef && c.close > hiRef.p) { side = 'BUY'; bos = { i: i2, p: hiRef.p, t: c.time, kind: 'BOS' }; }
+      else if (loRef && c.close < loRef.p) { side = 'SELL'; bos = { i: i2, p: loRef.p, t: c.time, kind: 'BOS' }; }
+    }
+    /* SWEEP: sumbu menembus swing, tutup balik */
+    var sweep = null, i3;
+    for (i3 = n - 1; i3 >= Math.max(1, n - 10) && !sweep; i3--) {
+      c = bars[i3];
+      if (hiRef && c.high > hiRef.p && c.close < hiRef.p) sweep = { i: i3, p: hiRef.p, t: c.time, kind: 'Sweep' };
+      else if (loRef && c.low < loRef.p && c.close > loRef.p) sweep = { i: i3, p: loRef.p, t: c.time, kind: 'Sweep' };
+    }
+    /* kalau belum ada BOS, pakai arah struktur: posisi harga terhadap dua swing */
+    var bias = side;
+    if (!bias) {
+      var mid = (hiRef.p + loRef.p) / 2;
+      bias = last.close >= mid ? 'BUY' : 'SELL';
+    }
+    /* ALUR: dua swing sejenis terakhir */
+    var alur = null;
+    if (bias === 'SELL' && hs.length >= 2) {
+      var a1 = hs[hs.length - 2], b1 = hs[hs.length - 1];
+      alur = { t1: a1.t, p1: a1.p, t2: b1.t, p2: b1.p, up: false };
+    } else if (ls.length >= 2) {
+      var a2 = ls[ls.length - 2], b2 = ls[ls.length - 1];
+      alur = { t1: a2.t, p1: a2.p, t2: b2.t, p2: b2.p, up: true };
+    }
+    if (alur && alur.t2 === alur.t1) alur = null;
+
+    /* RENCANA: SL di luar swing, maksimal 100 pip */
+    var pip = pipSizeV175(), atr = atrV175(bars, 14), plan = null;
+    if (atr > 0) {
+      if (bias === 'BUY') {
+        var swingLo = loRef ? loRef.p : last.close - atr * 1.5;
+        var slAtr = last.close - Math.max(atr * 1.2, 2 * pip);
+        var sl = Math.min(swingLo, slAtr);
+        if ((last.close - sl) / pip > 100) sl = slAtr;              /* swing terlalu jauh → pakai ATR */
+        if ((last.close - sl) / pip > 100) sl = last.close - 100 * pip;
+        var risk = last.close - sl;
+        if (risk > 0) plan = { side: 'BUY', entry: last.close, sl: sl, tp1: last.close + 5 * risk, risk: risk };
+      } else {
+        var swingHi = hiRef ? hiRef.p : last.close + atr * 1.5;
+        var slAtr2 = last.close + Math.max(atr * 1.2, 2 * pip);
+        var sl2 = Math.max(swingHi, slAtr2);
+        if ((sl2 - last.close) / pip > 100) sl2 = slAtr2;
+        if ((sl2 - last.close) / pip > 100) sl2 = last.close + 100 * pip;
+        var risk2 = sl2 - last.close;
+        if (risk2 > 0) plan = { side: 'SELL', entry: last.close, sl: sl2, tp1: last.close - 5 * risk2, risk: risk2 };
+      }
+    }
+    /* TRAILING: target berjalan mengikuti harga terbaik sejak rencana lahir */
+    if (plan) {
+      var key = plan.side + '|' + plan.entry.toFixed(5) + '|' + plan.sl.toFixed(5);
+      var tr = state.trail175;
+      if (!tr || tr.key !== key || tr.sym !== state.sym) {
+        tr = { key: key, sym: state.sym, best: plan.entry, side: plan.side };
+        state.trail175 = tr;
+      }
+      if (plan.side === 'BUY' && last.close > tr.best) tr.best = last.close;
+      if (plan.side === 'SELL' && last.close < tr.best) tr.best = last.close;
+      plan.best = tr.best;
+      plan.pips = Math.round(plan.risk / pip);
+      plan.runPips = Math.round((plan.side === 'BUY' ? tr.best - plan.entry : plan.entry - tr.best) / pip);
+    } else {
+      state.trail175 = null;
+    }
+    return { bias: bias, alur: alur, bos: bos, sweep: sweep, plan: plan, atr: atr, pip: pip, lastI: n - 1,
+      ready: Math.max(0, Math.min(100, Math.round(n / 120 * 100))) };
+  }
+
+  /* gambar kotak + garis alur + label BOS/Sweep */
+  function drawScanV175(g, geo, sc) {
+    if (!sc) return;
+    var left = geo.left, right = geo.right, top = geo.top, bottom = geo.bottom, step = geo.step;
+    var X = function (i) { return left + step * (i + 0.5); };
+    var y = geo.y, pb = geo.pb, digits = geo.digits;
+
+    /* --- kotak target (biru) lalu kotak SL (merah) --- */
+    if (sc.plan) {
+      var p = sc.plan;
+      var entryY = y(p.entry), slY = y(p.sl), bestY = y(p.best == null ? p.entry : p.best);
+      var xL = X(Math.max(0, sc.lastI - 34)), xR = right - 2;
+      g.save();
+      /* SL: merah, dari entry ke SL */
+      g.fillStyle = 'rgba(255,95,95,.16)';
+      g.fillRect(xL, Math.min(entryY, slY), xR - xL, Math.abs(slY - entryY));
+      g.strokeStyle = 'rgba(255,95,95,.65)'; g.lineWidth = 1;
+      g.strokeRect(xL + .5, Math.min(entryY, slY) + .5, xR - xL, Math.max(1, Math.abs(slY - entryY)));
+      /* TARGET: biru, dari entry ke harga terbaik (berjalan) */
+      g.fillStyle = 'rgba(96,165,250,.16)';
+      g.fillRect(xL, Math.min(entryY, bestY), xR - xL, Math.max(4, Math.abs(bestY - entryY)));
+      g.strokeStyle = 'rgba(96,165,250,.7)';
+      g.strokeRect(xL + .5, Math.min(entryY, bestY) + .5, xR - xL, Math.max(4, Math.abs(bestY - entryY)));
+      /* TP1 (acuan 1:5) putus-putus */
+      var tpY = y(p.tp1);
+      if (tpY > top - 2 && tpY < bottom + 2) {
+        g.strokeStyle = 'rgba(96,165,250,.55)'; g.setLineDash([4, 3]);
+        g.beginPath(); g.moveTo(xL, tpY); g.lineTo(right, tpY); g.stroke(); g.setLineDash([]);
+        g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'right';
+        g.fillStyle = 'rgba(96,165,250,.9)';
+        g.fillText('TP1 ' + (p.side === 'BUY' ? '+' : '-') + (p.pips * 5) + 'p', right - 3, tpY - 3);
+        g.textAlign = 'left';
+      }
+      /* garis entry */
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(xL, entryY); g.lineTo(right, entryY); g.stroke(); g.setLineDash([]);
+      /* label */
+      g.font = '800 8px ui-monospace,monospace'; g.textAlign = 'left';
+      var lSl = 'SL ' + p.pips + 'p';
+      var xl2 = left + 4;            /* label di tepi kiri: tidak pernah menimpa harga di kanan */
+      g.fillStyle = 'rgba(255,95,95,.95)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(xl2, Math.min(entryY, slY) + 3, g.measureText(lSl).width + 8, 11, 3); g.fill(); }
+      else g.fillRect(xl2, Math.min(entryY, slY) + 3, g.measureText(lSl).width + 8, 11);
+      g.fillStyle = '#0B0E13'; g.fillText(lSl, xl2 + 4, Math.min(entryY, slY) + 11.5);
+      var lTg = 'TARGET ' + (p.runPips >= 0 ? '+' : '') + p.runPips + 'p';
+      var ty2 = Math.max(top + 4, Math.min(bottom - 14, Math.min(entryY, bestY) - 13));
+      g.fillStyle = 'rgba(96,165,250,.95)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(xl2, ty2, g.measureText(lTg).width + 8, 11, 3); g.fill(); }
+      else g.fillRect(xl2, ty2, g.measureText(lTg).width + 8, 11);
+      g.fillStyle = '#0B0E13'; g.fillText(lTg, xl2 + 4, ty2 + 8.5);
+      g.restore();
+    }
+
+    /* --- garis alur (teal) --- */
+    if (sc.alur) {
+      var t00 = geo.t00, dt = geo.dt;
+      var tx = function (t) { return left + step * ((t - t00) / dt + 0.5); };
+      var ax = tx(sc.alur.t1), bx = tx(sc.alur.t2);
+      var ay = y(sc.alur.p1), by = y(sc.alur.p2);
+      if (bx > ax) {
+        var kk = (by - ay) / (bx - ax);
+        var ex = right - 2, ey = by + kk * (ex - bx);
+        g.save();
+        g.strokeStyle = sc.alur.up ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.9)';
+        g.lineWidth = 2; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(Math.max(left, ax), ay); g.lineTo(ex, Math.max(top - 20, Math.min(bottom + 20, ey))); g.stroke();
+        g.fillStyle = sc.alur.up ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.9)';
+        g.beginPath(); g.arc(ax, ay, 2.6, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(bx, by, 2.6, 0, Math.PI * 2); g.fill();
+        g.restore();
+      }
+    }
+
+    /* --- label BOS / Sweep --- */
+    var tags = [];
+    if (sc.bos) tags.push({ t: sc.bos.t, p: sc.bos.p, txt: sc.bos.kind, col: sc.bias === 'BUY' ? '#2ED3A0' : '#FF5F5F' });
+    if (sc.sweep) tags.push({ t: sc.sweep.t, p: sc.sweep.p, txt: sc.sweep.kind, col: '#F5C542' });
+    tags.forEach(function (tg) {
+      var t00b = geo.t00, dtb = geo.dt;
+      var tx2 = left + step * ((tg.t - t00b) / dtb + 0.5);
+      if (tx2 < left || tx2 > right) return;
+      var ty3 = y(tg.p);
+      if (ty3 < top || ty3 > bottom) return;
+      g.save();
+      g.font = '800 8px ui-monospace,monospace'; g.textAlign = 'center';
+      var w = g.measureText(tg.txt).width + 10;
+      var yy = ty3 - 14;
+      if (yy < top + 8) yy = ty3 + 8;
+      g.fillStyle = tg.col;
+      if (g.roundRect) { g.beginPath(); g.roundRect(tx2 - w / 2, yy - 8.5, w, 11, 3); g.fill(); }
+      else g.fillRect(tx2 - w / 2, yy - 8.5, w, 11);
+      g.fillStyle = '#0B0E13';
+      g.fillText(tg.txt, tx2, yy);
+      g.restore();
+    });
+  }
+
+  /* tulis status ke satu baris di bawah chart */
+  function paintScanV175(sc) {
+    var line = $('mkScanTxt'), pct = $('mkScanPct'), strip = $('planStrip');
+    if (!line) return;
+    if (!sc) { line.textContent = T('menunggu candle…', 'waiting for candles…'); if (pct) pct.textContent = '0%'; if (strip) strip.classList.add('hidden'); return; }
+    if (pct) pct.textContent = sc.ready + '%';
+    var bits = [];
+    bits.push(T('ALUR ', 'FLOW ') + (sc.bias === 'BUY' ? T('NAIK', 'UP') : T('TURUN', 'DOWN')));
+    if (sc.bos) bits.push('BOS ' + timeLabel(sc.bos.t, state.tf));
+    if (sc.sweep) bits.push('Sweep ' + timeLabel(sc.sweep.t, state.tf));
+    line.textContent = bits.join(' · ');
+    if (strip) {
+      if (sc.plan) {
+        strip.classList.remove('hidden');
+        var sideEl = $('psSide');
+        sideEl.textContent = sc.plan.side === 'BUY' ? T('BELI', 'BUY') : T('JUAL', 'SELL');
+        sideEl.classList.toggle('sell', sc.plan.side === 'SELL');
+        $('psEntry').textContent = fmt(sc.plan.entry, digitsOf());
+        $('psSl').textContent = fmt(sc.plan.sl, digitsOf()) + ' (' + sc.plan.pips + 'p)';
+        $('psTp').textContent = fmt(sc.plan.tp1, digitsOf());
+        var run = $('psRun');
+        run.textContent = (sc.plan.runPips >= 0 ? '+' : '') + sc.plan.runPips + ' pip';
+        run.classList.toggle('minus', sc.plan.runPips < 0);
+      } else strip.classList.add('hidden');
+    }
+  }
+
   function draw() {
     var cv = $('mktChart');
     if (!cv) return;
@@ -346,14 +587,14 @@
     var bottom = axisY - subTotal;
 
     /* v148: panel sumbu harga kanan ala MT5 (latar terpisah + garis pemisah) */
-    g.fillStyle = 'rgba(255,255,255,.95)';
+    g.fillStyle = '#0B0E13';
     g.fillRect(right, 0, W - right, H);
-    g.strokeStyle = 'rgba(10,11,13,.10)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(255,255,255,.08)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(right + .5, 0); g.lineTo(right + .5, H); g.stroke();
 
     var bars = state.bars;
     if (!bars.length) {
-      g.fillStyle = 'rgba(107,114,128,.85)';
+      g.fillStyle = 'rgba(139,149,161,.9)';
       g.font = '700 10px ui-monospace,monospace';
       g.textAlign = 'center';
       g.fillText(T('menunggu data feed…', 'waiting for feed data…'), W / 2, H / 2);
@@ -369,8 +610,8 @@
 
     // grid + label harga
     var digits = digitsOf();
-    g.strokeStyle = 'rgba(10,11,13,0.08)'; g.lineWidth = 1;
-    g.font = '700 8px ui-monospace,monospace'; g.fillStyle = 'rgba(107,114,128,0.95)'; g.textAlign = 'left';
+    g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1;
+    g.font = '700 8px ui-monospace,monospace'; g.fillStyle = 'rgba(154,163,175,.95)'; g.textAlign = 'left';
     for (var i = 0; i <= 4; i++) {
       var gy = top + (bottom - top) * i / 4;
       g.beginPath(); g.moveTo(left, gy); g.lineTo(right, gy); g.stroke();
@@ -378,7 +619,7 @@
     }
     /* v148: grid waktu vertikal (MT5 punya kisi dua arah) */
     var stepG = (right - left) / Math.max(1, view.length);
-    g.strokeStyle = 'rgba(10,11,13,0.05)';
+    g.strokeStyle = 'rgba(255,255,255,.035)';
     [Math.floor(view.length * 0.25), Math.floor(view.length * 0.5), Math.floor(view.length * 0.75)].forEach(function (gi2) {
       if (!view[gi2]) return;
       var gx2 = left + stepG * (gi2 + 0.5);
@@ -397,7 +638,7 @@
       if (state.type === 'area') {
         grad = g.createLinearGradient(0, top, 0, bottom);
         var upTrend = view[view.length - 1].close >= view[0].close;
-        grad.addColorStop(0, upTrend ? 'rgba(15,157,88,.28)' : 'rgba(217,48,37,.26)');
+        grad.addColorStop(0, upTrend ? 'rgba(46,211,160,.26)' : 'rgba(255,95,95,.24)');
         grad.addColorStop(1, 'rgba(15,157,88,0)');
       }
       g.beginPath();
@@ -408,7 +649,7 @@
       }
       g.beginPath();
       view.forEach(function (b, i2) { var x = left + step * (i2 + 0.5); if (i2 === 0) g.moveTo(x, y(b.close)); else g.lineTo(x, y(b.close)); });
-      g.strokeStyle = view[view.length - 1].close >= view[0].close ? '#0f9d58' : '#d93025';
+      g.strokeStyle = view[view.length - 1].close >= view[0].close ? '#2ED3A0' : '#FF5F5F';
       g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
       // titik harga berjalan
       var liv = view[view.length - 1];
@@ -422,7 +663,7 @@
       // v136: batang OHLC (open kiri, close kanan)
       view.forEach(function (b, i2) {
         var x = left + step * (i2 + 0.5), w2 = Math.max(1.6, Math.min(6, step * 0.42));
-        var up = b.close >= b.open, col = up ? '#0f9d58' : '#d93025';
+        var up = b.close >= b.open, col = up ? '#2ED3A0' : '#FF5F5F';
         g.save();
         if (b.live) g.globalAlpha = 0.72;
         g.strokeStyle = col; g.lineWidth = 1.1;
@@ -435,7 +676,7 @@
     } else view.forEach(function (b, i2) {
       var x = left + step * (i2 + 0.5);
       var up = b.close >= b.open;
-      var col = up ? '#0f9d58' : '#d93025';
+      var col = up ? '#2ED3A0' : '#FF5F5F';
       g.save();
       if (b.live) g.globalAlpha = 0.72;                  // candle yang sedang berjalan
       g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1;
@@ -447,7 +688,7 @@
         g.globalAlpha = 1;
         g.fillStyle = col;
         g.beginPath(); g.arc(x, y(b.close), 2.1, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1;
+        g.strokeStyle = 'rgba(11,14,19,.9)'; g.lineWidth = 1;
         g.beginPath(); g.arc(x, y(b.close), 2.1, 0, Math.PI * 2); g.stroke();
       }
       g.restore();
@@ -536,11 +777,11 @@
         var lw = g.measureText(lbl).width + 10, lh = 13;
         var lx = Math.max(left + 1, Math.min(right - lw - 1, mx - lw / 2));
         var ly = my - 9 - lh < top + 2 ? my + 10 : my - 9 - lh;
-        g.fillStyle = 'rgba(255,248,232,.96)';
+        g.fillStyle = 'rgba(23,28,35,.96)';
         g.strokeStyle = 'rgba(232,163,61,.55)'; g.lineWidth = 1;
         if (g.roundRect) { g.beginPath(); g.roundRect(lx, ly, lw, lh, 5); g.fill(); g.stroke(); }
         else { g.fillRect(lx, ly, lw, lh); g.strokeRect(lx, ly, lw, lh); }
-        g.fillStyle = 'rgba(150,104,0,.98)';
+        g.fillStyle = 'rgba(245,197,66,.98)';
         g.fillText(lbl, lx + 5, ly + 9.4);
         g.restore();
       }
@@ -607,7 +848,7 @@
           else if (f >= 1) { xClip = xa; yB = yA; }
         }
         g.save();
-        g.strokeStyle = sup ? 'rgba(15,157,88,' + (L.approx ? 0.5 : 0.85) + ')' : 'rgba(217,48,37,' + (L.approx ? 0.48 : 0.8) + ')';
+        g.strokeStyle = sup ? 'rgba(45,212,160,' + (L.approx ? 0.55 : 0.95) + ')' : 'rgba(255,95,95,' + (L.approx ? 0.5 : 0.85) + ')';
         g.lineWidth = L.approx ? 1.4 : 1.8; g.lineCap = 'round';
         if (L.approx) g.setLineDash([6, 4]);                 // garis perkiraan = putus-putus
         g.beginPath(); g.moveTo(xa, yA); g.lineTo(xClip, yB); g.stroke();
@@ -615,8 +856,8 @@
         // titik jangkar di KEDUA swing yang dipakai garis — biar kelihatan garisnya
         // memang lewat dua titik struktur, bukan garis karangan
         if (prog > 0.05) {
-          g.fillStyle = sup ? 'rgba(15,157,88,.95)' : 'rgba(217,48,37,.92)';
-          g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1;
+          g.fillStyle = sup ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.92)';
+          g.strokeStyle = 'rgba(11,14,19,.9)'; g.lineWidth = 1;
           [L.t1, L.t2].forEach(function (tt) {
             if (!isFinite(tt)) return;
             var ax = tx(tt);
@@ -642,7 +883,7 @@
           }
           lpy = Math.max(top + 7, Math.min(bottom - 2, lpy));
           takenX.push(lpy - 3);
-          g.fillStyle = sup ? 'rgba(15,157,88,.92)' : 'rgba(217,48,37,.9)';
+          g.fillStyle = sup ? 'rgba(45,212,160,.92)' : 'rgba(255,95,95,.9)';
           if (g.roundRect) { g.beginPath(); g.roundRect(lx2, lpy - 7.5, lw2, 10, 3); g.fill(); }
           else g.fillRect(lx2, lpy - 7.5, lw2, 10);
           g.fillStyle = '#fff'; g.textAlign = 'center';
@@ -658,7 +899,7 @@
       var zTop = Math.max(top - 4, Math.min(bottom + 4, y(zHi)));
       var zBot = Math.max(top - 4, Math.min(bottom + 4, y(zLo)));
       var zBad = state.zone.state === 'LEBAR', zWarn = state.zone.state === 'CUKUP';
-      var zCol = zBad ? '217,48,37' : zWarn ? '203,132,26' : '37,99,235';
+      var zCol = zBad ? '255,95,95' : zWarn ? '245,165,36' : '96,165,250';
       g.save();
       g.fillStyle = 'rgba(' + zCol + ',.18)';
       g.fillRect(left, zTop, right - left, Math.max(3, zBot - zTop));
@@ -692,10 +933,19 @@
       g.restore();
     }
 
+    /* v175: pindai satu garis — alur + BOS/Sweep + kotak SL & target berjalan */
+    var sc175 = scanV175(state.bars);
+    drawScanV175(g, {
+      left: left, right: right, top: top, bottom: bottom, step: step, y: y, pb: pb, digits: digits,
+      t00: view[0].time,
+      dt: view.length > 1 ? (view[view.length - 1].time - view[0].time) / (view.length - 1) : 300000
+    }, sc175);
+    paintScanV175(sc175);
+
     // garis harga terakhir + label  (v130: = harga tick live, dijepit di dalam chart)
     var last = lastPx;
     state.drawn = { price: last, live: !!lastBar.live, at: Date.now(), hi: pb.hi, lo: pb.lo, plotTop: top, plotBottom: bottom, y: ly };
-    g.strokeStyle = 'rgba(30,136,229,0.85)'; g.setLineDash([4, 4]);
+    g.strokeStyle = 'rgba(255,255,255,.45)'; g.setLineDash([4, 4]);
     g.beginPath(); g.moveTo(left, ly); g.lineTo(right, ly); g.stroke(); g.setLineDash([]);
     var tag = fmt(last, digits);
     g.font = '800 9px ui-monospace,monospace';
@@ -704,14 +954,14 @@
        toolbar (Live / PINDAI). Label ditahan di bawah baris tombol, garis putus-putusnya
        tetap di harga asli. */
     var tagY = Math.max(ly, top + 34);
-    g.fillStyle = chg >= 0 ? '#0f9d58' : '#d93025';
+    g.fillStyle = chg >= 0 ? '#2ED3A0' : '#FF5F5F';
     g.fillRect(W - tw - 2, tagY - 8, tw, 16);
     if (tagY !== ly) { g.strokeStyle = chg >= 0 ? 'rgba(15,157,88,.5)' : 'rgba(217,48,37,.5)'; g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(W - tw - 2, tagY + 8); g.lineTo(W - tw - 2, ly); g.stroke(); g.setLineDash([]); }
     g.fillStyle = '#fff'; g.textAlign = 'center';
     g.fillText(tag, W - tw / 2 - 2, tagY + 3);
 
     // label waktu
-    g.textAlign = 'left'; g.fillStyle = 'rgba(107,127,153,0.9)'; g.font = '700 8px ui-monospace,monospace';
+    g.textAlign = 'left'; g.fillStyle = 'rgba(139,149,161,.9)'; g.font = '700 8px ui-monospace,monospace';
     [0, Math.floor(view.length / 2), view.length - 1].forEach(function (idx) {
       var b = view[idx];
       if (!b) return;
@@ -730,20 +980,20 @@
         g.save();
         g.beginPath(); g.rect(left, pTop, right - left, pBot - pTop); g.clip();
         // latar panel
-        g.fillStyle = 'rgba(13,99,201,.03)';
+        g.fillStyle = 'rgba(255,255,255,.03)';
         g.fillRect(left, pTop, right - left, pBot - pTop);
         var val = function (v) { return v == null || !isFinite(v) ? null : v; };
         if (p2.k === 'rsi') {
           var mapR = function (v) { return pBot - (Math.max(0, Math.min(100, v)) / 100) * (pBot - pTop); };
           // pita 30–70
-          g.fillStyle = 'rgba(8,145,178,.07)';
+          g.fillStyle = 'rgba(125,211,252,.07)';
           g.fillRect(left, mapR(70), right - left, mapR(30) - mapR(70));
-          g.strokeStyle = 'rgba(8,145,178,.35)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+          g.strokeStyle = 'rgba(125,211,252,.35)'; g.lineWidth = 1; g.setLineDash([2, 3]);
           [30, 50, 70].forEach(function (lv) {
             g.beginPath(); g.moveTo(left, mapR(lv)); g.lineTo(right, mapR(lv)); g.stroke();
           });
           g.setLineDash([]);
-          g.strokeStyle = 'rgba(8,145,178,.95)'; g.lineWidth = 1.5;
+          g.strokeStyle = 'rgba(125,211,252,.95)'; g.lineWidth = 1.5;
           g.beginPath(); var st2 = false;
           for (var i3 = first; i3 < r.end; i3++) {
             var v3 = val(IND.rsi[i3]); if (v3 == null) { st2 = false; continue; }
@@ -751,7 +1001,7 @@
             if (!st2) { g.moveTo(X3, Y3); st2 = true; } else g.lineTo(X3, Y3);
           }
           g.stroke();
-          g.font = '700 7px ui-monospace,monospace'; g.fillStyle = 'rgba(8,145,178,.9)'; g.textAlign = 'left';
+          g.font = '700 7px ui-monospace,monospace'; g.fillStyle = 'rgba(125,211,252,.9)'; g.textAlign = 'left';
           var rv = val(IND.rsi[r.end - 1]);
           g.fillText('RSI 14 ' + (rv == null ? '—' : rv.toFixed(1)) + ' · zona 30/70', left + 3, pTop + 8);
         } else {
@@ -831,7 +1081,7 @@
         g.font = '700 8px ui-monospace,monospace'; g.textAlign = 'left';
         var ow = Math.min(right - left - 6, g.measureText(oh).width + 10);
         var oy2 = Math.max(top + 2, bottom - 17);        // di bawah kiri, tidak tertutup tombol alat
-        g.fillStyle = 'rgba(255,255,255,.95)';
+        g.fillStyle = '#0B0E13';
         g.strokeStyle = 'rgba(13,99,201,.22)'; g.lineWidth = 1;
         if (g.roundRect) { g.beginPath(); g.roundRect(left + 2, oy2, ow, 14, 4); g.fill(); g.stroke(); }
         else { g.fillRect(left + 2, oy2, ow, 14); g.strokeRect(left + 2, oy2, ow, 14); }
@@ -1523,6 +1773,16 @@
 
   window.PPKMarket = {
     mount: mount,
+    /* v175 — untuk uji & diagnosa: keadaan chart dan hasil pindai satu garis */
+    view: function () { return { sym: state.sym, tf: state.tf, zoom: state.zoom, offset: state.offset, bars: state.bars.length }; },
+    scan175: function () {
+      var sc = scanV175(state.bars);
+      if (!sc) return null;
+      return { bias: sc.bias, ready: sc.ready, alur: !!sc.alur,
+        bos: sc.bos ? sc.bos.kind : null, sweep: sc.sweep ? sc.sweep.kind : null,
+        plan: sc.plan ? { side: sc.plan.side, entry: sc.plan.entry, sl: sc.plan.sl, tp1: sc.plan.tp1,
+          best: sc.plan.best, pips: sc.plan.pips, runPips: sc.plan.runPips } : null };
+    },
     refresh: function () { return load(true); },
     setSymbol: function (id) { setSym(id); },
     setTf: setTf,
