@@ -94,7 +94,7 @@
     return out;
   }
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, priceShift: 0, cross: null, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, scanMsg: null, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, priceShift: 0, cross: null, scanMsg: null, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
     busy: false, timer: null, mounted: false, err: '', ind: loadInd(),
     type: (function () { try { var v = localStorage.getItem('ppk.chart.type.v1'); return v === 'bar' || v === 'line' || v === 'area' ? v : 'candle'; } catch (e) { return 'candle'; } })(),
     meta: null, tickOff: false, symList: null, symCat: 'all', symQ: '', favs: (function () { try { return JSON.parse(localStorage.getItem('ppk.chart.favs.v1') || '[]') || []; } catch (e) { return []; } })()
@@ -408,6 +408,14 @@
                 target berjalan (trailing) mengikuti harga terbaik
      Semua dihitung dari candle yang benar-benar ada. Tidak ada angka karangan.
      ============================================================ */
+  /* v178: plafon jarak SL per instrumen. BTC 1.000 pip ($1.000) karena ayunannya ribuan
+     dolar — 100 pip membuat SL kena sapuan biasa. Indeks 250 pip, emas & forex 100 pip. */
+  function slCapPip() {
+    var s2 = state.sym;
+    if (s2 === 'BTCUSD') return 1000;
+    if (s2 === 'USTEC' || s2 === 'US500' || s2 === 'US30' || s2 === 'GER40') return 250;
+    return 100;
+  }
   function pipSizeV175() {
     var s2 = state.sym;
     if (s2 === 'XAUUSD') return 0.1;
@@ -475,23 +483,23 @@
     }
     if (alur && alur.t2 === alur.t1) alur = null;
 
-    /* RENCANA: SL di luar swing, maksimal 100 pip */
-    var pip = pipSizeV175(), atr = atrV175(bars, 14), plan = null;
+    /* RENCANA: SL di luar swing, dibatasi plafon per instrumen (BTC 1.000 pip, lain 100-250) */
+    var pip = pipSizeV175(), atr = atrV175(bars, 14), cap = slCapPip(), plan = null;
     if (atr > 0) {
       if (bias === 'BUY') {
         var swingLo = loRef ? loRef.p : last.close - atr * 1.5;
         var slAtr = last.close - Math.max(atr * 1.2, 2 * pip);
         var sl = Math.min(swingLo, slAtr);
-        if ((last.close - sl) / pip > 100) sl = slAtr;              /* swing terlalu jauh → pakai ATR */
-        if ((last.close - sl) / pip > 100) sl = last.close - 100 * pip;
+        if ((last.close - sl) / pip > cap) sl = slAtr;              /* swing terlalu jauh → pakai ATR */
+        if ((last.close - sl) / pip > cap) sl = last.close - cap * pip;
         var risk = last.close - sl;
         if (risk > 0) plan = { side: 'BUY', entry: last.close, sl: sl, tp1: last.close + 5 * risk, risk: risk };
       } else {
         var swingHi = hiRef ? hiRef.p : last.close + atr * 1.5;
         var slAtr2 = last.close + Math.max(atr * 1.2, 2 * pip);
         var sl2 = Math.max(swingHi, slAtr2);
-        if ((sl2 - last.close) / pip > 100) sl2 = slAtr2;
-        if ((sl2 - last.close) / pip > 100) sl2 = last.close + 100 * pip;
+        if ((sl2 - last.close) / pip > cap) sl2 = slAtr2;            /* v178: dulu SELL selalu dipotong 100 pip */
+        if ((sl2 - last.close) / pip > cap) sl2 = last.close + cap * pip;
         var risk2 = sl2 - last.close;
         if (risk2 > 0) plan = { side: 'SELL', entry: last.close, sl: sl2, tp1: last.close - 5 * risk2, risk: risk2 };
       }
@@ -1235,21 +1243,10 @@
     if (state.sym === id && !meta) return;
     state.sym = id;
     state.meta = meta || (state.symList || []).filter(function (x) { return x.name === id; })[0] || null;
-    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null; state.trends = []; state.trendProg = 1;
+    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null;
     state.tick = { mid: null, bid: null, ask: null, at: 0, age0: 0, day: null };
     state.tickOff = !TICK_SYMS[id];
     paintChips(); cache = {};
-    /* v136: kartu keputusan milik simbol yang dipindai — kalau chart pindah instrumen,
-       kartu tidak boleh menampilkan harga/level instrumen lain. Direset sampai dipindai ulang. */
-    try {
-      if (window.PPKMarket) window.PPKMarket.clearTrendlines();
-      var lr = window.PPKScanner && window.PPKScanner.last && window.PPKScanner.last();
-      if (!lr || String(lr.res || '').toUpperCase() !== id) {
-        if (window.PPKDecision && window.PPKDecision.reset) {
-          window.PPKDecision.reset(T('Chart ' + id + ' — tekan tombol otak untuk memindai instrumen ini.', 'Chart ' + id + ' — press the brain button to scan this instrument.'), true);
-        }
-      }
-    } catch (e) { }
     load(true);
     if (typeof paintHead === 'function') paintHead(undefined, 0);
   }
@@ -1275,7 +1272,7 @@
   function setTf(id) {
     if (state.tf === id) return;
     state.tf = id;
-    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null; state.trends = []; state.trendProg = 1;
+    state.offset = 0; state.priceZoom = 1; state.priceShift = 0; state.cross = null;
     state.zoom = (id === 'M1' || id === 'M3') ? 90 : 70;
     paintChips();
     load(true);
@@ -1805,75 +1802,14 @@
     },
     zoomPrice: function (f) { zoomPrice(f); },
     scanHere: function () { startScan(); },
-    candleScanStart: function (ms) {
-      if (!state.scan) state.scan = { on: false, prog: 0, dir: 1, raf: 0 };
-      var sc = state.scan;
-      sc.on = true; sc.prog = 0; sc.dir = 1;
-      var dur = Math.max(1200, Number(ms) || 9000);
-      var t0 = performance.now();
-      if (sc.raf) cancelAnimationFrame(sc.raf);
-      (function step(now) {
-        if (!sc.on) return;
-        var k = Math.min(1, (now - t0) / dur);
-        sc.prog = k < 0.5 ? k * 2 : (1 - k) * 2;   // bolak-balik: kiri → kanan → kiri
-        draw();
-        if (k < 1) sc.raf = requestAnimationFrame(step); else { sc.on = false; sc.raf = 0; draw(); }
-      })(t0);
-      return true;
-    },
-    candleScanStop: function () {
-      if (!state.scan) return false;
-      state.scan.on = false;
-      if (state.scan.raf) { cancelAnimationFrame(state.scan.raf); state.scan.raf = 0; }
-      draw();
-      return true;
-    },
-    tick: function () {
-      var a = tickAge();
-      return { sym: state.sym, mid: state.tick && state.tick.mid, bid: state.tick && state.tick.bid,
-        ask: state.tick && state.tick.ask, ageSec: a, fresh: a != null && a <= 120 };
-    },
-    refreshTick: pollTick,
-    live: function () {
-      var tk = state.tick || {}, a = tickAge();
-      var fresh = tk.mid != null && isFinite(tk.mid) && a != null && a <= 120;
-      return { price: fresh ? tk.mid : (state.bars.length ? state.bars[state.bars.length - 1].close : null),
-        source: fresh ? 'tick' : 'candle', ageSec: a, bars: state.bars.length, series: series().length,
-        lastBarTime: state.bars.length ? state.bars[state.bars.length - 1].time : null, drawn: state.drawn || null };
-    },
-    setTrendlines: function (list) {
-      state.trends = Array.isArray(list) ? list.slice(0, 4) : [];
-      state.drawnTrends = null;
-      state.trendProg = 0;
-      var t0 = Date.now(), dur = 900;
-      (function step() {
-        var k = Math.min(1, (Date.now() - t0) / dur);
-        state.trendProg = k;
-        draw();
-        if (k < 1) requestAnimationFrame(step);
-      })();
-      return state.trends.length;
-    },
-    clearTrendlines: function () { state.trends = []; state.trendProg = 1; draw(); },
-    setZone: function (z) {
-      state.zone = (z && isFinite(z.low) && isFinite(z.high) && z.high > z.low)
-        ? { low: +z.low, high: +z.high, sl: isFinite(z.sl) ? +z.sl : null, state: z.state || 'VALID' }
-        : null;
-      draw();
-      return !!state.zone;
-    },
-    clearZone: function () { state.zone = null; draw(); },
     state: function () {
       return {
         sym: state.sym, tf: state.tf, bars: state.bars.length,
         type: state.type, tickOff: !!state.tickOff, ind: { ema: !!state.ind.ema, bb: !!state.ind.bb, rsi: !!state.ind.rsi, macd: !!state.ind.macd },
         meta: state.meta ? { name: state.meta.name, type: state.meta.type, digits: state.meta.digits } : null,
-        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2), trends: (state.trends || []).length,
+        offset: state.offset, zoom: state.zoom, priceZoom: +state.priceZoom.toFixed(2),
         priceShift: +(state.priceShift || 0).toFixed(3), cross: state.cross ? { idx: state.cross.idx, y: Math.round(state.cross.y) } : null,
-        zone: state.zone ? { low: +state.zone.low.toFixed(4), high: +state.zone.high.toFixed(4), sl: state.zone.sl, state: state.zone.state } : null,
-        trendLines: ((state.drawnTrends && state.drawnTrends.length ? state.drawnTrends : state.trends) || []).map(function (L) {
-          return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: !!L.approx, cutT: L.cutT || null, nudged: !!L.nudged };
-        }), scanning: !!(state.scan && state.scan.on), scanProg: +(state.scan ? state.scan.prog : 0).toFixed(2), err: state.err
+        err: state.err
       };
     },
     bars: function () { return state.bars; },
