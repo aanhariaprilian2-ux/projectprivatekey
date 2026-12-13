@@ -85,7 +85,25 @@
   }
   var TFS = [['M5', '5m'], ['M15', '15m'], ['M30', '30m'], ['H1', '1h'], ['H4', '4h'], ['D1', '1d']];
   var ALLOWED_TYPES = { Forex: 1, Crypto: 1, Commodity: 1, Index: 1, Future: 1 };
-  var CACHE_KEY = 'ppk.scan.symbols.v1';
+  var CACHE_KEY = 'ppk.scan.symbols.v2';
+  /* v181: hasil uji 488 instrumen ke edge function (13 Des 2026) — 36 nama TIDAK punya
+     candle walau server menjawab 200. Disembunyikan supaya member tidak memilih
+     instrumen kosong. Nama populer yang kosong sudah ada padanannya yang jalan:
+     NAS100→USTEC, SPX500→US500, GER40→DE30, FRA40→FR40, JPN225→JP225, ESTX50→STOXX50. */
+  var DEAD_SYMS = {
+    ESH26: 1, NQH26: 1, YMH26: 1, GCJ6: 1, LCOJ6: 1, LCOK6: 1, WTCLJ6: 1, FDXH6: 1,
+    NAS100: 1, SPX500: 1, GER40: 1, ESTX50: 1, FRA40: 1, JPN225: 1, CHINA50: 1, CHINA_H: 1,
+    HSTECH: 1, NETH25: 1, SWI20: 1, TAIEX: 1, US2000: 1, USDINDEX: 1, VIX: 1,
+    ATOMUSD: 1, AVAXUSD: 1, XLMUSD: 1, NGAS: 1,
+    XU100: 1, AEFES: 1, AKBNK: 1, AFYON: 1, EREGL: 1, GARAN: 1, THYAO: 1, SEURO: 1, XAUJPY: 1
+  };
+  /* nama tampilan supaya ticker yang jalan mudah dikenali member */
+  var SYM_NOTE = {
+    USTEC: 'Nasdaq 100', US500: 'S&P 500', US30: 'Dow Jones 30', DE30: 'DAX 40 (Jerman)',
+    FR40: 'CAC 40 (Prancis)', JP225: 'Nikkei 225 (Jepang)', STOXX50: 'Euro Stoxx 50',
+    UK100: 'FTSE 100 (Inggris)', HK50: 'Hang Seng (Hong Kong)', AUS200: 'ASX 200 (Australia)',
+    DXY: 'Indeks dolar'
+  };
   var RISK_KEY = 'ppk.scan.risk.v1';
 
   var symbols = null;      // [{name, type, digits, tickSize, contractSize}]
@@ -172,9 +190,13 @@
       var list = payload.symbols || payload || [];
       return list;
     }).then(function (list) {
-      var out = (list || []).filter(function (s) { return s && s.name && ALLOWED_TYPES[s.type] && s.isActive !== false; })
+      var out = (list || []).filter(function (s) {
+        return s && s.name && ALLOWED_TYPES[s.type] && s.isActive !== false && !DEAD_SYMS[String(s.name).toUpperCase()];
+      })
         .map(function (s) {
-          return { name: s.name, type: s.type, digits: s.digits, tickSize: s.tickSize, contractSize: s.contractSize, description: s.description || s.name };
+          var nm = String(s.name).toUpperCase();
+          return { name: s.name, type: s.type, digits: s.digits, tickSize: s.tickSize, contractSize: s.contractSize,
+            description: SYM_NOTE[nm] || s.description || s.name };
         });
       out.sort(function (a, b) { return a.name.localeCompare(b.name); });
       symbols = out; indexMeta();
