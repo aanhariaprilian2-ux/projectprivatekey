@@ -1774,6 +1774,348 @@ body{
   <!-- /v173 skin -->
 </head>
 <body>
+
+
+
+  <!-- LANDING v174 -->
+  <style>
+#landingPage{
+    --ink:#0A0B0D; --ink2:#3F4753; --mut:#6B7280; --mut2:#9AA1AB;
+    --bg:#FFFFFF; --soft:#F5F6F7; --card:#FFFFFF; --line:#E5E7EA; --line2:#D5D9DE;
+    --green:#0E9F6E; --red:#DC2626; --amber:#B45309;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,"Roboto Mono",monospace;
+  }#landingPage *{box-sizing:border-box}#landingPage{scroll-behavior:smooth}#landingPage{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;font-size:15px;line-height:1.6}#landingPage a{color:inherit;text-decoration:none}#landingPage .lp-wrap{width:min(100%,1120px);margin:0 auto;padding:0 20px}#landingPage .lp-row{display:flex;align-items:center;gap:12px}#landingPage .lp-spacer{flex:1}#landingPage .mono{font-family:var(--mono);font-variant-numeric:tabular-nums}#landingPage .lp-eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}#landingPage h1, #landingPage h2, #landingPage h3{margin:0;letter-spacing:-.03em;line-height:1.08;font-weight:800}#landingPage h1{font-size:clamp(32px,4.8vw,52px);max-width:16ch}#landingPage h2{font-size:clamp(24px,3.6vw,38px);margin-top:10px}#landingPage h3{font-size:17px;letter-spacing:-.01em;line-height:1.3}#landingPage p{margin:14px 0 0;color:var(--ink2)}#landingPage .lp-lead{font-size:clamp(15px,2vw,18px);color:var(--mut);max-width:640px}#landingPage /* nav */
+  header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}#landingPage .lp-nav{display:flex;align-items:center;gap:18px;height:64px}#landingPage .lp-logo{width:34px;height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:9px;font-weight:800;line-height:1.05;text-align:center;letter-spacing:.02em}#landingPage .lp-brand b{display:block;font-size:14px;letter-spacing:-.02em}#landingPage .lp-brand span{display:block;font-size:9.5px;letter-spacing:.13em;color:var(--mut);font-weight:700;margin-top:1px}#landingPage .lp-nav-links{display:flex;gap:22px;font-size:13.5px;font-weight:600;color:var(--ink2)}#landingPage .lp-nav-links a:hover{color:var(--ink)}#landingPage .lp-btns{display:flex;gap:8px}#landingPage .lp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}#landingPage .lp-btn:hover{opacity:.88}#landingPage .lp-btn.lp-ghost{background:#fff;color:var(--ink);border-color:var(--line2)}#landingPage .lp-btn.lp-ghost:hover{border-color:var(--ink);opacity:1}#landingPage .lp-btn.lp-sm{height:38px;padding:0 14px;font-size:12.5px;border-radius:10px}
+  @media(max-width:860px){#landingPage .lp-nav-links{display:none}}
+  @media(max-width:560px){#landingPage .lp-nav{gap:8px;height:58px}#landingPage .lp-nav .lp-btns{gap:6px}#landingPage .lp-btn.lp-sm{height:34px;padding:0 10px;font-size:11.5px;border-radius:9px}#landingPage .lp-brand span{display:none}#landingPage .lp-logo{width:30px;height:30px;font-size:8px}#landingPage .lp-brand b{font-size:13px}#landingPage th, #landingPage td{padding:10px 12px}#landingPage .lp-strip .lp-wrap{gap:14px;justify-content:flex-start}
+  }#landingPage /* hero */
+  .lp-hero{padding:56px 0 28px}#landingPage .lp-hero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.88fr);gap:44px;align-items:center}
+  @media(max-width:900px){#landingPage .lp-hero-grid{grid-template-columns:1fr;gap:26px}#landingPage .lp-hero{padding:34px 0 10px}}#landingPage .lp-pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}#landingPage .lp-pill{font-size:11px;font-weight:750;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink2);background:#fff}#landingPage .lp-pill.lp-dark{background:var(--ink);border-color:var(--ink);color:#fff}#landingPage .lp-hero-cta{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}#landingPage .lp-hero-note{margin-top:16px;font-size:12.5px;color:var(--mut)}#landingPage .lp-ticks{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}#landingPage .lp-tick{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:8px}#landingPage .lp-tick b{font-family:var(--mono);font-size:13px;color:var(--ink)}#landingPage .lp-dot{width:6px;height:6px;border-radius:50%;background:var(--ink)}#landingPage /* kartu chart di hero */
+  .lp-panel{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(16,24,40,.10);overflow:hidden}#landingPage .lp-panel-h{display:flex;align-items:center;gap:8px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}#landingPage .lp-panel-h b{font-size:13px}#landingPage .lp-panel-h .lp-sym{font-size:13px;font-weight:800}#landingPage .lp-badge{font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;border:1px solid var(--line2);color:var(--mut);white-space:nowrap}#landingPage .lp-badge.lp-g{background:#EAF7F0;border-color:#C8EAD9;color:#0B7A55}#landingPage .lp-px{font-family:var(--mono);font-size:26px;font-weight:700;letter-spacing:-.03em}#landingPage .lp-up{color:var(--green);font-family:var(--mono);font-size:12.5px;font-weight:700}#landingPage .lp-panel-b{padding:14px 15px}#landingPage .lp-plan-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #F0F2F4;font-size:12.5px}#landingPage .lp-plan-row:first-child{border-top:0}#landingPage .lp-plan-row span{color:var(--mut)}#landingPage .lp-plan-row b{font-family:var(--mono);font-weight:700}#landingPage .lp-chart-svg{display:block;width:100%;height:210px}#landingPage /* strip instrumen */
+  .lp-strip{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--soft);padding:16px 0}#landingPage .lp-strip .lp-wrap{display:flex;align-items:center;gap:26px;flex-wrap:wrap;justify-content:center}#landingPage .lp-strip .lp-lbl{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}#landingPage .lp-strip .lp-item{font-family:var(--mono);font-size:12.5px;color:var(--ink2);display:flex;gap:8px;align-items:center}#landingPage .lp-strip .lp-item i{font-style:normal;font-size:11px}#landingPage .lp-strip .lp-item i.lp-p{color:var(--green)}#landingPage .lp-strip .lp-item i.lp-n{color:var(--red)}#landingPage section{padding:66px 0}#landingPage section.lp-soft{background:var(--soft)}#landingPage .lp-center{text-align:center;max-width:680px;margin:0 auto}#landingPage /* cara kerja */
+  .lp-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:38px}
+  @media(max-width:900px){#landingPage .lp-steps{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){#landingPage .lp-steps{grid-template-columns:1fr}}#landingPage .lp-step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}#landingPage .lp-step .lp-num{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--mut);letter-spacing:.1em}#landingPage .lp-step h3{margin-top:10px}#landingPage .lp-step p{margin-top:8px;font-size:13px;color:var(--mut)}#landingPage /* grid fitur */
+  .lp-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:38px}
+  @media(max-width:900px){#landingPage .lp-grid3{grid-template-columns:1fr 1fr}}
+  @media(max-width:600px){#landingPage .lp-grid3{grid-template-columns:1fr}}#landingPage .lp-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}#landingPage .lp-card p{font-size:13px;color:var(--mut);margin-top:8px}#landingPage .lp-card .lp-ico{width:34px;height:34px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-size:15px}#landingPage /* tabel sinyal */
+  .lp-tbl-wrap{margin-top:34px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}#landingPage .lp-tbl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}#landingPage .lp-tbl-head b{font-size:13px}#landingPage .lp-tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}#landingPage table{width:100%;min-width:560px;border-collapse:collapse;font-size:12.5px}#landingPage th{text-align:left;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:800;padding:11px 16px;border-bottom:1px solid var(--line);background:#FBFBFC}#landingPage td{padding:12px 16px;border-bottom:1px solid #F0F2F4;font-family:var(--mono);color:var(--ink2)}#landingPage td.lp-s{font-family:var(--sans);font-weight:800;color:var(--ink)}#landingPage .lp-tag{display:inline-block;font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:6px}#landingPage .lp-tag.lp-b{background:#EAF7F0;color:#0B7A55}#landingPage .lp-tag.lp-s{background:#FDECEC;color:#B42318}#landingPage .lp-tag.lp-n{background:#F3F4F6;color:var(--mut)}#landingPage .lp-sample-note{padding:12px 16px;font-size:11.5px;color:var(--mut);background:#FBFBFC;border-top:1px solid var(--line)}#landingPage /* harga */
+  .lp-prices{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:38px;align-items:start}
+  @media(max-width:800px){#landingPage .lp-prices{grid-template-columns:1fr}}#landingPage .lp-price{border:1px solid var(--line);border-radius:18px;padding:24px;background:#fff}#landingPage .lp-price.lp-dark{background:var(--ink);color:#fff;border-color:var(--ink)}#landingPage .lp-price.lp-dark p, #landingPage .lp-price.lp-dark .lp-amount small, #landingPage .lp-price.lp-dark li{color:#C9CDD3}#landingPage .lp-price .lp-top{display:flex;align-items:center;justify-content:space-between}#landingPage .lp-price .lp-name{font-size:15px;font-weight:800}#landingPage .lp-amount{font-size:40px;font-weight:800;letter-spacing:-.04em;margin-top:14px;line-height:1}#landingPage .lp-amount small{font-size:13px;font-weight:600;color:var(--mut);letter-spacing:0;margin-left:4px}#landingPage .lp-price ul{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}#landingPage .lp-price li{font-size:13px;color:var(--ink2);display:flex;gap:9px;align-items:flex-start;line-height:1.45}#landingPage .lp-price li .lp-k{flex:0 0 16px;font-weight:800}#landingPage .lp-price li.lp-off{opacity:.5}#landingPage .lp-price .lp-btn{width:100%;margin-top:20px}#landingPage .lp-price.lp-dark .lp-btn{background:#fff;color:var(--ink);border-color:#fff}#landingPage .lp-price.lp-dark .lp-btn:hover{opacity:.9}#landingPage .lp-price .lp-fine{margin-top:12px;font-size:11.5px;color:var(--mut)}#landingPage .lp-price.lp-dark .lp-fine{color:#9AA1AB}#landingPage .lp-pay{margin-top:16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:13px 14px;font-size:12px;color:var(--ink2)}#landingPage .lp-pay b{font-family:var(--mono);color:var(--ink)}#landingPage /* faq */
+  details{border-bottom:1px solid var(--line);padding:18px 0}#landingPage summary{cursor:pointer;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:14px;list-style:none}#landingPage summary::-webkit-details-marker{display:none}#landingPage summary:after{content:"+";color:var(--mut);font-weight:700}#landingPage details[open] summary:after{content:"–"}#landingPage details p{font-size:13.5px;color:var(--mut);margin-top:10px;max-width:820px}#landingPage /* cta akhir */
+  .lp-final{background:var(--ink);color:#fff;border-radius:22px;padding:44px 30px;text-align:center}#landingPage .lp-final h2{color:#fff}#landingPage .lp-final p{color:#C9CDD3;max-width:520px;margin:12px auto 0}#landingPage .lp-final .lp-btns{justify-content:center;margin-top:22px}#landingPage .lp-final .lp-btn{background:#fff;color:var(--ink);border-color:#fff}#landingPage .lp-final .lp-btn.lp-ghost{background:transparent;color:#fff;border-color:#5B6472}#landingPage footer{border-top:1px solid var(--line);padding:34px 0;margin-top:66px}#landingPage .lp-foot{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12px;color:var(--mut)}#landingPage .lp-risk{margin-top:18px;font-size:11.5px;color:var(--mut2);line-height:1.6;max-width:820px}
+
+#landingPage{position:fixed;inset:0;z-index:60;overflow-y:auto;overflow-x:hidden;background:#fff;-webkit-overflow-scrolling:touch}
+#landingPage.hidden{display:none!important}
+body.landing-open{overflow:hidden}
+  </style>
+  <div id="landingPage" class="hidden">
+
+<header>
+  <div class="lp-wrap lp-nav">
+    <div class="lp-row" style="gap:10px">
+      <div class="lp-logo">VVIP<br>100</div>
+      <div class="lp-brand"><b>ProjectPrivateKey</b><span>MEMBER SIGNAL TERMINAL</span></div>
+    </div>
+    <div class="lp-spacer"></div>
+    <nav class="lp-nav-links">
+      <a href="#lp-cara">Cara kerja</a>
+      <a href="#lp-dapat">Yang gratis</a>
+      <a href="#lp-sinyal">Sinyal</a>
+      <a href="#lp-harga">Harga</a>
+      <a href="#lp-faq">Tanya jawab</a>
+    </nav>
+    <div class="lp-btns">
+      <a class="lp-btn lp-ghost lp-sm" href="#" id="lpLogin">Masuk</a>
+      <a class="lp-btn lp-sm" href="#" id="lpDaftar">Daftar gratis</a>
+    </div>
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<div class="lp-hero">
+  <div class="lp-wrap lp-hero-grid">
+    <div>
+      <div class="lp-pill-row">
+        <span class="lp-pill lp-dark">Gratis, bukan trial</span>
+        <span class="lp-pill">XAU · BTC · US100 · FX</span>
+      </div>
+      <h1>Lihat di mana harga akan ditahan — lalu putuskan sendiri.</h1>
+      <p class="lp-lead">Zona beli/jual dari data order, rencana entry dengan Stop Loss dan TP1 yang jelas, plus alasan kenapa rencananya begitu. Bukan sinyal "ikut saja".</p>
+      <div class="lp-hero-cta">
+        <a class="lp-btn" href="#" id="lpDaftar">Daftar gratis</a>
+        <a class="lp-btn lp-ghost" href="#lp-cara">Lihat cara kerjanya</a>
+      </div>
+      <div class="lp-hero-note">Tanpa kartu kredit. Tanpa auto-order. Aplikasi tidak pernah memegang uang Anda.</div>
+      <div class="lp-ticks">
+        <div class="lp-tick"><span class="lp-dot"></span><b>4</b> instrumen</div>
+        <div class="lp-tick"><span class="lp-dot"></span><b>12</b> timeframe</div>
+        <div class="lp-tick"><span class="lp-dot"></span><b>3</b> bursa digabung</div>
+        <div class="lp-tick"><span class="lp-dot"></span><b>0</b> order otomatis</div>
+      </div>
+    </div>
+
+    <div class="lp-panel">
+      <div class="lp-panel-h">
+        <span class="lp-sym">XAU/USD</span>
+        <span class="lp-badge">M5</span>
+        <span class="lp-badge lp-g">ZONA AKTIF</span>
+        <div class="lp-spacer"></div>
+        <span class="lp-badge">contoh tampilan</span>
+      </div>
+      <div class="lp-panel-b" style="padding-bottom:6px">
+        <div class="lp-row" style="align-items:flex-end">
+          <span class="lp-px">3.719,49</span>
+          <span class="lp-up">+1,46%</span>
+        </div>
+      </div>
+      <svg class="lp-chart-svg" viewBox="0 0 420 210" preserveAspectRatio="none" aria-label="Contoh chart dengan zona dan rencana entry">
+        <g stroke="#F0F2F4" stroke-width="1">
+          <line x1="0" y1="40" x2="420" y2="40"/><line x1="0" y1="80" x2="420" y2="80"/>
+          <line x1="0" y1="120" x2="420" y2="120"/><line x1="0" y1="160" x2="420" y2="160"/>
+        </g>
+        <rect x="0" y="126" width="420" height="30" fill="#0E9F6E" opacity=".08"/>
+        <rect x="0" y="60" width="420" height="26" fill="#DC2626" opacity=".07"/>
+        <g stroke="#0E9F6E" fill="#0E9F6E">
+          <line x1="24" y1="150" x2="24" y2="192"/><rect x="19" y="158" width="10" height="28" fill="#fff" stroke="#0E9F6E"/>
+          <line x1="46" y1="140" x2="46" y2="184"/><rect x="41" y="148" width="10" height="26" fill="#0E9F6E"/>
+          <line x1="68" y1="128" x2="68" y2="170"/><rect x="63" y="134" width="10" height="26" fill="#fff" stroke="#0E9F6E"/>
+        </g>
+        <g stroke="#111" fill="#111">
+          <line x1="90" y1="116" x2="90" y2="158"/><rect x="85" y="122" width="10" height="26" fill="#fff" stroke="#111"/>
+          <line x1="112" y1="108" x2="112" y2="148"/><rect x="107" y="114" width="10" height="24" fill="#111"/>
+          <line x1="134" y1="98" x2="134" y2="140"/><rect x="129" y="104" width="10" height="24" fill="#fff" stroke="#111"/>
+        </g>
+        <g stroke="#DC2626" fill="#DC2626">
+          <line x1="156" y1="90" x2="156" y2="132"/><rect x="151" y="96" width="10" height="26" fill="#DC2626"/>
+          <line x1="178" y1="98" x2="178" y2="138"/><rect x="173" y="104" width="10" height="22" fill="#fff" stroke="#DC2626"/>
+        </g>
+        <g stroke="#0E9F6E" fill="#0E9F6E">
+          <line x1="200" y1="82" x2="200" y2="124"/><rect x="195" y="88" width="10" height="24" fill="#0E9F6E"/>
+          <line x1="222" y1="70" x2="222" y2="110"/><rect x="217" y="74" width="10" height="26" fill="#fff" stroke="#0E9F6E"/>
+          <line x1="244" y1="62" x2="244" y2="100"/><rect x="239" y="66" width="10" height="24" fill="#0E9F6E"/>
+          <line x1="266" y1="54" x2="266" y2="92"/><rect x="261" y="58" width="10" height="24" fill="#fff" stroke="#0E9F6E"/>
+          <line x1="288" y1="48" x2="288" y2="84"/><rect x="283" y="52" width="10" height="22" fill="#0E9F6E"/>
+          <line x1="310" y1="42" x2="310" y2="78"/><rect x="305" y="46" width="10" height="22" fill="#fff" stroke="#0E9F6E"/>
+        </g>
+        <line x1="0" y1="112" x2="420" y2="112" stroke="#0A0B0D" stroke-dasharray="4 3"/>
+        <line x1="0" y1="60" x2="420" y2="60" stroke="#DC2626"/>
+        <line x1="0" y1="140" x2="420" y2="140" stroke="#0E9F6E"/>
+        <text x="414" y="56" fill="#DC2626" font-family="monospace" font-size="8" text-anchor="end">SL</text>
+        <text x="414" y="108" fill="#0A0B0D" font-family="monospace" font-size="8" text-anchor="end">ENTRY</text>
+        <text x="414" y="136" fill="#0E9F6E" font-family="monospace" font-size="8" text-anchor="end">TP1</text>
+        <text x="6" y="122" fill="#0B7A55" font-size="7.5" font-family="sans-serif">ZONA BELI (bid)</text>
+        <text x="6" y="72" fill="#B42318" font-size="7.5" font-family="sans-serif">ZONA JUAL (ask)</text>
+      </svg>
+      <div style="padding:4px 15px 15px">
+        <div class="lp-plan-row"><span>Rencana</span><b>BELI · R:R 1:5</b></div>
+        <div class="lp-plan-row"><span>Entry / SL / TP1</span><b>3.718,40 / 3.711,10 / 3.754,90</b></div>
+        <div class="lp-plan-row"><span>Batal kalau</span><b>candle M5 tutup &lt; SL</b></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= STRIP ================= -->
+<div class="lp-strip">
+  <div class="lp-wrap">
+    <span class="lp-lbl">Harga terakhir feed bursa</span>
+    <span class="lp-item">XAU/USD 3.719,49 <i class="lp-p">+1,46%</i></span>
+    <span class="lp-item">BTC/USD 48.605 <i class="lp-p">+2,11%</i></span>
+    <span class="lp-item">US100 21.480 <i class="lp-n">−0,34%</i></span>
+    <span class="lp-item">EUR/USD 1,0782 <i class="lp-p">+0,19%</i></span>
+    <span class="lp-item">USD/JPY 161,39 <i class="lp-n">−0,10%</i></span>
+  </div>
+</div>
+
+<!-- ================= CARA KERJA ================= -->
+<section id="lp-cara">
+  <div class="lp-wrap">
+    <div class="lp-center">
+      <div class="lp-eyebrow">Cara kerja</div>
+      <h2>Empat langkah, satu putusan di tangan Anda.</h2>
+      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Tidak ada robot yang entry untuk Anda. Yang kami beri: lokasi, angka, dan alasan — supaya Anda bisa menolak kalau tidak setuju.</p>
+    </div>
+    <div class="lp-steps">
+      <div class="lp-step">
+        <div class="lp-num">01</div>
+        <h3>Daftar &amp; disetujui admin</h3>
+        <p>Pakai email aktif + ID akun JustMarkets. Admin menyetujui manual — supaya tidak ada akun asal-asalan.</p>
+      </div>
+      <div class="lp-step">
+        <div class="lp-num">02</div>
+        <h3>Pilih instrumen &amp; timeframe</h3>
+        <p>XAU, BTC, US100, atau pasangan FX. Dari M1 sampai D1, chart digeser bebas seperti MT5.</p>
+      </div>
+      <div class="lp-step">
+        <div class="lp-num">03</div>
+        <h3>Lihat zona &amp; rencana entry</h3>
+        <p>Kotak merah = zona jual, hijau = zona beli. Kartu rencana menampilkan Entry, SL, TP1, dan syarat batalnya.</p>
+      </div>
+      <div class="lp-step">
+        <div class="lp-num">04</div>
+        <h3>Salin level ke MT4/MT5 Anda</h3>
+        <p>Eksekusi tetap di platform broker Anda sendiri. Aplikasi ini tidak tersambung ke akun dan tidak bisa menarik dana.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= YANG GRATIS ================= -->
+<section id="lp-dapat" class="lp-soft">
+  <div class="lp-wrap">
+    <div class="lp-center">
+      <div class="lp-eyebrow">Yang Anda dapat, gratis</div>
+      <h2>Bukan versi dipotong-potong.</h2>
+      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Member gratis membuka semua alat inti. Yang masuk VVIP hanya dua: chart live order book dan scanner semua instrumen.</p>
+    </div>
+    <div class="lp-grid3">
+      <div class="lp-card"><div class="lp-ico">◎</div><h3>Zona beli &amp; jual</h3><p>Sel harga ala bookmap: atas harga terakhir = zona jual (ask), bawah = zona beli (bid), makin pekat = makin banyak order menunggu.</p></div>
+      <div class="lp-card"><div class="lp-ico">▤</div><h3>Chart seperti MT5</h3><p>Candle digeser &amp; di-zoom bebas, skala harga terbaca penuh di kanan, 12 timeframe, penanda BOS/OB, S/R, dan garis tren.</p></div>
+      <div class="lp-card"><div class="lp-ico">⚑</div><h3>Rencana entry + alasan</h3><p>Entry dari tepi zona, SL dihitung dari volatilitas (maks 100 pip), TP1 1:5, plus syarat batal yang jelas: candle tutup melewati SL.</p></div>
+      <div class="lp-card"><div class="lp-ico">◆</div><h3>Analisa &amp; berita</h3><p>Bias struktur dari EMA dan VWAP, pengingat agenda ekonomi, dan kalender rilis data — supaya tidak kaget saat NFP atau CPI.</p></div>
+      <div class="lp-card"><div class="lp-ico">◎</div><h3>Statistik jujur</h3><p>Yang dihitung hanya sinyal yang benar-benar keluar dari alat ini: menang, kalah, kedaluwarsa. Tidak ada angka yang dihapus.</p></div>
+      <div class="lp-card"><div class="lp-ico">✎</div><h3>Jurnal, kalkulator, peringatan</h3><p>Catat trade Anda sendiri, hitung pip &amp; lot, pasang alarm harga. Semua tersimpan di perangkat, bukan dijanjikan profit.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SINYAL ================= -->
+<section id="lp-sinyal">
+  <div class="lp-wrap">
+    <div class="lp-center">
+      <div class="lp-eyebrow">Bentuk sinyalnya</div>
+      <h2>Setiap rencana punya angka yang bisa diperiksa.</h2>
+      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Tidak ada kata "profit pasti". Kalau harga menyentuh SL, tercatat batal — termasuk yang tidak enak dilihat.</p>
+    </div>
+    <div class="lp-tbl-wrap">
+      <div class="lp-tbl-head"><b>Contoh baris sinyal</b><span class="lp-badge">CONTOH TAMPILAN — BUKAN HASIL</span></div>
+      <div class="lp-tbl-scroll"><table>
+        <thead><tr><th>Market</th><th>Sisi</th><th>Entry</th><th>SL</th><th>TP1</th><th>R:R</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td class="lp-s">XAU/USD</td><td><span class="lp-tag lp-b">BELI</span></td><td>3.718,40</td><td>3.711,10</td><td>3.754,90</td><td>1 : 5</td><td><span class="lp-tag lp-n">menunggu zona</span></td></tr>
+          <tr><td class="lp-s">BTC/USD</td><td><span class="lp-tag lp-s">JUAL</span></td><td>48.720</td><td>48.905</td><td>47.795</td><td>1 : 5</td><td><span class="lp-tag lp-n">menunggu zona</span></td></tr>
+          <tr><td class="lp-s">US100</td><td><span class="lp-tag lp-b">BELI</span></td><td>21.455</td><td>21.390</td><td>21.780</td><td>1 : 5</td><td><span class="lp-tag lp-n">dilewati (zona &gt; 100 pip)</span></td></tr>
+        </tbody>
+      </table></div>
+      <div class="lp-sample-note">Angka di atas adalah contoh bentuk tampilan, bukan hasil nyata. Setelah Anda masuk, yang tampil hanya rencana yang benar-benar dihitung alat ini dari data pasar saat itu.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HARGA ================= -->
+<section id="lp-harga" class="lp-soft">
+  <div class="lp-wrap">
+    <div class="lp-center">
+      <div class="lp-eyebrow">Harga</div>
+      <h2>Mulai gratis. Naik kalau memang butuh.</h2>
+      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Bayar bulanan, tanpa potongan dari hasil trading Anda. Tidak ada biaya performa, tidak ada kontrak panjang.</p>
+    </div>
+    <div class="lp-prices">
+      <div class="lp-price">
+        <div class="lp-top"><span class="lp-name">Gratis</span><span class="lp-badge">selamanya</span></div>
+        <div class="lp-amount">$0<small>/ bulan</small></div>
+        <p style="font-size:13px;margin-top:10px">Semua alat inti, tanpa batas waktu.</p>
+        <ul>
+          <li><span class="lp-k">✓</span> Chart XAU, BTC, US100, FX + 12 timeframe</li>
+          <li><span class="lp-k">✓</span> Zona beli/jual &amp; rencana entry (SL, TP1, syarat batal)</li>
+          <li><span class="lp-k">✓</span> Analisa struktur, berita &amp; kalender ekonomi</li>
+          <li><span class="lp-k">✓</span> Statistik, jurnal, kalkulator pip, peringatan harga</li>
+          <li><span class="lp-k">✓</span> Notifikasi saat sinyal muncul</li>
+          <li class="lp-off"><span class="lp-k">—</span> Chart Live order book (VVIP)</li>
+          <li class="lp-off"><span class="lp-k">—</span> Scanner semua instrumen (VVIP)</li>
+        </ul>
+        <a class="lp-btn" href="#" id="lpDaftar">Daftar gratis</a>
+        <div class="lp-fine">Perlu persetujuan admin, biasanya tidak lama.</div>
+      </div>
+      <div class="lp-price lp-dark">
+        <div class="lp-top"><span class="lp-name">VVIP</span><span class="lp-badge" style="border-color:#5B6472;color:#C9CDD3">untuk yang serius</span></div>
+        <div class="lp-amount">$10<small>/ bulan</small></div>
+        <p style="font-size:13px;margin-top:10px">Buka dua alat yang paling sering ditanya.</p>
+        <ul>
+          <li><span class="lp-k">✓</span> Semua yang ada di paket Gratis</li>
+          <li><span class="lp-k">✓</span> <b>Chart Live</b> — order book, footprint, WALL, ladder</li>
+          <li><span class="lp-k">✓</span> <b>Scanner</b> semua instrumen sekaligus</li>
+          <li><span class="lp-k">✓</span> Bimbingan cara baca zona &amp; likuiditas</li>
+          <li><span class="lp-k">✓</span> Jurnal trading ditinjau admin tiap minggu</li>
+        </ul>
+        <a class="lp-btn" href="#" id="lpBayar">Ambil VVIP</a>
+        <div class="lp-fine">Aktif manual setelah bukti transfer dicek admin.</div>
+      </div>
+    </div>
+
+    <div class="lp-pay">
+      <b>Cara bayar:</b> transfer <b>$10</b> ke <b>CIMB Niaga 707781725300</b> a.n. <b>AAN HARI APRILIAN</b>,
+      lalu kirim bukti ke WhatsApp admin <b>0882-3806-9282</b>. Paket diaktifkan manual — aplikasi ini tidak memotong uang otomatis dan tidak menyimpan data rekening Anda.
+    </div>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section id="lp-faq">
+  <div class="lp-wrap" style="max-width:860px">
+    <div class="lp-center">
+      <div class="lp-eyebrow">Tanya jawab</div>
+      <h2>Yang biasanya ditanya sebelum daftar.</h2>
+    </div>
+    <div style="margin-top:26px">
+      <details open>
+        <summary>Apakah aplikasi ini entry otomatis ke akun saya?</summary>
+        <p>Tidak. Tidak ada sambungan ke akun broker, tidak ada order otomatis, dan aplikasi tidak bisa menarik dana. Semua eksekusi Anda lakukan sendiri di MT4/MT5 broker Anda.</p>
+      </details>
+      <details>
+        <summary>Apakah sinyalnya dijamin profit?</summary>
+        <p>Tidak, dan tidak ada yang bisa menjamin itu. Yang kami tampilkan adalah lokasi zona, angka entry/SL/TP1, dan syarat batalnya. Kalau harga menyentuh SL, rencananya tercatat batal — dan itu ikut dihitung di statistik.</p>
+      </details>
+      <details>
+        <summary>Datanya dari mana?</summary>
+        <p>Candle dan transaksi diambil dari feed publik beberapa bursa (OKX, Coinbase, Kraken) untuk BTC, dan feed harga untuk XAU/US100/FX. Kalau feed tidak punya data transaksi, kami tidak menampilkan angka footprint — lebih baik kosong daripada dikarang.</p>
+      </details>
+      <details>
+        <summary>Kenapa harus pakai ID JustMarkets?</summary>
+        <p>Supaya admin tahu siapa yang dibimbing dan bisa mencocokkan level di chart Anda saat ada pertanyaan. Itu nomor akun/login MT4/MT5, bukan password broker, bukan nomor tiket.</p>
+      </details>
+      <details>
+        <summary>Apa bedanya Gratis dan VVIP?</summary>
+        <p>Member gratis dapat semua alat inti: chart, zona, rencana entry, analisa, berita, statistik, jurnal, kalkulator, peringatan. Dua yang khusus VVIP: Chart Live (order book, footprint, WALL) dan Scanner semua instrumen.</p>
+      </details>
+      <details>
+        <summary>Bisa berhenti kapan saja?</summary>
+        <p>Bisa. VVIP dibayar per bulan dan tidak diperpanjang otomatis — kalau tidak ditransfer lagi, aksesnya berhenti di akhir periode yang sudah dibayar.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="lp-wrap">
+    <div class="lp-final">
+      <h2>Mulai dari yang gratis dulu.</h2>
+      <p>Kalau setelah sebulan alatnya tidak membantu, Anda tidak kehilangan apa pun — tidak ada tagihan yang datang tiba-tiba.</p>
+      <div class="lp-btns">
+        <a class="lp-btn" href="#" id="lpDaftar">Daftar gratis</a>
+        <a class="lp-btn lp-ghost" href="https://wa.me/6288238069282" target="_blank" rel="noopener" id="lpWa">Tanya admin dulu</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="lp-wrap">
+    <div class="lp-foot">
+      <div><b style="color:var(--ink)">ProjectPrivateKey</b> · Member Signal Terminal</div>
+      <div>WhatsApp admin 0882-3806-9282 · VVIP $10/bulan</div>
+    </div>
+    <div class="lp-risk">
+      Trading margin memiliki risiko kehilangan yang tinggi dan tidak cocok untuk semua orang. Aplikasi ini adalah alat bantu analisa, bukan broker, bukan penasihat keuangan, dan tidak menjanjikan hasil. Angka contoh di halaman ini ditandai sebagai contoh.
+    </div>
+  </div>
+</footer>
+
+
+  </div>
+  <!-- /LANDING v174 -->
   <section id="setupGate" class="gate-wrap hidden">
     <div class="gate-card">
       <div class="gate-brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="gate-title">ProjectPrivateKey</div><div class="brand-sub">SETUP DIPERLUKAN</div></div></div>
@@ -1880,7 +2222,7 @@ body{
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v173</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v174</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2563,7 +2905,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v173</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v174</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -2767,7 +3109,23 @@ let zoneSignalState = null;
     }
     window.addEventListener('error',ev=>{ if(ev&&ev.message) reportFault('window',ev.message); });
     window.addEventListener('unhandledrejection',ev=>{ reportFault('promise',ev&&ev.reason); });
-    function showOnly(id){['setupGate','loginGate','accessCheckGate','accessPendingGate','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id));}
+    function showOnly(id){['setupGate','loginGate','accessCheckGate','accessPendingGate','dashboard'].forEach(x=>$(x).classList.toggle('hidden',x!==id));syncLanding(id);}
+    /* v174: halaman depan (gratis) tampil DI ATAS gate login, bukan menggantikannya.
+       Gate tetap di belakang supaya alur login/daftar yang lama utuh. */
+    function syncLanding(id){
+      const lp=$('landingPage'); if(!lp) return;
+      const show = (id==='loginGate') && lp.dataset.dismissed!=='1';
+      lp.classList.toggle('hidden', !show);
+      document.body.classList.toggle('landing-open', show);
+      if(show) lp.scrollTop=0;
+    }
+    window.ppkShowLanding=function(){const lp=$('landingPage'); if(!lp) return; lp.dataset.dismissed=''; syncLanding('loginGate');};
+    function dismissLanding(gateTab){
+      const lp=$('landingPage'); if(lp) lp.dataset.dismissed='1';
+      lp&&lp.classList.add('hidden'); document.body.classList.remove('landing-open');
+      try{ showGateTab(gateTab||'login'); }catch(e){}
+      if(gateTab==='login'){ const e=$('emailInput'); if(e) setTimeout(()=>{try{e.focus();}catch(_){}} ,60); }
+    }
     // --- langkah pemeriksaan akses (biar tidak pernah "diam saja") ---
     function accessSteps(list){
       const host=$('accessSteps');if(!host)return;
@@ -3062,6 +3420,10 @@ let zoneSignalState = null;
       $('goLoginBtn')?.addEventListener('click',()=>{showGateTab('login');$('emailInput')?.focus();hideRegFallback();});
       $('goRegisterBtn')?.addEventListener('click',()=>{showGateTab('register');$('regEmail')?.focus();});
       showGateTab('register'); // tampilan depan = form pendaftaran, login lewat tautan di bawah
+      /* v174: tombol di halaman depan */
+      $('lpLogin')?.addEventListener('click',e=>{e.preventDefault();dismissLanding('login');});
+      $('lpDaftar')?.addEventListener('click',e=>{e.preventDefault();dismissLanding('register');});
+      $('lpBayar')?.addEventListener('click',e=>{e.preventDefault();dismissLanding('register');});
       gateTabRegister?.addEventListener('click',()=>showGateTab('register'));
       $('regPasswordToggle')?.addEventListener('click',()=>{
         const el=$('regPassword');if(!el)return;
