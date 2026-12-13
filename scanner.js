@@ -1599,13 +1599,27 @@
     var el = hudEl; if (!el) return 0;
     return el.querySelectorAll('.sc-tf.ok, .sc-tf.bad').length;
   }
+  /* v177: kemajuan pindai ditulis di SATU baris status chart (bukan radar penuh di atas candle) */
+  var scanActive = false;
+  function chartLine(txt, pct) {
+    if (txt && !scanActive) return;          // kabar basi dari pemindaian yang sudah selesai
+    try { if (window.PPKMarket && window.PPKMarket.scanStatus) window.PPKMarket.scanStatus(txt, pct); } catch (e) { }
+  }
+  function fxSoundOnly() {
+    if (!fx.on) return;
+    tone(1250, 0.45, 'sine', 0.15, 640);
+    setTimeout(function () { tone(820, 0.55, 'sine', 0.12, 470); }, 170);
+    humStart();
+    fxLoopsClear();
+    fx.loops.push(setInterval(function () { tone(240, 0.05, 'square', 0.045); }, 900));
+  }
   function hudPaint() {
     var pct = hudTotal ? Math.round((hudLanded() / hudTotal) * 100) : 0;
     var p = $('scHudPct'); if (p) p.textContent = pct + '%';
     var bar = $('scBar'); if (bar) bar.style.width = pct + '%';
     return pct;
   }
-  function hudMsg(txt) { var el = $('scHudMsg'); if (el) el.textContent = txt; }
+  function hudMsg(txt) { var el = $('scHudMsg'); if (el) el.textContent = txt; if (!el) chartLine(txt, null); }
   /* v115: cari kotak yang paling masuk akal untuk menyapu — kotak chart kalau sedang terlihat,
      kalau tidak kartu hasil scan. Layar penuh hanya dipakai kalau dua-duanya tidak ada. */
   function hudTarget(sym) {
@@ -1758,6 +1772,19 @@
     hudChips = {}; hudState = {}; hudStartAt = Date.now(); hudPhaseNow = 'fetch';
     var wrap = document.createElement('div');
     var tgt = hudTarget(sym);
+    /* v177: kalau sasarannya chart dalam app — TIDAK ada radar, sapuan, atau gelembung
+       "watch …" yang ditempel di atas candle. Cukup satu baris status di bawah chart.
+       (Bang: "garis scannernya terlalu ramai".) */
+    if (tgt.cls === 'in-chart') {
+      hudEl = null;
+      chartLine(T('memindai…', 'scanning…'), 3);
+      fxSoundOnly();
+      clearTimeout(hudTimer);
+      hudTimer = setTimeout(function () {
+        chartLine(T('feed lambat — masih memindai…', 'feed is slow — still analyzing…'), null);
+      }, 4500);
+      return;
+    }
     wrap.className = 'sc-hud ' + tgt.cls; wrap.id = 'scHud';
     wrap.innerHTML =
       '<div class="sc-hud-veil"></div>' +
@@ -1791,7 +1818,14 @@
   function hudStep(tf, ok, n) {
     var chip = hudChips[tf];
     hudState[tf] = ok ? 'ok' : 'bad';           // hasil sebenarnya, dipakai saat HUD ditutup
-    if (!hudEl || !chip) return;
+    if (!hudEl) {                                // v177: mode chart — cukup baris status
+      var doneQ = 0;
+      Object.keys(hudState).forEach(function (kq) { if (hudState[kq]) doneQ++; });
+      chartLine(ok ? T(tf + ' ✓ · ' + n + ' candle', tf + ' ✓ · ' + n + ' candles') : T(tf + ' kosong — lanjut', tf + ' empty — continuing'),
+        hudTotal ? Math.round(doneQ / hudTotal * 100) : null);
+      return;
+    }
+    if (!chip) return;
     var delay = hudLanded() * HUD_STAGGER_MS;   // nyala bergiliran, bukan serentak
     setTimeout(function () {
       if (!hudEl) return;                       // HUD sudah ditutup: jangan timpa angka 100%
@@ -1807,6 +1841,11 @@
       if (hudPhaseNow === 'fetch') {
         hudMsg(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
           : T(tf + ' kosong — lanjut', tf + ' empty — continuing'));
+        var doneN = 0;
+        Object.keys(hudState || {}).forEach(function (k2) { if (hudState[k2]) doneN++; });
+        chartLine(ok ? T(tf + ' siap · ' + n + ' candle', tf + ' ready · ' + n + ' candles')
+          : T(tf + ' kosong — lanjut', tf + ' empty — continuing'),
+          hudTotal ? Math.round(doneN / hudTotal * 100) : null);
       }
     }, delay);
   }
@@ -1867,8 +1906,11 @@
   }
 
   function hudDwellMsg(leftMs, pips, price, stale) {
-    if (!hudEl) return;
+    var txt = T(
+      'pantau ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · bergerak' : ''),
+      'watch ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · moving' : ''));
     var el = $('scHudMsg');
+    if (!el) { chartLine(txt, null); return; }
     if (el) el.textContent = T(
       'pantau ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · bergerak' : ''),
       'watch ' + fmtPrice(price, metaOf(curSym) && metaOf(curSym).digits || 2) + ' · ' + Math.round(pips) + ' pip · ' + Math.ceil(leftMs / 1000) + 's' + (stale ? ' · moving' : ''));
@@ -1907,6 +1949,7 @@
 
   function hudClose(cb) {
     clearTimeout(hudTimer);
+    if (!hudEl) chartLine(null);
     try { if (window.PPKMarket && window.PPKMarket.candleScanStop) window.PPKMarket.candleScanStop(); } catch (e) { }
     fxStop(!!hudEl);
     var el = hudEl; hudEl = null; hudChips = {};
@@ -1997,7 +2040,7 @@
     if (busy || !allowed()) return;
     var sym = String(name || '').trim().toUpperCase();
     if (!sym) { setStatus(T('Tulis nama pair dulu, contoh EURUSD.', 'Type a pair first, e.g. EURUSD.'), true); return; }
-    busy = true;
+    busy = true; scanActive = true;
     curSym = sym;
     resetDecision(T('Memindai ' + sym + ' · candle + garis tren…', 'Scanning ' + sym + ' · candles + trendlines…'));
     setStatus(T('Memindai ' + sym + ' …', 'Scanning ' + sym + ' …'));
@@ -2052,7 +2095,7 @@
       hudClose();
       if (err && err.code === 'NO_PLAN') { renderLock(); return; }
       setStatus((err && err.message) || T('Gagal memindai.', 'Scan failed.'), true);
-    }).then(function () { busy = false; });
+    }).then(function () { busy = false; scanActive = false; });
   }
 
   /* mode manual: angka dari chart MT5 member sendiri */
