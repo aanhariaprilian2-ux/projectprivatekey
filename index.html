@@ -1823,6 +1823,12 @@ body{
     #mkScanLine b{color:#E7EAEE;font-weight:800}
     #mkScanLine .sp{flex:1}
     #mkScanPct{color:#2ED3A0}
+    /* v177: baris pindai untuk member gratis — satu kalimat, tanpa angka pindai */
+    #mkScanLine.lock{border-color:#3A2F12;background:#1C1810;color:#E8C879;cursor:pointer}
+    #mkScanLine.lock b{color:#F5C542;font-size:10px;letter-spacing:.06em}
+    #mkScanLine.lock:active{transform:scale(.995)}
+    /* v177: HUD radar/sapuan tidak lagi dipakai di dalam chart (terlalu ramai) */
+    .sc-hud.quiet{display:none!important}
   </style>
   <!-- /v175 chart gelap -->
 </head>
@@ -2276,7 +2282,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v176</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v177</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2406,7 +2412,7 @@ body.landing-open{overflow:hidden}
             </div>
           </div>
           <div class="mk-foot"><span id="mkMeta">menunggu feed…</span><span id="mkState"></span></div>
-          <div class="mk-hint" data-t="mkHint">Geser candle bebas ke kiri/kanan &amp; atas/bawah · cubit untuk zoom · ketuk = garis silang · ketuk 2× = tengahkan</div>
+          <div class="mk-hint" data-t="mkHint">Geser candle bebas ke kiri/kanan &amp; atas/bawah (geser ke kiri = beri ruang di kanan, candle terakhir bisa ke tengah) · cubit untuk zoom · ketuk = garis silang · ketuk 2× = tengahkan</div>
           <div class="mk-ind-meta" id="mkIndMeta" aria-live="off"></div>
           <div class="mk-scanline"><span id="scanStatus" role="status" aria-live="polite"></span><button id="scanSoundBtn" class="scan-sound" type="button" aria-pressed="true" title="Suara mesin scanner">🔊</button></div>
           <!-- v175: pengganti baris scanner yang ramai — SATU baris status + satu strip rencana -->
@@ -2907,7 +2913,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v176</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v177</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
