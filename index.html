@@ -2657,10 +2657,12 @@ body.landing-open{overflow:hidden}
               <li><b>ALUR</b> — satu garis yang ditarik dari dua swing terakhir (dua lembah untuk alur naik, dua puncak untuk alur turun). Garis ini menunjukkan arah yang sedang dijaga pasar, bukan ramalan.</li>
               <li><b>BOS</b> — Break of Structure: candle <i>tutup</i> melewati swing sebelumnya. Artinya struktur terakhir jebol, arah biasanya lanjut ke sisi itu.</li>
               <li><b>Sweep</b> — sumbu candle menembus swing lalu <i>tutup balik</i> ke dalam. Artinya order di area itu disapu dulu sebelum harga balik.</li>
-              <li><b>Kotak merah (SL)</b> — jarak stop loss dari harga entry. Angka di kotaknya jarak dalam pip (maksimal 100 pip).</li>
-              <li><b>Kotak biru (TARGET)</b> — profit berjalan: kotaknya memanjang mengikuti harga terbaik yang sudah dicapai. Garis putus-putus biru adalah TP1 acuan 1:5.</li>
+              <li><b>Kotak merah (SL)</b> — kotak dari harga entry ke stop loss, di bawah entry untuk BELI dan di atas entry untuk JUAL. Angka di kotaknya jarak dalam pip (maksimal 100 pip).</li>
+              <li><b>Kotak biru (TARGET)</b> — kotak dari harga entry ke TP1 (acuan 1:5), ke atas untuk BELI dan ke bawah untuk JUAL. Bagian biru pekat di dalamnya adalah jarak yang <i>sudah</i> ditempuh harga (profit berjalan, angkanya ditulis di dalam kotak).</li>
               <li><b>Strip di bawah chart</b> — E (entry), SL, TP1, dan profit berjalan. Semua dihitung dari candle yang ada; kalau belum ada struktur, strip tidak ditampilkan.</li>
-              <li><b>Besar-kecil candle</b> — tombol + / −, cubit dua jari, atau tombol ⇕/⊙ untuk menengahkan. Ketuk 2× juga menengahkan.</li>
+              <li><b>Besar-kecil candle</b> — tombol + / −, atau cubit dua jari. Tombol ⊙ (atau ketuk 2×) menengahkan tampilan.</li>
+              <li><b>Beri ruang di kanan</b> — seret chart ke kiri: candle terakhir ikut bergeser ke tengah, jadi level di depannya kelihatan. Tombol Live mengembalikannya ke ujung kanan.</li>
+              <li><b>Khusus VVIP</b> — semua lapisan di atas (ALUR, BOS/Sweep, kotak SL & target, strip rencana) adalah mesin Scanner. Member paket gratis tetap memakai chart penuh (candle, indikator, zoom, geser) tanpa lapisan pindai.</li>
             </ol>
           </details>
           <details>
