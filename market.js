@@ -668,7 +668,7 @@
           tpsBox.classList.remove('hidden');
           tpsBox.innerHTML = (sc.plan.tps || []).map(function (v, i) {
             var reached = (sc.plan.runPips || 0) >= (i + 1) * (sc.plan.pips || 0);
-            return '<span class="ttp' + (reached ? ' on' : '') + '"><i>TP' + (i + 1) + ' ' + (i + 1) + 'R</i>' + fmt(v, digitsOf()) + '</span>';
+            return '<span class="ttp' + (reached ? ' on' : '') + '"><i>TP' + (i + 1) + ' · ' + (i + 1) + 'R</i><b>' + fmt(v, digitsOf()) + '</b></span>';
           }).join('');
         }
       } else {
