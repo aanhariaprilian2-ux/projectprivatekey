@@ -1697,8 +1697,8 @@ body{
     /* chip indikator versi gelap */
     #mkCard .mk-ind{border:1px solid #262C35!important;background:#171C23!important;color:#9AA3AF!important;font-weight:700!important}
     #mkCard .mk-ind.active{background:#242B34!important;border-color:#3A4350!important;color:#E7EAEE!important}
-    /* beri ruang supaya strip rencana tidak tertutup bilah tab */
-    #mkCard{padding-bottom:26px}
+    /* beri ruang supaya strip rencana + chip TP tidak tertutup bilah tab */
+    #mkCard{padding-bottom:48px}
 
     /* status pindai tunggal (pengganti baris scanner yang ramai) */
     .lvc-none{display:none!important}
@@ -1714,6 +1714,14 @@ body{
     #mkScanLine.lock:active{transform:scale(.995)}
     /* v177: HUD radar/sapuan tidak lagi dipakai di dalam chart (terlalu ramai) */
     .sc-hud.quiet{display:none!important}
+    /* v179: TP1..TP5 */
+    #planTps{display:flex;gap:6px;overflow-x:auto;margin:6px 12px 0;padding-bottom:2px;scrollbar-width:none}
+    #planTps::-webkit-scrollbar{display:none}
+    #planTps .ttp{flex:0 0 auto;display:flex;align-items:baseline;gap:5px;padding:5px 8px;border:1px solid #262C35;
+      border-radius:9px;background:#171C23;font:800 9.5px ui-monospace,monospace;color:#BFDBFE;white-space:nowrap}
+    #planTps .ttp i{font-style:normal;color:#60A5FA;font-size:8px;letter-spacing:.04em}
+    #planTps .ttp.on{border-color:#2ED3A0;background:#13221C;color:#E7EAEE}
+    #planTps .ttp.on i{color:#2ED3A0}
   </style>
   <!-- /v175 chart gelap -->
 </head>
@@ -2167,7 +2175,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v178</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v179</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2311,6 +2319,8 @@ body.landing-open{overflow:hidden}
             <span class="ps-cell">TP1 <b class="up" id="psTp">—</b></span>
             <span class="ps-run" id="psRun">+0 pip berjalan</span>
           </div>
+          <!-- v179: TP1..TP5 (1R..5R) — digeser ke samping kalau layar sempit -->
+          <div id="planTps" class="hidden"></div>
           <article class="card mi-card" id="moneyCard">
             <div class="mi-head"><b id="miTitle">SALDO &amp; REM</b><i class="mi-chip safe" id="miStatus">AMAN</i></div>
             <div class="mi-inputs">
@@ -2485,7 +2495,8 @@ body.landing-open{overflow:hidden}
               <li><b>BOS</b> — Break of Structure: candle <i>tutup</i> melewati swing sebelumnya. Artinya struktur terakhir jebol, arah biasanya lanjut ke sisi itu.</li>
               <li><b>Sweep</b> — sumbu candle menembus swing lalu <i>tutup balik</i> ke dalam. Artinya order di area itu disapu dulu sebelum harga balik.</li>
               <li><b>Kotak merah (SL)</b> — kotak dari harga entry ke stop loss, di bawah entry untuk BELI dan di atas entry untuk JUAL. Angka di kotaknya jarak dalam pip (maksimal 100 pip).</li>
-              <li><b>Kotak biru (TARGET)</b> — kotak dari harga entry ke TP1 (acuan 1:5), ke atas untuk BELI dan ke bawah untuk JUAL. Bagian biru pekat di dalamnya adalah jarak yang <i>sudah</i> ditempuh harga (profit berjalan, angkanya ditulis di dalam kotak).</li>
+              <li><b>Kotak biru (TP1)</b> — kotak dari harga entry ke TP1 (1× jarak SL), ke atas untuk BELI dan ke bawah untuk JUAL. Bagian biru pekat di dalamnya adalah jarak yang <i>sudah</i> ditempuh harga (profit berjalan, angkanya ditulis di dalam kotak).</li>
+              <li><b>TP1–TP5</b> — lima target berjarak 1R, 2R, 3R, 4R, 5R dari SL. TP1 digambar sebagai kotak, TP2–TP5 sebagai penanda harga di tepi kanan chart, dan kelimanya juga ada sebagai chip harga di bawah chart (digeser ke samping untuk melihat semuanya). Yang sudah dilewati harga ditandai hijau.</li>
               <li><b>Strip di bawah chart</b> — E (entry), SL, TP1, dan profit berjalan. Semua dihitung dari candle yang ada; kalau belum ada struktur, strip tidak ditampilkan.</li>
               <li><b>Besar-kecil candle</b> — tombol + / −, atau cubit dua jari. Tombol ⊙ (atau ketuk 2×) menengahkan tampilan.</li>
               <li><b>Beri ruang di kanan</b> — seret chart ke kiri: candle terakhir ikut bergeser ke tengah, jadi level di depannya kelihatan. Tombol Live mengembalikannya ke ujung kanan.</li>
@@ -2742,7 +2753,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v178</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v179</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4424,9 +4435,8 @@ let zoneSignalState = null;
         // sinyal dengan SL 19 pips tetap ditulis "SL 30 pips" dan hasilnya dicatat
         // -50 pips. Sekarang label, TP, dan catatan hasil memakai angka yang sama.
         const riskPips=Math.max(E.minRisk,Math.min(E.maxRisk,pick.riskPips));
-        // v84: zona OB memberi SL tipis (di balik ekor), jadi target dibuat lebih jauh:
-        // 1R,2R,3R,5R,8R — supaya pergerakan panjang tidak dipotong di TP1 20 pips.
-        const mults=mode==='ob'?[1,2,3,5,8]:[1,2,3,4,5];
+        // v179: SEMUA mode memakai 1R,2R,3R,4R,5R — TP1 paling dekat, TP5 paling jauh.
+        const mults=[1,2,3,4,5];
         const tps=mults.map(m=>q(pick.entry+(buy?1:-1)*m*riskPips*PIP_SIZE));
         let baseline=-1;
         for(let i=0;i<tps.length;i++){const passed=buy?px>=tps[i]:px<=tps[i];if(passed)baseline=i;else break;}
