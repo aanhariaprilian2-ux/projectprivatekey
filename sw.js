@@ -1,5 +1,5 @@
-const CACHE = 'projectprivatekey-shell-v174';
-const SHELL = ['./', './index.html', './features.js', './views.js', './news.js', './market.js', './scanner.js', './livechart.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
+const CACHE = 'projectprivatekey-shell-v175';
+const SHELL = ['./', './index.html', './features.js', './views.js', './news.js', './market.js', './scanner.js', './manifest.webmanifest', './icon.svg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -14,7 +14,7 @@ self.addEventListener('fetch', event => {
   if (url.pathname.endsWith('/config.js')) return;
   // v172: market.js & scanner.js ikut network-first — dulu bisa tersaji versi lama
   // separuh (HTML baru + skrip lama) sehingga chart kosong / minta masuk ulang.
-  if (url.pathname.endsWith('/features.js') || url.pathname.endsWith('/views.js') || url.pathname.endsWith('/news.js') || url.pathname.endsWith('/market.js') || url.pathname.endsWith('/scanner.js') || url.pathname.endsWith('/livechart.js') || url.pathname.endsWith('/manifest.webmanifest') || url.pathname.endsWith('/icon.svg') || /\/icon-(192|512)\.png$/.test(url.pathname)) {
+  if (url.pathname.endsWith('/features.js') || url.pathname.endsWith('/views.js') || url.pathname.endsWith('/news.js') || url.pathname.endsWith('/market.js') || url.pathname.endsWith('/scanner.js') || url.pathname.endsWith('/manifest.webmanifest') || url.pathname.endsWith('/icon.svg') || /\/icon-(192|512)\.png$/.test(url.pathname)) {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) caches.open(CACHE).then(cache => cache.put(request, response.clone()));
       return response;
