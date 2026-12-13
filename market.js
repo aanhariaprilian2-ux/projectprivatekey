@@ -346,14 +346,14 @@
     var bottom = axisY - subTotal;
 
     /* v148: panel sumbu harga kanan ala MT5 (latar terpisah + garis pemisah) */
-    g.fillStyle = 'rgba(246,250,255,.95)';
+    g.fillStyle = 'rgba(255,255,255,.95)';
     g.fillRect(right, 0, W - right, H);
-    g.strokeStyle = 'rgba(13,99,201,.18)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(10,11,13,.10)'; g.lineWidth = 1;
     g.beginPath(); g.moveTo(right + .5, 0); g.lineTo(right + .5, H); g.stroke();
 
     var bars = state.bars;
     if (!bars.length) {
-      g.fillStyle = 'rgba(107,127,153,.85)';
+      g.fillStyle = 'rgba(107,114,128,.85)';
       g.font = '700 10px ui-monospace,monospace';
       g.textAlign = 'center';
       g.fillText(T('menunggu data feed…', 'waiting for feed data…'), W / 2, H / 2);
@@ -369,8 +369,8 @@
 
     // grid + label harga
     var digits = digitsOf();
-    g.strokeStyle = 'rgba(13,99,201,0.10)'; g.lineWidth = 1;
-    g.font = '700 8px ui-monospace,monospace'; g.fillStyle = 'rgba(107,127,153,0.95)'; g.textAlign = 'left';
+    g.strokeStyle = 'rgba(10,11,13,0.08)'; g.lineWidth = 1;
+    g.font = '700 8px ui-monospace,monospace'; g.fillStyle = 'rgba(107,114,128,0.95)'; g.textAlign = 'left';
     for (var i = 0; i <= 4; i++) {
       var gy = top + (bottom - top) * i / 4;
       g.beginPath(); g.moveTo(left, gy); g.lineTo(right, gy); g.stroke();
@@ -378,7 +378,7 @@
     }
     /* v148: grid waktu vertikal (MT5 punya kisi dua arah) */
     var stepG = (right - left) / Math.max(1, view.length);
-    g.strokeStyle = 'rgba(13,99,201,0.07)';
+    g.strokeStyle = 'rgba(10,11,13,0.05)';
     [Math.floor(view.length * 0.25), Math.floor(view.length * 0.5), Math.floor(view.length * 0.75)].forEach(function (gi2) {
       if (!view[gi2]) return;
       var gx2 = left + stepG * (gi2 + 0.5);
@@ -413,7 +413,7 @@
       // titik harga berjalan
       var liv = view[view.length - 1];
       if (liv.live) {
-        g.fillStyle = '#1e88e5';
+        g.fillStyle = '#0A0B0D';
         g.beginPath(); g.arc(lastX, y(liv.close), 2.4, 0, Math.PI * 2); g.fill();
         g.strokeStyle = '#fff'; g.lineWidth = 1; g.stroke();
       }
@@ -475,7 +475,7 @@
       };
       if (state.ind.bb && IND.bb && IND.bb.from >= 0) {
         var bf = Math.max(first, IND.bb.from), ok = false, i2;
-        g.fillStyle = 'rgba(99,102,241,.07)';
+        g.fillStyle = 'rgba(10,11,13,.05)';
         g.beginPath();
         for (i2 = bf; i2 < r.end; i2++) {
           var u = IND.bb.up[i2]; if (u == null) continue;
