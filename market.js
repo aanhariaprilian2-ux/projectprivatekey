@@ -94,7 +94,7 @@
     return out;
   }
   var state = {
-    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, priceShift: 0, cross: null, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
+    sym: 'XAUUSD', tf: 'M5', bars: [], offset: 0, zoom: 70, priceZoom: 1, priceShift: 0, cross: null, trends: [], trendProg: 1, zone: null, scan: { on: false, prog: 0, dir: 1, raf: 0 }, scanMsg: null, tick: { mid: null, bid: null, ask: null, at: 0, age: null },
     busy: false, timer: null, mounted: false, err: '', ind: loadInd(),
     type: (function () { try { var v = localStorage.getItem('ppk.chart.type.v1'); return v === 'bar' || v === 'line' || v === 'area' ? v : 'candle'; } catch (e) { return 'candle'; } })(),
     meta: null, tickOff: false, symList: null, symCat: 'all', symQ: '', favs: (function () { try { return JSON.parse(localStorage.getItem('ppk.chart.favs.v1') || '[]') || []; } catch (e) { return []; } })()
@@ -271,20 +271,57 @@
 
   /* ---------- geometri ---------- */
   var PAD_R = 54;   // lebar sumbu harga kanan
+  /* v177: offset boleh NEGATIF → ada ruang kosong di kanan, jadi candle terakhir bisa
+     digeser ke tengah layar (perilaku MT5). Slot kosong ditandai { pad:true } supaya
+     semua hitungan x tetap satu rumus, tanpa cabang khusus di tiap bagian gambar. */
   function viewRange(src) {
     var bars = src && src.length ? src : state.bars, n = Math.min(state.zoom, bars.length);
-    var end = bars.length - Math.max(0, Math.min(state.offset, bars.length - 10));
+    if (!n) return { start: 0, end: 0, view: [] };
+    var off = state.offset || 0;
+    var maxBack = Math.max(0, bars.length - 10);
+    var maxFwd = Math.round(n * 0.7);                     // batas ruang kosong di kanan
+    var fwd = off < 0 ? Math.min(-off, maxFwd) : 0;       // ruang kosong di kanan
+    var back = off > 0 ? Math.min(off, maxBack) : 0;      // geser mundur
+    var end = bars.length - back;
     var start = Math.max(0, end - n);
-    return { start: start, end: end, view: bars.slice(start, end) };
+    var dtBar = bars.length > 1 ? (bars[bars.length - 1].time - bars[bars.length - 2].time) : 300000;
+    if (!isFinite(dtBar) || dtBar <= 0) dtBar = 300000;
+    var view = [], i;
+    var realEnd = Math.min(bars.length, end);
+    var padL = Math.max(0, n - (realEnd - start));
+    for (i = 0; i < padL; i++) view.push({ pad: true, time: (bars[0] ? bars[0].time : Date.now()) - dtBar * (padL - i) });
+    for (i = start; i < realEnd; i++) view.push(bars[i]);
+    var lastT = bars.length ? bars[bars.length - 1].time : Date.now();
+    for (i = 0; i < fwd; i++) view.push({ pad: true, time: lastT + dtBar * (i + 1) });
+    return { start: start, end: end, view: view };
   }
   function priceBounds(view) {
     var hi = -Infinity, lo = Infinity;
-    view.forEach(function (b) { if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
+    view.forEach(function (b) { if (b.pad) return; if (b.high > hi) hi = b.high; if (b.low < lo) lo = b.low; });
     if (!isFinite(hi) || !isFinite(lo) || hi <= lo) { hi = (hi || 1) + 0.5; lo = (lo || 0) - 0.5; }
     var mid = (hi + lo) / 2, half = ((hi - lo) / 2) / Math.max(0.25, Math.min(6, state.priceZoom));
     // v148: geser naik/turun bebas (gaya MT5). 1 = satu tinggi layar penuh.
     mid += (state.priceShift || 0) * half * 2.12;
     return { hi: mid + half * 1.06, lo: mid - half * 1.06, mid: mid };
+  }
+
+  /* v177: skala harga ikut memuat SL & TP1 rencana supaya kotak merah (SL) dan kotak biru
+     (target) terbaca sebagai kotak. Selama member belum menyetel skala harga sendiri. */
+  function expandForPlan(pb, sc) {
+    if (!sc || !sc.plan || state.priceZoom > 1.001 || Math.abs(state.priceShift || 0) >= 0.01) return pb;
+    var pp = sc.plan;
+    var candleSpan = Math.max(1e-9, pb.hi - pb.lo);
+    var wHi = Math.max(pb.hi, pp.entry, pp.sl), wLo = Math.min(pb.lo, pp.entry, pp.sl);
+    var spanFull = Math.max(wHi, pp.tp1) - Math.min(wLo, pp.tp1);
+    if (spanFull <= candleSpan * 2.6) { wHi = Math.max(wHi, pp.tp1); wLo = Math.min(wLo, pp.tp1); }
+    else {
+      var extra = Math.abs(pp.entry - pp.sl) * 2.2;
+      if (pp.tp1 > pp.entry) wHi = Math.max(wHi, pp.entry + extra);
+      else wLo = Math.min(wLo, pp.entry - extra);
+    }
+    if (wHi - wLo <= candleSpan) return pb;
+    var padY = (wHi - wLo) * 0.05;
+    return { hi: wHi + padY, lo: wLo - padY, mid: (wHi + wLo) / 2 };
   }
 
   /* ---------- v135: hitung indikator (EMA, Bollinger, RSI Wilder, MACD) ---------- */
@@ -483,103 +520,163 @@
   function drawScanV175(g, geo, sc) {
     if (!sc) return;
     var left = geo.left, right = geo.right, top = geo.top, bottom = geo.bottom, step = geo.step;
-    var X = function (i) { return left + step * (i + 0.5); };
-    var y = geo.y, pb = geo.pb, digits = geo.digits;
+    var y = geo.y, digits = geo.digits;
+    var bars = geo.bars || [], bStart = geo.bStart || 0;
+    /* x untuk indeks candle di state.bars — bukan indeks slot layar */
+    var X = function (i) { return left + step * ((i - bStart) + 0.5); };
+    var txT = function (t) { return left + step * ((t - geo.t00) / geo.dt + 0.5); };
 
-    /* --- kotak target (biru) lalu kotak SL (merah) --- */
+    g.save();
+    g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
+
+    /* ---------- kotak SL (merah) dan kotak TP (biru) ---------- */
     if (sc.plan) {
       var p = sc.plan;
-      var entryY = y(p.entry), slY = y(p.sl), bestY = y(p.best == null ? p.entry : p.best);
-      var xL = X(Math.max(0, sc.lastI - 34)), xR = right - 2;
-      g.save();
-      /* SL: merah, dari entry ke SL */
-      g.fillStyle = 'rgba(255,95,95,.16)';
-      g.fillRect(xL, Math.min(entryY, slY), xR - xL, Math.abs(slY - entryY));
-      g.strokeStyle = 'rgba(255,95,95,.65)'; g.lineWidth = 1;
-      g.strokeRect(xL + .5, Math.min(entryY, slY) + .5, xR - xL, Math.max(1, Math.abs(slY - entryY)));
-      /* TARGET: biru, dari entry ke harga terbaik (berjalan) */
-      g.fillStyle = 'rgba(96,165,250,.16)';
-      g.fillRect(xL, Math.min(entryY, bestY), xR - xL, Math.max(4, Math.abs(bestY - entryY)));
-      g.strokeStyle = 'rgba(96,165,250,.7)';
-      g.strokeRect(xL + .5, Math.min(entryY, bestY) + .5, xR - xL, Math.max(4, Math.abs(bestY - entryY)));
-      /* TP1 (acuan 1:5) putus-putus */
-      var tpY = y(p.tp1);
-      if (tpY > top - 2 && tpY < bottom + 2) {
-        g.strokeStyle = 'rgba(96,165,250,.55)'; g.setLineDash([4, 3]);
-        g.beginPath(); g.moveTo(xL, tpY); g.lineTo(right, tpY); g.stroke(); g.setLineDash([]);
-        g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'right';
-        g.fillStyle = 'rgba(96,165,250,.9)';
-        g.fillText('TP1 ' + (p.side === 'BUY' ? '+' : '-') + (p.pips * 5) + 'p', right - 3, tpY - 3);
+      var entryY = y(p.entry), slY = y(p.sl), tpY = y(p.tp1);
+      var bestY = y(p.best == null ? p.entry : p.best);
+      // kotak mulai dari candle BOS (bukti strukturnya), atau 18 candle ke belakang
+      var anchor = null;
+      if (sc.bos && isFinite(sc.bos.t)) { for (var bi = bars.length - 1; bi >= 0; bi--) if (bars[bi].time === sc.bos.t) { anchor = bi; break; } }
+      if (anchor == null) anchor = (sc.lastI || bars.length - 1) - 18;
+      var xR = right - 2;
+      var xL = Math.max(left + 2, Math.min(right - 30, X(anchor)));
+      /* kotak harus benar-benar persegi panjang yang kelihatan, bukan kolom tipis di tepi */
+      var minW = Math.max(78, (right - left) * 0.34);
+      if (xR - xL < minW) xL = Math.max(left + 2, xR - minW);
+      var bw = Math.max(8, xR - xL);
+
+      // --- SL: dari harga entry ke harga SL (bawah untuk BUY, atas untuk SELL)
+      var slTop = Math.min(entryY, slY), slH = Math.max(3, Math.abs(slY - entryY));
+      g.fillStyle = 'rgba(255,95,95,.12)';
+      g.fillRect(xL, slTop, bw, slH);
+      g.strokeStyle = 'rgba(255,95,95,.55)'; g.lineWidth = 1;
+      g.strokeRect(xL + .5, slTop + .5, bw - 1, Math.max(2, slH - 1));
+
+      // --- TP: dari harga entry ke TP1 (5R), dijepit di dalam area harga
+      var tpC = Math.max(top + 2, Math.min(bottom - 2, tpY));
+      var tpTop = Math.min(entryY, tpC), tpH = Math.max(6, Math.abs(tpC - entryY));
+      g.fillStyle = 'rgba(96,165,250,.11)';
+      g.fillRect(xL, tpTop, bw, tpH);
+      g.strokeStyle = 'rgba(96,165,250,.55)';
+      g.strokeRect(xL + .5, tpTop + .5, bw - 1, Math.max(4, tpH - 1));
+
+      // --- bagian yang SUDAH berjalan (trailing terbaik): biru lebih pekat + angka profit
+      var runTop = Math.min(entryY, bestY), runH = Math.abs(bestY - entryY);
+      if (runH > 1) {
+        g.fillStyle = 'rgba(96,165,250,.26)';
+        g.fillRect(xL, runTop, bw, runH);
+        g.strokeStyle = 'rgba(147,197,253,.9)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(xL, Math.min(entryY, bestY)); g.lineTo(xR, Math.min(entryY, bestY)); g.stroke();
+      }
+
+      // --- garis entry (putih putus-putus)
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(xL, entryY); g.lineTo(xR, entryY); g.stroke(); g.setLineDash([]);
+
+      // --- label kecil di dalam kotak (kiri, tidak menimpa sumbu harga)
+      g.font = '800 8px ui-monospace,monospace'; g.textAlign = 'left';
+      var lblSl = 'SL ' + p.pips + 'p';
+      var ySl = Math.max(top + 2, Math.min(bottom - 13, slTop + 2));
+      g.fillStyle = 'rgba(255,95,95,.96)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(xL + 3, ySl, g.measureText(lblSl).width + 8, 11, 3); g.fill(); }
+      else g.fillRect(xL + 3, ySl, g.measureText(lblSl).width + 8, 11);
+      g.fillStyle = '#0B0E13'; g.fillText(lblSl, xL + 7, ySl + 8.4);
+
+      var lblTp = 'TP1 ' + (p.side === 'BUY' ? '+' : '-') + (p.pips * 5) + 'p' + (tpY < top - 1 ? ' ↑' : (tpY > bottom + 1 ? ' ↓' : ''));
+      /* baris tombol chart menutupi ±34 px teratas — label TP1 ditahan di bawahnya */
+      var yTp = Math.max(top + 36, Math.min(bottom - 13, tpTop + 2));
+      g.fillStyle = 'rgba(96,165,250,.96)';
+      if (g.roundRect) { g.beginPath(); g.roundRect(xL + 3, yTp, g.measureText(lblTp).width + 8, 11, 3); g.fill(); }
+      else g.fillRect(xL + 3, yTp, g.measureText(lblTp).width + 8, 11);
+      g.fillStyle = '#0B0E13'; g.fillText(lblTp, xL + 7, yTp + 8.4);
+
+      // angka profit berjalan di dalam kotak biru
+      if (runH > 9) {
+        g.fillStyle = 'rgba(219,234,254,.98)'; g.textAlign = 'right';
+        g.font = '800 8px ui-monospace,monospace';
+        g.fillText((p.runPips >= 0 ? '+' : '') + p.runPips + 'p', xR - 4, Math.min(entryY, bestY) + 9);
         g.textAlign = 'left';
       }
-      /* garis entry */
-      g.strokeStyle = 'rgba(255,255,255,.55)'; g.setLineDash([2, 3]);
-      g.beginPath(); g.moveTo(xL, entryY); g.lineTo(right, entryY); g.stroke(); g.setLineDash([]);
-      /* label */
-      g.font = '800 8px ui-monospace,monospace'; g.textAlign = 'left';
-      var lSl = 'SL ' + p.pips + 'p';
-      var xl2 = left + 4;            /* label di tepi kiri: tidak pernah menimpa harga di kanan */
-      g.fillStyle = 'rgba(255,95,95,.95)';
-      if (g.roundRect) { g.beginPath(); g.roundRect(xl2, Math.min(entryY, slY) + 3, g.measureText(lSl).width + 8, 11, 3); g.fill(); }
-      else g.fillRect(xl2, Math.min(entryY, slY) + 3, g.measureText(lSl).width + 8, 11);
-      g.fillStyle = '#0B0E13'; g.fillText(lSl, xl2 + 4, Math.min(entryY, slY) + 11.5);
-      var lTg = 'TARGET ' + (p.runPips >= 0 ? '+' : '') + p.runPips + 'p';
-      var ty2 = Math.max(top + 4, Math.min(bottom - 14, Math.min(entryY, bestY) - 13));
-      g.fillStyle = 'rgba(96,165,250,.95)';
-      if (g.roundRect) { g.beginPath(); g.roundRect(xl2, ty2, g.measureText(lTg).width + 8, 11, 3); g.fill(); }
-      else g.fillRect(xl2, ty2, g.measureText(lTg).width + 8, 11);
-      g.fillStyle = '#0B0E13'; g.fillText(lTg, xl2 + 4, ty2 + 8.5);
-      g.restore();
+
+      // --- garis TP1 tipis + harganya di tepi kanan
+      if (tpY > top - 2 && tpY < bottom + 2) {
+        g.strokeStyle = 'rgba(96,165,250,.5)'; g.setLineDash([4, 3]);
+        g.beginPath(); g.moveTo(xL, tpY); g.lineTo(xR, tpY); g.stroke(); g.setLineDash([]);
+      }
     }
 
-    /* --- garis alur (teal) --- */
+    /* ---------- SATU garis alur (teal/merah) dari dua swing sejenis ---------- */
     if (sc.alur) {
-      var t00 = geo.t00, dt = geo.dt;
-      var tx = function (t) { return left + step * ((t - t00) / dt + 0.5); };
-      var ax = tx(sc.alur.t1), bx = tx(sc.alur.t2);
+      var ax = txT(sc.alur.t1), bx = txT(sc.alur.t2);
       var ay = y(sc.alur.p1), by = y(sc.alur.p2);
       if (bx > ax) {
-        var kk = (by - ay) / (bx - ax);
-        var ex = right - 2, ey = by + kk * (ex - bx);
-        g.save();
+        var k = (by - ay) / (bx - ax);
+        var ex = right - 2, ey = by + k * (ex - bx);
         g.strokeStyle = sc.alur.up ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.9)';
         g.lineWidth = 2; g.lineCap = 'round';
         g.beginPath(); g.moveTo(Math.max(left, ax), ay); g.lineTo(ex, Math.max(top - 20, Math.min(bottom + 20, ey))); g.stroke();
         g.fillStyle = sc.alur.up ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.9)';
         g.beginPath(); g.arc(ax, ay, 2.6, 0, Math.PI * 2); g.fill();
         g.beginPath(); g.arc(bx, by, 2.6, 0, Math.PI * 2); g.fill();
-        g.restore();
       }
     }
 
-    /* --- label BOS / Sweep --- */
+    /* ---------- dua label saja: BOS & Sweep ---------- */
     var tags = [];
     if (sc.bos) tags.push({ t: sc.bos.t, p: sc.bos.p, txt: sc.bos.kind, col: sc.bias === 'BUY' ? '#2ED3A0' : '#FF5F5F' });
     if (sc.sweep) tags.push({ t: sc.sweep.t, p: sc.sweep.p, txt: sc.sweep.kind, col: '#F5C542' });
     tags.forEach(function (tg) {
-      var t00b = geo.t00, dtb = geo.dt;
-      var tx2 = left + step * ((tg.t - t00b) / dtb + 0.5);
-      if (tx2 < left || tx2 > right) return;
+      var tx2 = txT(tg.t);
+      if (tx2 < left + 6 || tx2 > right - 6) return;
       var ty3 = y(tg.p);
       if (ty3 < top || ty3 > bottom) return;
-      g.save();
       g.font = '800 8px ui-monospace,monospace'; g.textAlign = 'center';
       var w = g.measureText(tg.txt).width + 10;
       var yy = ty3 - 14;
-      if (yy < top + 8) yy = ty3 + 8;
+      if (yy < top + 9) yy = ty3 + 10;
       g.fillStyle = tg.col;
       if (g.roundRect) { g.beginPath(); g.roundRect(tx2 - w / 2, yy - 8.5, w, 11, 3); g.fill(); }
       else g.fillRect(tx2 - w / 2, yy - 8.5, w, 11);
       g.fillStyle = '#0B0E13';
       g.fillText(tg.txt, tx2, yy);
-      g.restore();
+      g.textAlign = 'left';
     });
+    g.restore();
   }
 
+  /* v177: pindai = VVIP. Dicek ulang berkala supaya member yang baru berlangganan
+     langsung terbuka tanpa memuat ulang halaman. */
+  var entCache = null, entAt = 0;
+  function isEntitled() {
+    var now = Date.now();
+    if (entCache !== null && now - entAt < 5000) return entCache;
+    try { entCache = !!(window.PPKScanner && window.PPKScanner.allowed && window.PPKScanner.allowed()); }
+    catch (e) { entCache = false; }
+    entAt = now;
+    return entCache;
+  }
+  function resetEntitled() { entCache = null; entAt = 0; }
+
   /* tulis status ke satu baris di bawah chart */
-  function paintScanV175(sc) {
-    var line = $('mkScanTxt'), pct = $('mkScanPct'), strip = $('planStrip');
+  function paintScanV175(sc, ent) {
+    var line = $('mkScanTxt'), pct = $('mkScanPct'), strip = $('planStrip'), row = $('mkScanLine');
     if (!line) return;
+    if (ent === false) {
+      /* member gratis: satu baris jujur, tanpa satu pun angka pindai */
+      line.textContent = T('pindai chart khusus VVIP — chart tetap bebas digeser & di-zoom', 'chart scan is VVIP only — the chart itself stays free to pan & zoom');
+      if (pct) pct.textContent = T('LANGGANAN', 'VVIP');
+      if (row) { row.classList.add('lock'); row.setAttribute('role', 'button'); row.setAttribute('tabindex', '0'); }
+      if (strip) strip.classList.add('hidden');
+      return;
+    }
+    if (row) { row.classList.remove('lock'); row.removeAttribute('role'); row.removeAttribute('tabindex'); }
+    var sm = state.scanMsg;
+    if (sm && Date.now() - sm.at < 6000) {
+      line.textContent = sm.txt;
+      if (pct) pct.textContent = (sm.pct == null ? '' : sm.pct + '%');
+      if (strip) strip.classList.add('hidden');
+      return;
+    }
     if (!sc) { line.textContent = T('menunggu candle…', 'waiting for candles…'); if (pct) pct.textContent = '0%'; if (strip) strip.classList.add('hidden'); return; }
     if (pct) pct.textContent = sc.ready + '%';
     var bits = [];
@@ -650,6 +747,11 @@
     var view = r.view.length ? r.view : src.slice(-Math.min(state.zoom, src.length));
     var pb = priceBounds(view);
     var y = function (p) { return bottom - (p - pb.lo) / (pb.hi - pb.lo) * (bottom - top); };
+    /* v177: pindai = fitur VVIP. Dihitung SEBELUM grid digambar supaya skala harga
+       dan label sumbu sudah ikut memasukkan SL/TP rencana (satu skala, tidak meleset). */
+    var ent = isEntitled();
+    var sc175 = ent ? scanV175(state.bars) : null;
+    pb = expandForPlan(pb, sc175);
 
     // grid + label harga
     var digits = digitsOf();
@@ -685,13 +787,13 @@
         grad.addColorStop(1, 'rgba(15,157,88,0)');
       }
       g.beginPath();
-      view.forEach(function (b, i2) { var x = left + step * (i2 + 0.5); if (i2 === 0) g.moveTo(x, y(b.close)); else g.lineTo(x, y(b.close)); });
+      view.forEach(function (b, i2) { if (b.pad) return; var x = left + step * (i2 + 0.5); if (i2 === 0) g.moveTo(x, y(b.close)); else g.lineTo(x, y(b.close)); });
       if (state.type === 'area') {
         g.lineTo(lastX, bottom); g.lineTo(firstX, bottom); g.closePath();
         g.fillStyle = grad; g.fill();
       }
       g.beginPath();
-      view.forEach(function (b, i2) { var x = left + step * (i2 + 0.5); if (i2 === 0) g.moveTo(x, y(b.close)); else g.lineTo(x, y(b.close)); });
+      view.forEach(function (b, i2) { if (b.pad) return; var x = left + step * (i2 + 0.5); if (i2 === 0) g.moveTo(x, y(b.close)); else g.lineTo(x, y(b.close)); });
       g.strokeStyle = view[view.length - 1].close >= view[0].close ? '#2ED3A0' : '#FF5F5F';
       g.lineWidth = 1.8; g.lineJoin = 'round'; g.stroke();
       // titik harga berjalan
@@ -705,6 +807,7 @@
     } else if (state.type === 'bar') {
       // v136: batang OHLC (open kiri, close kanan)
       view.forEach(function (b, i2) {
+        if (b.pad) return;
         var x = left + step * (i2 + 0.5), w2 = Math.max(1.6, Math.min(6, step * 0.42));
         var up = b.close >= b.open, col = up ? '#2ED3A0' : '#FF5F5F';
         g.save();
@@ -717,6 +820,7 @@
         g.restore();
       });
     } else view.forEach(function (b, i2) {
+      if (b.pad) return;
       var x = left + step * (i2 + 0.5);
       var up = b.close >= b.open;
       var col = up ? '#2ED3A0' : '#FF5F5F';
@@ -781,209 +885,32 @@
       g.restore();
     }
 
-    // v124: SCAN CANDLE — penanda berjalan mengikuti CANDLE satu per satu (bukan garis layar)
-    if (state.scan && state.scan.on) {
-      var nScan = view.length;
-      if (nScan > 2) {
-        var pi = Math.max(0, Math.min(nScan - 1, Math.round(state.scan.prog * (nScan - 1))));
-        var cx = function (i2) { return left + step * (i2 + 0.5); };
-        // jejak pola harga yang sudah dipindai
-        g.save();
-        g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.strokeStyle = 'rgba(232,163,61,.62)'; g.lineWidth = 1.25; g.setLineDash([]);
-        g.beginPath();
-        for (var si = 0; si <= pi; si++) {
-          var yy = y(view[si].close);
-          if (si === 0) g.moveTo(cx(si), yy); else g.lineTo(cx(si), yy);
-        }
-        g.stroke();
-        // garis bantu tipis di candle yang sedang dipindai
-        var mx = cx(pi), my = y(view[pi].close);
-        g.strokeStyle = 'rgba(232,163,61,.34)'; g.lineWidth = 1; g.setLineDash([3, 3]);
-        g.beginPath(); g.moveTo(mx, top); g.lineTo(mx, bottom); g.stroke();
-        g.setLineDash([]);
-        // sorotan candle aktif
-        var bwS = Math.max(3, Math.min(14, step * 0.8));
-        g.strokeStyle = 'rgba(232,163,61,.8)'; g.lineWidth = 1.2;
-        g.strokeRect(mx - bwS / 2, y(view[pi].high) - 2, bwS, Math.max(4, y(view[pi].low) - y(view[pi].high) + 4));
-        // titik + cincin berdenyut
-        var pulse = 5 + 4 * (0.5 + 0.5 * Math.sin(Date.now() / 240));
-        g.fillStyle = 'rgba(251,191,36,.16)';
-        g.beginPath(); g.arc(mx, my, pulse, 0, Math.PI * 2); g.fill();
-        g.fillStyle = '#f0a825';
-        g.beginPath(); g.arc(mx, my, 2.6, 0, Math.PI * 2); g.fill();
-        g.restore();
-        // label kecil dengan latar bulat supaya terbaca di atas candle
-        g.save(); g.beginPath(); g.rect(left, top, right - left, bottom - top); g.clip();
-        g.font = '800 7.5px ui-monospace,monospace'; g.textAlign = 'left';
-        var lbl = T('PINDAI CANDLE ' + (pi + 1) + '/' + nScan, 'CANDLE SCAN ' + (pi + 1) + '/' + nScan);
-        var lw = g.measureText(lbl).width + 10, lh = 13;
-        var lx = Math.max(left + 1, Math.min(right - lw - 1, mx - lw / 2));
-        var ly = my - 9 - lh < top + 2 ? my + 10 : my - 9 - lh;
-        g.fillStyle = 'rgba(23,28,35,.96)';
-        g.strokeStyle = 'rgba(232,163,61,.55)'; g.lineWidth = 1;
-        if (g.roundRect) { g.beginPath(); g.roundRect(lx, ly, lw, lh, 5); g.fill(); g.stroke(); }
-        else { g.fillRect(lx, ly, lw, lh); g.strokeRect(lx, ly, lw, lh); }
-        g.fillStyle = 'rgba(245,197,66,.98)';
-        g.fillText(lbl, lx + 5, ly + 9.4);
-        g.restore();
-      }
-    }
-
     // v132: harga terakhir dihitung lebih awal — dipakai label tren untuk menghindar
-    var lastBar = view[view.length - 1];
+    var lastBar = null, firstBar = null, _li;
+    for (_li = view.length - 1; _li >= 0; _li--) { if (!view[_li].pad) { lastBar = view[_li]; break; } }
+    for (_li = 0; _li < view.length; _li++) { if (!view[_li].pad) { firstBar = view[_li]; break; } }
+    if (!lastBar) lastBar = { close: 0, open: 0, time: Date.now() };
+    if (!firstBar) firstBar = lastBar;
     var lastPx = lastBar.close, chg = 0;
     if (state.offset <= 0) {
       var tk0 = state.tick || {}, a0 = tickAge();
       if (isFinite(tk0.mid) && a0 != null && a0 <= 120) lastPx = tk0.mid;
     }
-    if (view[0].open) chg = (lastPx - view[0].open) / view[0].open * 100;
+    if (firstBar.open) chg = (lastPx - firstBar.open) / firstBar.open * 100;
     var ly = Math.max(top + 9, Math.min(bottom - 9, y(lastPx)));
 
-    /* v132: garis tren digambar dari swing NYATA lalu diteruskan ke tepi kanan
-       (seperti garis tren MT5). Label ditaruh di ujung kanan supaya tidak menimpa candle. */
-    if (state.trends && state.trends.length) {
-      var t00 = view[0].time, t99 = view[view.length - 1].time;
-      var dtv = view.length > 1 ? (t99 - t00) / (view.length - 1) : 300000;
-      var tx = function (t) { return left + step * ((t - t00) / dtv + 0.5); };
-      var prog = Math.max(0, Math.min(1, state.trendProg));
-      var takenX = [ly];                                  // hindari label harga & label lain
-      /* v136: candle BARU yang menutup setelah pemindaian bisa menyentuh garis sedikit.
-         Garis digeser keluar seperlunya (maks 1,2% tinggi jendela) supaya tetap tidak menembus
-         candle — tanpa mengubah kemiringannya. Geseran besar = struktur berubah, garis dibiarkan. */
-      var padRange = (pb.hi - pb.lo) * 0.012;
-      var nudge = function (L) {
-        if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return L;
-        var kk = (L.p2 - L.p1) / (L.t2 - L.t1);
-        var sup2 = L.kind === 'support', worst = 0, firstBrk = null;
-        for (var c2 = 0; c2 < state.bars.length - 1; c2++) {
-          var bb2 = state.bars[c2];
-          if (bb2.time < L.t1) continue;
-          var lv = L.p1 + kk * (bb2.time - L.t1);
-          var gp = sup2 ? bb2.low - lv : lv - bb2.high;
-          if (gp < 0) { if (firstBrk == null) firstBrk = bb2.time; if (gp < worst) worst = gp; }
-        }
-        if (firstBrk == null) return L;
-        if (-worst <= padRange) {
-          var d2 = worst * 1.12;
-          return { kind: L.kind, t1: L.t1, p1: L.p1 + d2, t2: L.t2, p2: L.p2 + d2, tf: L.tf, approx: L.approx, nudged: true };
-        }
-        /* candle benar-benar menembus garis (bukan sekadar gesekan) → garis berhenti di titik
-           tembusnya. Tidak ada candle yang "ditembus" garis, dan member melihat garisnya patah. */
-        return { kind: L.kind, t1: L.t1, p1: L.p1, t2: L.t2, p2: L.p2, tf: L.tf, approx: L.approx, cutT: firstBrk };
-      };
-      state.drawnTrends = state.trends.map(nudge);
-      (state.drawnTrends || []).forEach(function (L) {
-        if (!L || !isFinite(L.p1) || !isFinite(L.p2) || !isFinite(L.t1) || !isFinite(L.t2) || L.t2 === L.t1) return;
-        var k = (L.p2 - L.p1) / (L.t2 - L.t1);              // harga per milidetik
-        var priceAtX = function (x) { var t = t00 + ((x - left) / step - 0.5) * dtv; return L.p2 + k * (t - L.t2); };
-        var sup = L.kind === 'support';
-        var xa = Math.max(left + 1, Math.min(right, tx(L.t1)));
-        var xEnd = xa + (right - xa) * prog;
-        if (L.cutT && isFinite(L.cutT)) xEnd = Math.min(xEnd, Math.max(xa + 2, tx(L.cutT) - 2));
-        // v133: potong garis tepat di tepi area harga — label nempel di ujung yang benar-benar terlihat
-        var yA = y(priceAtX(xa)), yB = y(priceAtX(xEnd));
-        var xClip = xEnd;
-        if (yB < top || yB > bottom) {
-          var limitY = yB < top ? top : bottom;
-          var f = (yA - yB) !== 0 ? (yA - limitY) / (yA - yB) : 0;
-          if (f > 0 && f < 1) { xClip = xa + (xEnd - xa) * f; yB = limitY; }
-          else if (f >= 1) { xClip = xa; yB = yA; }
-        }
-        g.save();
-        g.strokeStyle = sup ? 'rgba(45,212,160,' + (L.approx ? 0.55 : 0.95) + ')' : 'rgba(255,95,95,' + (L.approx ? 0.5 : 0.85) + ')';
-        g.lineWidth = L.approx ? 1.4 : 1.8; g.lineCap = 'round';
-        if (L.approx) g.setLineDash([6, 4]);                 // garis perkiraan = putus-putus
-        g.beginPath(); g.moveTo(xa, yA); g.lineTo(xClip, yB); g.stroke();
-        g.setLineDash([]);
-        // titik jangkar di KEDUA swing yang dipakai garis — biar kelihatan garisnya
-        // memang lewat dua titik struktur, bukan garis karangan
-        if (prog > 0.05) {
-          g.fillStyle = sup ? 'rgba(45,212,160,.95)' : 'rgba(255,95,95,.92)';
-          g.strokeStyle = 'rgba(11,14,19,.9)'; g.lineWidth = 1;
-          [L.t1, L.t2].forEach(function (tt) {
-            if (!isFinite(tt)) return;
-            var ax = tx(tt);
-            if (ax < left - 1 || ax > right + 1) return;
-            var ay = y(priceAtX(ax));
-            if (ay < top - 2 || ay > bottom + 2) return;
-            g.beginPath(); g.arc(ax, ay, 2.3, 0, Math.PI * 2); g.fill(); g.stroke();
-          });
-        }
-        g.restore();
-        if (prog > 0.96) {
-          // label di ujung kanan garis, dijepit di dalam plot & tidak menimpa label lain
-          g.font = '800 7px ui-monospace,monospace';
-          var txt = sup ? T('TREN BAWAH', 'LOWER TREND') : T('TREN ATAS', 'UPPER TREND');
-          var lw2 = g.measureText(txt).width + 8;
-          var lx2 = Math.max(left + 1, Math.min(right - lw2 - 1, xClip - lw2 - 2));
-          var lpy = Math.max(top + 7, Math.min(bottom - 2, yB - 5));
-          for (var guard = 0; guard < 6; guard++) {
-            var hit = false;
-            takenX.forEach(function (oy) { if (Math.abs(oy - (lpy - 3)) < 12) hit = true; });
-            if (!hit) break;
-            lpy = lpy + 13 > bottom - 2 ? lpy - 13 : lpy + 13;
-          }
-          lpy = Math.max(top + 7, Math.min(bottom - 2, lpy));
-          takenX.push(lpy - 3);
-          g.fillStyle = sup ? 'rgba(45,212,160,.92)' : 'rgba(255,95,95,.9)';
-          if (g.roundRect) { g.beginPath(); g.roundRect(lx2, lpy - 7.5, lw2, 10, 3); g.fill(); }
-          else g.fillRect(lx2, lpy - 7.5, lw2, 10);
-          g.fillStyle = '#fff'; g.textAlign = 'center';
-          g.fillText(txt, lx2 + lw2 / 2, lpy);
-        }
-      });
+    /* v177: PINDAI = fitur VVIP. Member gratis mendapat chart bersih (candle, indikator,
+       zoom, geser) tanpa satu pun lapisan pindai — alur, BOS/Sweep, kotak SL/target,
+       strip rencana semuanya hanya digambar untuk VVIP yang aktif. */
+    if (sc175) {
+      drawScanV175(g, {
+        left: left, right: right, top: top, bottom: bottom, step: step, y: y, pb: pb, digits: digits,
+        t00: (firstBar && firstBar.time) || Date.now(),
+        dt: view.length > 1 ? (view[view.length - 1].time - view[0].time) / (view.length - 1) : 300000,
+        bars: state.bars, bStart: r.start
+      }, sc175);
     }
-
-    /* v131: ZONA ENTRY hasil pindai digambar sebagai pita harga (seperti kotak OB di MT5),
-       plus garis SL tipis. Satu label gabungan supaya tidak bertumpuk dengan candle. */
-    if (state.zone && isFinite(state.zone.low) && isFinite(state.zone.high)) {
-      var zLo = Math.min(state.zone.low, state.zone.high), zHi = Math.max(state.zone.low, state.zone.high);
-      var zTop = Math.max(top - 4, Math.min(bottom + 4, y(zHi)));
-      var zBot = Math.max(top - 4, Math.min(bottom + 4, y(zLo)));
-      var zBad = state.zone.state === 'LEBAR', zWarn = state.zone.state === 'CUKUP';
-      var zCol = zBad ? '255,95,95' : zWarn ? '245,165,36' : '96,165,250';
-      g.save();
-      g.fillStyle = 'rgba(' + zCol + ',.18)';
-      g.fillRect(left, zTop, right - left, Math.max(3, zBot - zTop));
-      g.strokeStyle = 'rgba(' + zCol + ',.75)'; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(left, zTop); g.lineTo(right, zTop); g.moveTo(left, zBot); g.lineTo(right, zBot); g.stroke();
-      // penanda tebal di tepi kiri sebagai "dinding" zona
-      g.fillStyle = 'rgba(' + zCol + ',.9)';
-      g.fillRect(left, zTop, 2.5, Math.max(3, zBot - zTop));
-      if (isFinite(state.zone.sl)) {
-        var slY = y(state.zone.sl);
-        if (slY > top - 2 && slY < bottom + 2) {
-          g.strokeStyle = 'rgba(217,48,37,.8)'; g.lineWidth = 1.1; g.setLineDash([5, 3]);
-          g.beginPath(); g.moveTo(left, slY); g.lineTo(right, slY); g.stroke();
-          g.setLineDash([]);
-        }
-      }
-      // satu label gabungan, di atas pita (atau di bawah kalau tidak ada ruang)
-      var zLbl = T('ZONA ', 'ZONE ') + fmt(zLo, digits) + '–' + fmt(zHi, digits)
-        + (isFinite(state.zone.sl) ? ' · SL ' + fmt(state.zone.sl, digits) : '');
-      g.font = '800 7.5px ui-monospace,monospace';
-      var zw = g.measureText(zLbl).width + 10, zh = 12;
-      var zx2 = left + 3;
-      var zy2 = zBot + 3;                                 // label di bawah pita (tidak menimpa garis SL)
-      if (zy2 + zh > bottom - 1) zy2 = zTop - zh - 3;
-      if (zy2 < top) zy2 = Math.max(top, Math.min(bottom - zh, zBot - zh - 3));
-      g.fillStyle = 'rgba(' + zCol + ',.94)';
-      if (g.roundRect) { g.beginPath(); g.roundRect(zx2, zy2, zw, zh, 4); g.fill(); }
-      else g.fillRect(zx2, zy2, zw, zh);
-      g.fillStyle = '#fff'; g.textAlign = 'left';
-      g.fillText(zLbl, zx2 + 5, zy2 + 8.6);
-      g.restore();
-    }
-
-    /* v175: pindai satu garis — alur + BOS/Sweep + kotak SL & target berjalan */
-    var sc175 = scanV175(state.bars);
-    drawScanV175(g, {
-      left: left, right: right, top: top, bottom: bottom, step: step, y: y, pb: pb, digits: digits,
-      t00: view[0].time,
-      dt: view.length > 1 ? (view[view.length - 1].time - view[0].time) / (view.length - 1) : 300000
-    }, sc175);
-    paintScanV175(sc175);
+    paintScanV175(sc175, ent);
 
     // garis harga terakhir + label  (v130: = harga tick live, dijepit di dalam chart)
     var last = lastPx;
@@ -1007,7 +934,7 @@
     g.textAlign = 'left'; g.fillStyle = 'rgba(139,149,161,.9)'; g.font = '700 8px ui-monospace,monospace';
     [0, Math.floor(view.length / 2), view.length - 1].forEach(function (idx) {
       var b = view[idx];
-      if (!b) return;
+      if (!b || b.pad) return;
       var lbl = timeLabel(b.time, state.tf);
       var x = left + step * (idx + 0.5);
       g.textAlign = idx === 0 ? 'left' : idx === view.length - 1 ? 'right' : 'center';
@@ -1559,7 +1486,9 @@
     draw();
   }
   function clampOffset() {
-    state.offset = Math.max(0, Math.min(Math.max(0, state.bars.length - 8), state.offset));
+    var n = Math.min(state.zoom, Math.max(1, state.bars.length));
+    var maxFwd = Math.round(n * 0.7);                    // ruang kosong di kanan
+    state.offset = Math.max(-maxFwd, Math.min(Math.max(0, state.bars.length - 8), Math.round(state.offset || 0)));
   }
   var authRetry = 0, authTimer = 0;
   function retryWhenSignedIn() {
@@ -1624,7 +1553,7 @@
       var G = geom(), src = series();
       var r = viewRange(src), view = r.view.length ? r.view : src.slice(-Math.min(state.zoom, src.length));
       if (!view.length) return null;
-      var pb = priceBounds(view);
+      var pb = expandForPlan(priceBounds(view), isEntitled() ? scanV175(state.bars) : null);
       var px = clientX - G.rect.left, py = clientY - G.rect.top;
       if (px < G.left || px > G.right || py < G.top || py > G.bottom) return null;
       var step = (G.right - G.left) / view.length;
@@ -1720,6 +1649,16 @@
     if (ctr) ctr.addEventListener('click', centerView);
     if (live) live.addEventListener('click', function () { resetView(); });
 
+    /* v177: baris "pindai khusus VVIP" bisa diketuk → langsung ke info langganan */
+    var sline = $('mkScanLine');
+    if (sline) {
+      var openVvip = function () {
+        if (isEntitled()) return;
+        resetEntitled(); startScan();
+      };
+      sline.addEventListener('click', openVvip);
+      sline.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVvip(); } });
+    }
     var brain = $('mkBrain');
     if (brain) {
       var bsp = brain.querySelector('span');
@@ -1817,7 +1756,23 @@
   window.PPKMarket = {
     mount: mount,
     /* v175 — untuk uji & diagnosa: keadaan chart dan hasil pindai satu garis */
-    view: function () { return { sym: state.sym, tf: state.tf, zoom: state.zoom, offset: state.offset, bars: state.bars.length }; },
+    view: function () {
+      var rv = viewRange(series());
+      var pads = 0;
+      (rv.view || []).forEach(function (b) { if (b.pad) pads++; });
+      return { sym: state.sym, tf: state.tf, zoom: state.zoom, offset: state.offset, bars: state.bars.length,
+        slots: (rv.view || []).length, pads: pads, priceZoom: state.priceZoom, priceShift: state.priceShift || 0 };
+    },
+    /* v177: dipakai mesin scanner untuk menulis kemajuannya di baris status chart */
+    scanStatus: function (txt, pct) {
+      state.scanMsg = txt ? { txt: String(txt), pct: pct == null ? null : Math.round(pct), at: Date.now() } : null;
+      try { draw(); } catch (e) { }
+    },
+    entitled: function () { return isEntitled(); },
+    resetEntitled: function () { resetEntitled(); draw(); },
+    /* v177: untuk uji — geser tampilan sejumlah candle (negatif = beri ruang kosong di kanan) */
+    setOffset: function (n) { state.offset = Number(n) || 0; clampOffset(); draw(); return state.offset; },
+    centerView: centerView,
     scan175: function () {
       var sc = scanV175(state.bars);
       if (!sc) return null;
