@@ -1313,6 +1313,8 @@
     var list = state.symList || [];
     var cats = [{ k: 'all', l: T('Semua', 'All') }, { k: 'Forex', l: 'Forex' }, { k: 'Crypto', l: 'Crypto' }, { k: 'Commodity', l: T('Komoditas', 'Commodity') },
       { k: 'Index', l: 'Index' }, { k: 'Stock', l: 'Stock' }, { k: 'Future', l: 'Future' }];
+    /* v181: kategori yang isinya nol (mis. Future — tidak ada feed-nya) tidak ditampilkan */
+    cats = cats.filter(function (c) { return c.k === 'all' || list.some(function (x) { return x.type === c.k; }); });
     var catBox = $('mkPickCats');
     if (catBox) {
       catBox.innerHTML = cats.map(function (c) {
