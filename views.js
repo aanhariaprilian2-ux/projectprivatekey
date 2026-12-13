@@ -1051,10 +1051,7 @@
         window.dispatchEvent(new Event('resize'));
       });
     }
-    if (target === 'live') {
-      // v165 — Chart Live (VVIP). Modulnya sendiri: livechart.js
-      try { window.PPKLiveChart?.mount?.(); } catch (err) {}
-    }
+    // v175: tab Chart Live dihapus (Bang: kurang berguna). Chart biasa yang dipakai.
     if (target === 'home') renderHome();
     if (target === 'signals') { renderSignalList(); renderZones(); }
     if (target === 'stats') renderStats();
