@@ -1772,8 +1772,62 @@ body{
 .dc-rescan{font-size:10px!important;padding:4px 8px!important;border-radius:8px!important;font-weight:800!important;letter-spacing:.04em!important}
   </style>
   <!-- /v173 skin -->
+
+  <!-- v175 chart gelap -->
+  <style>
+    /* ===== v175 — CHART GELAP (halaman lain tetap terang) ===== */
+    #mkCard{background:#0B0E13!important;border-color:#1B2028!important;box-shadow:0 10px 30px rgba(11,14,19,.25)!important;color:#E7EAEE}
+    #mkCard .mk-top,#mkCard .mk-id,#mkCard .mk-num{color:#E7EAEE!important}
+    #mkCard .mk-num b{color:#FFFFFF!important}
+    #mkCard .mk-tf-tag{background:#171C23!important;border-color:#262C35!important;color:#C9CDD3!important}
+    #mkCard .mk-icon-btn,#mkCard .mk-brain{background:#171C23!important;border-color:#262C35!important;color:#E7EAEE!important;box-shadow:none!important}
+    #mkCard .mk-brain span,#mkCard .mk-brain svg{color:#E7EAEE!important}
+    #mkCard .mk-sym,#mkCard .mk-tf{color:#9AA3AF!important}
+    #mkCard .mk-sym.active,#mkCard .mk-tf.active{background:#242B34!important;color:#FFFFFF!important;border-color:#2F3742!important}
+    #mkCard .mk-ind{background:#171C23!important;border-color:#262C35!important;color:#C9CDD3!important}
+    #mkCard .mk-ind.active{background:#242B34!important;color:#FFFFFF!important}
+    #mkCard .mk-zoom button,#mkCard #mkZoomIn,#mkCard #mkZoomOut,#mkCard #mkPriceUp,#mkCard #mkPriceDown,#mkCard #mkReset,#mkCard #mkCenter{
+      background:#171C23!important;border-color:#262C35!important;color:#E7EAEE!important;box-shadow:none!important}
+    #mkCard .mk-foot,#mkCard .mk-meta,#mkCard .mk-hint,#mkCard .mk-scanline,
+    #mkCard #scanStatus,#mkCard #mkState,#mkCard #mkMeta,#mkCard #mkIndMeta,#mkCard .scan-sound{color:#8B95A1!important}
+    .mk-wrap{background:#0B0E13!important;border-color:#1B2028!important;box-shadow:none!important}
+    .mk-wrap #mktChart,.mk-wrap canvas{background:#0B0E13!important}
+
+    /* v175 — strip rencana ringkas di bawah chart */
+    #decisionCard{display:none!important}
+    #planStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 12px 0;padding:10px 12px;
+      border:1px solid #262C35;border-radius:11px;background:#171C23;color:#9AA3AF;
+      font:700 11px/1.3 ui-monospace,monospace}
+    #planStrip .ps-side{color:#0B0E13;background:#2ED3A0;border-radius:6px;padding:2px 8px;font-weight:900}
+    #planStrip .ps-side.sell{background:#FF5F5F}
+    #planStrip .ps-cell b{color:#E7EAEE}
+    #planStrip .ps-cell b.dn{color:#FF8A8A}
+    #planStrip .ps-cell b.up{color:#2ED3A0}
+    #planStrip .ps-run{margin-left:auto;color:#2ED3A0;font-weight:800}
+    #planStrip .ps-run.minus{color:#FF8A8A}
+
+
+    /* v175 — bersihkan sisa baris scanner lama di kartu chart */
+    #mkCard .mk-foot,#mkCard .mk-hint,#mkCard .mk-scanline,#mkCard #mkIndMeta{display:none!important}
+    /* chip indikator versi gelap */
+    #mkCard .mk-ind{border:1px solid #262C35!important;background:#171C23!important;color:#9AA3AF!important;font-weight:700!important}
+    #mkCard .mk-ind.active{background:#242B34!important;border-color:#3A4350!important;color:#E7EAEE!important}
+    /* beri ruang supaya strip rencana tidak tertutup bilah tab */
+    #mkCard{padding-bottom:26px}
+
+    /* status pindai tunggal (pengganti baris scanner yang ramai) */
+    .lvc-none{display:none!important}
+    #mkScanLine{display:flex;align-items:center;gap:8px;margin:8px 12px 0;padding:9px 11px;
+      border:1px solid #262C35;border-radius:11px;background:#171C23;color:#9AA3AF;
+      font:700 11px/1.3 ui-monospace,monospace}
+    #mkScanLine b{color:#E7EAEE;font-weight:800}
+    #mkScanLine .sp{flex:1}
+    #mkScanPct{color:#2ED3A0}
+  </style>
+  <!-- /v175 chart gelap -->
 </head>
 <body>
+
 
 
 
@@ -1968,7 +2022,7 @@ body.landing-open{overflow:hidden}
     <div class="lp-center">
       <div class="lp-eyebrow">Yang Anda dapat, gratis</div>
       <h2>Bukan versi dipotong-potong.</h2>
-      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Member gratis membuka semua alat inti. Yang masuk VVIP hanya dua: chart live order book dan scanner semua instrumen.</p>
+      <p class="lp-lead" style="margin-left:auto;margin-right:auto">Member gratis membuka semua alat inti, termasuk chart dengan pindai satu garis. Yang khusus VVIP: scanner semua instrumen sekaligus dan bimbingan.</p>
     </div>
     <div class="lp-grid3">
       <div class="lp-card"><div class="lp-ico">◎</div><h3>Zona beli &amp; jual</h3><p>Sel harga ala bookmap: atas harga terakhir = zona jual (ask), bawah = zona beli (bid), makin pekat = makin banyak order menunggu.</p></div>
@@ -2023,7 +2077,7 @@ body.landing-open{overflow:hidden}
           <li><span class="lp-k">✓</span> Analisa struktur, berita &amp; kalender ekonomi</li>
           <li><span class="lp-k">✓</span> Statistik, jurnal, kalkulator pip, peringatan harga</li>
           <li><span class="lp-k">✓</span> Notifikasi saat sinyal muncul</li>
-          <li class="lp-off"><span class="lp-k">—</span> Chart Live order book (VVIP)</li>
+          <li class="lp-off"><span class="lp-k">—</span> Scanner semua instrumen (VVIP)</li>
           <li class="lp-off"><span class="lp-k">—</span> Scanner semua instrumen (VVIP)</li>
         </ul>
         <a class="lp-btn" href="#" id="lpDaftar">Daftar gratis</a>
@@ -2035,8 +2089,8 @@ body.landing-open{overflow:hidden}
         <p style="font-size:13px;margin-top:10px">Buka dua alat yang paling sering ditanya.</p>
         <ul>
           <li><span class="lp-k">✓</span> Semua yang ada di paket Gratis</li>
-          <li><span class="lp-k">✓</span> <b>Chart Live</b> — order book, footprint, WALL, ladder</li>
-          <li><span class="lp-k">✓</span> <b>Scanner</b> semua instrumen sekaligus</li>
+          <li><span class="lp-k">✓</span> <b>Scanner</b> — pindai semua instrumen sekaligus</li>
+          <li><span class="lp-k">✓</span> Pindai satu garis: alur, BOS, Sweep, kotak SL &amp; target</li>
           <li><span class="lp-k">✓</span> Bimbingan cara baca zona &amp; likuiditas</li>
           <li><span class="lp-k">✓</span> Jurnal trading ditinjau admin tiap minggu</li>
         </ul>
@@ -2078,7 +2132,7 @@ body.landing-open{overflow:hidden}
       </details>
       <details>
         <summary>Apa bedanya Gratis dan VVIP?</summary>
-        <p>Member gratis dapat semua alat inti: chart, zona, rencana entry, analisa, berita, statistik, jurnal, kalkulator, peringatan. Dua yang khusus VVIP: Chart Live (order book, footprint, WALL) dan Scanner semua instrumen.</p>
+        <p>Member gratis dapat semua alat inti: chart gelap dengan pindai satu garis (alur, BOS, Sweep, kotak SL dan target), rencana entry, analisa, berita, statistik, jurnal, kalkulator, peringatan. Yang khusus VVIP: scanner semua instrumen sekaligus plus bimbingan admin.</p>
       </details>
       <details>
         <summary>Bisa berhenti kapan saja?</summary>
@@ -2222,7 +2276,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v174</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v175</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2288,7 +2342,7 @@ body.landing-open{overflow:hidden}
       <section class="view" id="viewHome" data-view="home"></section>
 
       <section class="view hidden" id="viewChart" data-view="chart">
-        <div class="view-head"><h1>Market</h1><span class="view-sub" id="chartViewSub">chart live + scanner</span></div>
+        <div class="view-head"><h1>Market</h1><span class="view-sub" id="chartViewSub">chart + pindai satu garis</span></div>
         <!-- v172 · MENU CHART -->
         <div class="mk-sheet" id="mkMenu" role="dialog" aria-modal="true" aria-label="Menu chart">
           <div class="mk-sheet-in">
@@ -2355,6 +2409,17 @@ body.landing-open{overflow:hidden}
           <div class="mk-hint" data-t="mkHint">Geser candle bebas ke kiri/kanan &amp; atas/bawah · cubit untuk zoom · ketuk = garis silang · ketuk 2× = tengahkan</div>
           <div class="mk-ind-meta" id="mkIndMeta" aria-live="off"></div>
           <div class="mk-scanline"><span id="scanStatus" role="status" aria-live="polite"></span><button id="scanSoundBtn" class="scan-sound" type="button" aria-pressed="true" title="Suara mesin scanner">🔊</button></div>
+          <!-- v175: pengganti baris scanner yang ramai — SATU baris status + satu strip rencana -->
+          <div id="mkScanLine">
+            <span id="mkScanTxt">pindai…</span><span class="sp"></span><b id="mkScanPct">0%</b>
+          </div>
+          <div id="planStrip" class="hidden">
+            <span class="ps-side" id="psSide">—</span>
+            <span class="ps-cell">E <b id="psEntry">—</b></span>
+            <span class="ps-cell">SL <b class="dn" id="psSl">—</b></span>
+            <span class="ps-cell">TP1 <b class="up" id="psTp">—</b></span>
+            <span class="ps-run" id="psRun">+0 pip berjalan</span>
+          </div>
           <article class="dc-card dc-idle" id="decisionCard">
             <div class="dc-top">
               <span class="dc-kicker" id="dcKicker">KEPUTUSAN ENTRY</span>
@@ -2475,80 +2540,6 @@ body.landing-open{overflow:hidden}
 
 
       
-      <section class="view hidden" id="viewLive" data-view="live">
-        <div class="view-head"><h1>Chart Live</h1><span class="view-sub">VVIP · layar lebar · heatmap + indikator</span></div>
-        <div class="lvc-bar">
-          <div class="lvc-chips" id="lvcSyms" role="group" aria-label="Instrumen">
-            <button type="button" data-sym="XAUUSD" class="active">XAU</button>
-            <button type="button" data-sym="BTCUSD">BTC</button>
-            <button type="button" data-sym="USTEC">US100</button>
-          </div>
-          <div class="lvc-chips" id="lvcTfs" role="group" aria-label="Timeframe">
-            <button type="button" data-tf="M5" class="active">M5</button>
-            <button type="button" data-tf="M15">M15</button>
-            <button type="button" data-tf="M30">M30</button>
-            <button type="button" data-tf="H1">H1</button>
-            <button type="button" data-tf="H4">H4</button>
-            <button type="button" data-tf="D1">D1</button>
-          </div>
-        </div>
-        <div class="lvc-bar">
-          <div class="lvc-chips" id="lvcInds" role="group" aria-label="Indikator">
-            <button type="button" data-ind="heat" class="active">HEAT</button>
-            <button type="button" data-ind="vwap" class="active">VWAP</button>
-            <button type="button" data-ind="ema" class="active">EMA</button>
-            <button type="button" data-ind="cvd" class="active">CVD</button>
-            <button type="button" data-ind="vol" class="active">VOL</button>
-            <button type="button" data-ind="foot" class="active">FOOT</button>
-          </div>
-          <div class="lvc-chips" role="group" aria-label="Zoom">
-            <button type="button" id="lvcZoomOut" class="lvc-chip-ico" aria-label="Perkecil">−</button>
-            <button type="button" id="lvcZoomIn" class="lvc-chip-ico" aria-label="Perbesar">+</button>
-          </div>
-          <button type="button" class="small-btn" id="lvcRefresh">Muat ulang</button>
-        </div>
-        <details class="lvc-help" id="lvcHelp">
-          <summary>Cara baca chart ini</summary>
-          <div class="lvc-help-body">
-            <dl>
-              <dt>HEAT</dt><dd>Sel zona jual &amp; zona beli. <b>Semua level di atas harga terakhir = ZONA JUAL (ask, merah-oranye)</b>; <b>semua level di bawah harga terakhir = ZONA BELI (bid, hijau)</b>. Makin pekat warnanya = makin banyak order menunggu di level itu, dan itu jadi area harga biasanya ditahan/dipantulkan. Untuk XAU &amp; US100 ini <b>estimasi dari candle</b>; untuk BTC dari order book asli bursa.</dd>
-              <dt>VWAP</dt><dd>Harga rata-rata berbobot volume hari itu. Harga di atas VWAP = pembeli menang hari ini; di bawah = penjual menang. Sering jadi magnet harga.</dd>
-              <dt>EMA 20/50/200</dt><dd>Rata-rata bergerak. Biru = 20 (cepat), ungu = 50, coklat = 200 (paling lambat). Garis cepat di atas garis lambat = tren naik.</dd>
-              <dt>VOL</dt><dd>Tinggi batang = banyak transaksi pada candle itu. Batang kecil = pasar sepi, gerakan mudah dipatahkan.</dd>
-              <dt>CVD</dt><dd>Selisih kumulatif pembeli agresif vs penjual agresif. Naik = pembeli menyerang; turun = penjual menyerang. Kalau harga naik tapi CVD turun, kenaikan itu lemah.</dd>
-              <dt>Ladder kanan</dt><dd>Antrian order di sekitar harga. Hijau = bid (pembeli menunggu), merah = ask (penjual menunggu). Bar panjang = order besar di level itu.</dd>
-              <dt>FOOT (footprint)</dt><dd>Angka di dalam sel = jumlah transaksi yang benar-benar terjadi di level itu pada candle tersebut. Hijau = pembeli yang menyerang, merah = penjual. <b>Hanya tersedia untuk BTC</b> (data transaksi asli bursa, transaksi terakhir). Untuk XAU &amp; US100 sel ini dibiarkan kosong karena feed tidak mengirim data transaksi — bukan disembunyikan, memang tidak ada.</dd>
-              <dt>WALL</dt><dd>Garis putus-putus di level dengan order terbesar (paling tebal di kolom kanan). Di level inilah harga paling sering ditahan. Tanda <b>*</b> berarti tebalnya estimasi dari candle, bukan order book asli.</dd>
-              <dt>Angka kanan</dt><dd>Skala harga chart (badge warna = harga terakhir).</dd>
-            </dl>
-            <p style="margin:8px 0 0">Tidak ada order otomatis di sini. Chart ini alat baca, bukan ramalan.</p>
-          </div>
-        </details>
-        <div class="lvc-lock hidden" id="lvcLock">
-          <h2>Chart Live khusus VVIP</h2>
-          <p>Halaman ini memuat chart layar lebar dengan heatmap likuiditas, VWAP, EMA, volume, dan CVD — plus akses Scanner. Paket VVIP aktif diperlukan.</p>
-          <ul>
-            <li>Chart lebar + peta likuiditas (heatmap)</li>
-            <li>Indikator: EMA 20/50/200, VWAP, volume, CVD</li>
-            <li>Ladder harga kanan (BTC: order book asli bursa — Binance/OKX/Coinbase/Kraken)</li>
-          </ul>
-          <button type="button" id="lvcVvipBtn">Lihat paket VVIP</button>
-        </div>
-        <div class="lvc-card" id="lvcBody">
-          <div class="lvc-row">
-            <div class="lvc-plot" id="lvcPlot"><canvas id="lvcChart" aria-label="Chart live layar lebar"></canvas></div>
-            <div class="lvc-ladder" id="lvcLadder"></div>
-          </div>
-          <div class="lvc-legend">
-            <span class="ema20">EMA20</span><span class="ema50">EMA50</span><span class="ema200">EMA200</span>
-            <span class="vwap">VWAP</span><span style="color:#a8391a">ZONA JUAL = <b>ask</b></span><span style="color:#0b6b57">ZONA BELI = <b>bid</b></span><span>BTC = <b>order book asli</b></span>
-          </div>
-          <div class="lvc-plan" id="lvcPlan"></div>
-          <div class="lvc-panels" id="lvcPanelsWrap"><canvas id="lvcPanels" aria-label="Volume dan CVD"></canvas></div>
-          <div class="lvc-status" id="lvcStatus">Memuat…</div>
-        </div>
-      </section>
-
       <section class="view hidden" id="viewAnalyzer" data-view="analyzer">
         <div class="view-head"><h1>Analyzer</h1><span class="view-sub">Konfluensi aturan · XAUUSD</span></div>
       </section>
@@ -2558,7 +2549,6 @@ body.landing-open{overflow:hidden}
       <button class="tab active" type="button" data-view="home" role="tab" aria-selected="true"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5v-6h5v6"/></svg></span><span>Home</span></button>
       <button class="tab" type="button" data-view="analyzer" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v3M12 17.5v3M3.5 12h3M17.5 12h3"/><circle cx="12" cy="12" r="2.4"/></svg></span><span>Analyzer</span></button>
       <button class="tab" type="button" data-view="chart" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M8.5 8v7M8.5 6v1M8.5 16v1.5"/><path d="M13 10.5v5M13 8.5v1M13 16.5v1"/><path d="M17.5 6v6M17.5 4.5v1M17.5 13v2"/></svg></span><span>Chart</span></button>
-      <button class="tab hidden" type="button" data-view="live" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7 15V9h3v6zM12.5 17V6h3v11zM18 14V8h2.5v6z" fill="currentColor" stroke="none"/></svg></span><span class="tab-lbl">Live</span></button>
       <button class="tab" type="button" data-view="signals" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 3 6 13.2h4.6L10 21l7.6-10.4H13z"/></svg></span><span>Signals</span></button>
       <button class="tab" type="button" data-view="stats" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 3.5"/></svg></span><span>Stats</span></button>
       <button class="tab" type="button" data-view="news" role="tab" aria-selected="false"><span class="tab-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2.2"/><path d="M7 9h6M7 12.5h6M7 16h4M16 9h1.5M16 12.5h1.5"/></svg></span><span>News</span></button>
@@ -2655,6 +2645,18 @@ body.landing-open{overflow:hidden}
 
         <article class="card guide-card" id="guideCard">
           <div class="tool-title" id="guideHeading">PANDUAN SINGKAT</div>
+          <details open>
+            <summary>Cara membaca chart gelap (pindai satu garis)</summary>
+            <ol>
+              <li><b>ALUR</b> — satu garis yang ditarik dari dua swing terakhir (dua lembah untuk alur naik, dua puncak untuk alur turun). Garis ini menunjukkan arah yang sedang dijaga pasar, bukan ramalan.</li>
+              <li><b>BOS</b> — Break of Structure: candle <i>tutup</i> melewati swing sebelumnya. Artinya struktur terakhir jebol, arah biasanya lanjut ke sisi itu.</li>
+              <li><b>Sweep</b> — sumbu candle menembus swing lalu <i>tutup balik</i> ke dalam. Artinya order di area itu disapu dulu sebelum harga balik.</li>
+              <li><b>Kotak merah (SL)</b> — jarak stop loss dari harga entry. Angka di kotaknya jarak dalam pip (maksimal 100 pip).</li>
+              <li><b>Kotak biru (TARGET)</b> — profit berjalan: kotaknya memanjang mengikuti harga terbaik yang sudah dicapai. Garis putus-putus biru adalah TP1 acuan 1:5.</li>
+              <li><b>Strip di bawah chart</b> — E (entry), SL, TP1, dan profit berjalan. Semua dihitung dari candle yang ada; kalau belum ada struktur, strip tidak ditampilkan.</li>
+              <li><b>Besar-kecil candle</b> — tombol + / −, cubit dua jari, atau tombol ⇕/⊙ untuk menengahkan. Ketuk 2× juga menengahkan.</li>
+            </ol>
+          </details>
           <details>
             <summary id="guideReadSummary">Cara membaca dashboard</summary>
             <ol id="guideReadSteps"><li>Pastikan badge feed menunjukkan LIVE dan sumber XAUUSD adalah ScoreCM melalui BiQuote—bukan kuotasi JustMarkets.</li><li>WAIT berarti satu atau lebih aturan belum terpenuhi. Buka KONFLUENSI ATURAN untuk melihat syarat yang menunggu.</li><li>Tombol BOS/OB di chart menampilkan event terakhir H1/M30 dan zona OB sebagai overlay visual, bukan sinyal baru.</li><li>BUY/SELL hanya muncul setelah seluruh aturan candle tertutup cocok. Periksa lagi harga dan spread di MT5 JustMarkets.</li><li>Entry, SL dan TP adalah level referensi; anggota memasukkan order sendiri. Tidak ada order otomatis.</li></ol>
@@ -2905,7 +2907,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v174</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v175</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -5717,7 +5719,6 @@ let zoneSignalState = null;
   <script src="news.js"></script>
   <script src="market.js?v=140"></script>
   <script src="scanner.js?v=140"></script>
-  <script src="livechart.js?v=165"></script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
@@ -5802,7 +5803,6 @@ let zoneSignalState = null;
     <div class="acct-sec">TRADING</div>
     <button class="acct-item" type="button" role="menuitem" data-menu="home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg></i><span>Home</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="chart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M8.5 8v5M12 6v9M15.5 10v4"/></svg></i><span>Chart</span></button>
-    <button class="acct-item" type="button" role="menuitem" data-menu="live"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17l4-5 3 3 4-6 4 4 3-3"/></svg></i><span>Chart Live</span><span class="vip">VVIP</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="signals"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 6 13.2h4.6L10 21l7.5-10.2h-4.6z"/></svg></i><span>Signals</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="stats"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></i><span>Statistik</span></button>
     <div class="acct-sec">COMMUNITY</div>
