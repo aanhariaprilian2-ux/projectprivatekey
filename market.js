@@ -305,109 +305,8 @@
     return { hi: mid + half * 1.06, lo: mid - half * 1.06, mid: mid };
   }
 
-  /* v177: skala harga ikut memuat SL & TP1 rencana supaya kotak merah (SL) dan kotak biru
-     (target) terbaca sebagai kotak. Selama member belum menyetel skala harga sendiri. */
-  function expandForPlan(pb, sc) {
-    if (!sc || !sc.plan || state.priceZoom > 1.001 || Math.abs(state.priceShift || 0) >= 0.01) return pb;
-    var pp = sc.plan;
-    var candleSpan = Math.max(1e-9, pb.hi - pb.lo);
-    var wHi = Math.max(pb.hi, pp.entry, pp.sl), wLo = Math.min(pb.lo, pp.entry, pp.sl);
-    var spanFull = Math.max(wHi, pp.tp1) - Math.min(wLo, pp.tp1);
-    if (spanFull <= candleSpan * 2.6) { wHi = Math.max(wHi, pp.tp1); wLo = Math.min(wLo, pp.tp1); }
-    else {
-      var extra = Math.abs(pp.entry - pp.sl) * 2.2;
-      if (pp.tp1 > pp.entry) wHi = Math.max(wHi, pp.entry + extra);
-      else wLo = Math.min(wLo, pp.entry - extra);
-    }
-    if (wHi - wLo <= candleSpan) return pb;
-    var padY = (wHi - wLo) * 0.05;
-    return { hi: wHi + padY, lo: wLo - padY, mid: (wHi + wLo) / 2 };
-  }
-
-  /* ---------- v135: hitung indikator (EMA, Bollinger, RSI Wilder, MACD) ---------- */
-  function closes(bars) { return bars.map(function (b) { return b.close; }); }
-  function emaVec(vals, n) {
-    var out = [], k = 2 / (n + 1), prev = null, sum = 0;
-    for (var i = 0; i < vals.length; i++) {
-      if (prev === null) {
-        sum += vals[i];
-        if (i === n - 1) { prev = sum / n; out[i] = prev; } else out[i] = null;
-      } else { prev = vals[i] * k + prev * (1 - k); out[i] = prev; }
-    }
-    return out;
-  }
-  function bollVec(vals, n, mult) {
-    var up = [], mid = [], lo = [], from = -1;
-    for (var i = n - 1; i < vals.length; i++) {
-      var sum = 0, j;
-      for (j = i - n + 1; j <= i; j++) sum += vals[j];
-      var m = sum / n, v = 0;
-      for (j = i - n + 1; j <= i; j++) v += (vals[j] - m) * (vals[j] - m);
-      var sd = Math.sqrt(v / n);
-      up[i] = m + mult * sd; mid[i] = m; lo[i] = m - mult * sd;
-      if (from < 0) from = i;
-    }
-    return { up: up, mid: mid, lo: lo, from: from };
-  }
-  function rsiVec(vals, n) {
-    var out = [], gain = 0, loss = 0, i;
-    for (i = 0; i < vals.length; i++) out[i] = null;
-    if (vals.length <= n) return out;
-    for (i = 1; i <= n; i++) {
-      var d = vals[i] - vals[i - 1];
-      if (d >= 0) gain += d; else loss -= d;
-    }
-    gain /= n; loss /= n;
-    out[n] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
-    for (i = n + 1; i < vals.length; i++) {
-      var dd = vals[i] - vals[i - 1];
-      gain = (gain * (n - 1) + (dd > 0 ? dd : 0)) / n;
-      loss = (loss * (n - 1) + (dd < 0 ? -dd : 0)) / n;
-      out[i] = loss === 0 ? 100 : 100 - 100 / (1 + gain / loss);
-    }
-    return out;
-  }
-  function macdVec(vals) {
-    var e12 = emaVec(vals, 12), e26 = emaVec(vals, 26), dif = [], i;
-    for (i = 0; i < vals.length; i++) dif[i] = (e12[i] == null || e26[i] == null) ? null : e12[i] - e26[i];
-    var valid = dif.filter(function (x) { return x != null; });
-    var deaValid = emaVec(valid, 9), dea = [], p = 0;
-    for (i = 0; i < dif.length; i++) dea[i] = dif[i] == null ? null : (deaValid[p++] == null ? null : deaValid[p - 1]);
-    var hist = [];
-    for (i = 0; i < dif.length; i++) hist[i] = (dif[i] == null || dea[i] == null) ? null : dif[i] - dea[i];
-    return { dif: dif, dea: dea, hist: hist };
-  }
-  function indSeries(bars) {
-    if (!bars || !bars.length) return null;
-    var c = closes(bars);
-    return {
-      c: c,
-      e20: emaVec(c, 20), e50: emaVec(c, 50),
-      bb: bollVec(c, 20, 2),
-      rsi: rsiVec(c, 14),
-      macd: macdVec(c)
-    };
-  }
-  function indLast(IND) {
-    if (!IND || !IND.c.length) return null;
-    var i = IND.c.length - 1, r2 = function (v) { return v == null || !isFinite(v) ? null : Math.round(v * 10000) / 10000; };
-    return {
-      ema20: r2(IND.e20[i]), ema50: r2(IND.e50[i]),
-      bbUp: r2(IND.bb.up[i]), bbMid: r2(IND.bb.mid[i]), bbLo: r2(IND.bb.lo[i]),
-      rsi: r2(IND.rsi[i]), dif: r2(IND.macd.dif[i]), dea: r2(IND.macd.dea[i]), hist: r2(IND.macd.hist[i])
-    };
-  }
-
-  /* ---------- gambar ---------- */
-  /* ============================================================
-     v175 — MESIN PINDAI SATU GARIS (pengganti scanner lama)
-     - alur: garis dari dua swing terakhir (pivot high/low)
-     - BOS  : harga tutup menembus swing sebelumnya
-     - Sweep: sumbu melewati swing lalu tutup balik ke dalam
-     - rencana: entry = harga terakhir, SL di luar swing (maks 100 pip),
-                target berjalan (trailing) mengikuti harga terbaik
-     Semua dihitung dari candle yang benar-benar ada. Tidak ada angka karangan.
-     ============================================================ */
+  /* v179: TP1..TP5 = 1R, 2R, 3R, 4R, 5R dari jarak SL (keputusan Bang). */
+  var TP_MULTS = [1, 2, 3, 4, 5];
   /* v178: plafon jarak SL per instrumen. BTC 1.000 pip ($1.000) karena ayunannya ribuan
      dolar — 100 pip membuat SL kena sapuan biasa. Indeks 250 pip, emas & forex 100 pip. */
   function slCapPip() {
@@ -434,6 +333,29 @@
     }
     return sum / k;
   }
+  /* v177: skala harga ikut memuat SL & TP1 rencana supaya kotak merah (SL) dan kotak biru
+     (target) terbaca sebagai kotak. Selama member belum menyetel skala harga sendiri. */
+  function expandForPlan(pb, sc) {
+    if (!sc || !sc.plan || state.priceZoom > 1.001 || Math.abs(state.priceShift || 0) >= 0.01) return pb;
+    var pp = sc.plan;
+    var risk = Math.abs(pp.entry - pp.sl);
+    if (!(risk > 0)) return pb;
+    var dir = pp.tp1 >= pp.entry ? 1 : -1;
+    var far = pp.entry + dir * risk * 2.5;                 // v179: cukup sampai ±2,5R (TP3 masih kelihatan)
+    var candleSpan = Math.max(1e-9, pb.hi - pb.lo);
+    var wHi = Math.max(pb.hi, pp.entry, pp.sl), wLo = Math.min(pb.lo, pp.entry, pp.sl);
+    var spanFull = Math.max(wHi, far) - Math.min(wLo, far);
+    if (spanFull <= candleSpan * 2.6) { wHi = Math.max(wHi, far); wLo = Math.min(wLo, far); }
+    else {
+      var extra = risk * 1.2;
+      if (dir > 0) wHi = Math.max(wHi, pp.entry + extra);
+      else wLo = Math.min(wLo, pp.entry - extra);
+    }
+    if (wHi - wLo <= candleSpan) return pb;
+    var padY = (wHi - wLo) * 0.06;
+    return { hi: wHi + padY, lo: wLo - padY, mid: (wHi + wLo) / 2 };
+  }
+
   function scanV175(bars) {
     if (!bars || bars.length < 30) return null;
     var n = bars.length, L = 2, R = 2, hs = [], ls = [];
@@ -493,7 +415,8 @@
         if ((last.close - sl) / pip > cap) sl = slAtr;              /* swing terlalu jauh → pakai ATR */
         if ((last.close - sl) / pip > cap) sl = last.close - cap * pip;
         var risk = last.close - sl;
-        if (risk > 0) plan = { side: 'BUY', entry: last.close, sl: sl, tp1: last.close + 5 * risk, risk: risk };
+        if (risk > 0) plan = { side: 'BUY', entry: last.close, sl: sl, risk: risk,
+          tps: TP_MULTS.map(function (m) { return last.close + m * risk; }) };
       } else {
         var swingHi = hiRef ? hiRef.p : last.close + atr * 1.5;
         var slAtr2 = last.close + Math.max(atr * 1.2, 2 * pip);
@@ -501,7 +424,8 @@
         if ((sl2 - last.close) / pip > cap) sl2 = slAtr2;            /* v178: dulu SELL selalu dipotong 100 pip */
         if ((sl2 - last.close) / pip > cap) sl2 = last.close + cap * pip;
         var risk2 = sl2 - last.close;
-        if (risk2 > 0) plan = { side: 'SELL', entry: last.close, sl: sl2, tp1: last.close - 5 * risk2, risk: risk2 };
+        if (risk2 > 0) plan = { side: 'SELL', entry: last.close, sl: sl2, risk: risk2,
+          tps: TP_MULTS.map(function (m) { return last.close - m * risk2; }) };
       }
     }
     /* TRAILING: target berjalan mengikuti harga terbaik sejak rencana lahir */
@@ -515,6 +439,8 @@
       if (plan.side === 'BUY' && last.close > tr.best) tr.best = last.close;
       if (plan.side === 'SELL' && last.close < tr.best) tr.best = last.close;
       plan.best = tr.best;
+      plan.tp1 = plan.tps[0];
+      plan.tp5 = plan.tps[plan.tps.length - 1];
       plan.pips = Math.round(plan.risk / pip);
       plan.runPips = Math.round((plan.side === 'BUY' ? tr.best - plan.entry : plan.entry - tr.best) / pip);
     } else {
@@ -560,7 +486,7 @@
       g.strokeStyle = 'rgba(255,95,95,.55)'; g.lineWidth = 1;
       g.strokeRect(xL + .5, slTop + .5, bw - 1, Math.max(2, slH - 1));
 
-      // --- TP: dari harga entry ke TP1 (5R), dijepit di dalam area harga
+      // --- TP1: dari harga entry ke TP1 (1R), dijepit di dalam area harga
       var tpC = Math.max(top + 2, Math.min(bottom - 2, tpY));
       var tpTop = Math.min(entryY, tpC), tpH = Math.max(6, Math.abs(tpC - entryY));
       g.fillStyle = 'rgba(96,165,250,.11)';
@@ -590,7 +516,7 @@
       else g.fillRect(xL + 3, ySl, g.measureText(lblSl).width + 8, 11);
       g.fillStyle = '#0B0E13'; g.fillText(lblSl, xL + 7, ySl + 8.4);
 
-      var lblTp = 'TP1 ' + (p.side === 'BUY' ? '+' : '-') + (p.pips * 5) + 'p' + (tpY < top - 1 ? ' ↑' : (tpY > bottom + 1 ? ' ↓' : ''));
+      var lblTp = 'TP1 ' + (p.side === 'BUY' ? '+' : '-') + p.pips + 'p' + (tpY < top - 1 ? ' ↑' : (tpY > bottom + 1 ? ' ↓' : ''));
       /* baris tombol chart menutupi ±34 px teratas — label TP1 ditahan di bawahnya */
       var yTp = Math.max(top + 36, Math.min(bottom - 13, tpTop + 2));
       g.fillStyle = 'rgba(96,165,250,.96)';
@@ -606,10 +532,40 @@
         g.textAlign = 'left';
       }
 
-      // --- garis TP1 tipis + harganya di tepi kanan
+      // --- garis TP1 tipis
       if (tpY > top - 2 && tpY < bottom + 2) {
         g.strokeStyle = 'rgba(96,165,250,.5)'; g.setLineDash([4, 3]);
         g.beginPath(); g.moveTo(xL, tpY); g.lineTo(xR, tpY); g.stroke(); g.setLineDash([]);
+      }
+
+      /* v179: TP2..TP5 = penanda kecil di tepi kanan (hanya harga + nama). Sengaja TANPA
+         garis panjang supaya chart tetap bersih; yang di luar layar cukup muncul di strip. */
+      var tps = (p.tps && p.tps.length ? p.tps : [p.tp1]);
+      var used = [entryY];
+      g.font = '800 7.5px ui-monospace,monospace';
+      for (var ti = 1; ti < tps.length; ti++) {
+        var tyy = y(tps[ti]);
+        if (tyy < top + 2 || tyy > bottom - 2) continue;
+        var lblT = 'TP' + (ti + 1) + ' ' + fmt(tps[ti], digits);
+        var wT = g.measureText(lblT).width + 8;
+        var cand = [tyy - 6, tyy + 6, tyy - 18, tyy + 18, tyy - 30, tyy + 30];
+        var lyT = null;
+        for (var ci = 0; ci < cand.length; ci++) {
+          var cY = cand[ci];
+          if (cY < top + 2 || cY > bottom - 13) continue;
+          var clash = false;
+          for (var ui = 0; ui < used.length; ui++) if (Math.abs(used[ui] - cY) < 11) { clash = true; break; }
+          if (!clash) { lyT = cY; break; }
+        }
+        if (lyT == null) continue;
+        used.push(lyT);
+        g.strokeStyle = 'rgba(96,165,250,.30)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+        g.beginPath(); g.moveTo(xR - 9, tyy); g.lineTo(xR, tyy); g.stroke(); g.setLineDash([]);
+        g.fillStyle = 'rgba(96,165,250,.20)';
+        if (g.roundRect) { g.beginPath(); g.roundRect(xR - wT, lyT, wT, 11, 3); g.fill(); }
+        else g.fillRect(xR - wT, lyT, wT, 11);
+        g.fillStyle = 'rgba(191,219,254,.98)'; g.textAlign = 'left';
+        g.fillText(lblT, xR - wT + 4, lyT + 8.3);
       }
     }
 
@@ -668,6 +624,7 @@
   /* tulis status ke satu baris di bawah chart */
   function paintScanV175(sc, ent) {
     var line = $('mkScanTxt'), pct = $('mkScanPct'), strip = $('planStrip'), row = $('mkScanLine');
+    var tpsBox = $('planTps');
     if (!line) return;
     if (ent === false) {
       /* member gratis: satu baris jujur, tanpa satu pun angka pindai */
@@ -675,6 +632,7 @@
       if (pct) pct.textContent = T('LANGGANAN', 'VVIP');
       if (row) { row.classList.add('lock'); row.setAttribute('role', 'button'); row.setAttribute('tabindex', '0'); }
       if (strip) strip.classList.add('hidden');
+      if (tpsBox) tpsBox.classList.add('hidden');
       return;
     }
     if (row) { row.classList.remove('lock'); row.removeAttribute('role'); row.removeAttribute('tabindex'); }
@@ -683,9 +641,10 @@
       line.textContent = sm.txt;
       if (pct) pct.textContent = (sm.pct == null ? '' : sm.pct + '%');
       if (strip) strip.classList.add('hidden');
+      if (tpsBox) tpsBox.classList.add('hidden');
       return;
     }
-    if (!sc) { line.textContent = T('menunggu candle…', 'waiting for candles…'); if (pct) pct.textContent = '0%'; if (strip) strip.classList.add('hidden'); return; }
+    if (!sc) { line.textContent = T('menunggu candle…', 'waiting for candles…'); if (pct) pct.textContent = '0%'; if (strip) strip.classList.add('hidden'); if (tpsBox) tpsBox.classList.add('hidden'); return; }
     if (pct) pct.textContent = sc.ready + '%';
     var bits = [];
     bits.push(T('ALUR ', 'FLOW ') + (sc.bias === 'BUY' ? T('NAIK', 'UP') : T('TURUN', 'DOWN')));
@@ -704,7 +663,18 @@
         var run = $('psRun');
         run.textContent = (sc.plan.runPips >= 0 ? '+' : '') + sc.plan.runPips + ' pip';
         run.classList.toggle('minus', sc.plan.runPips < 0);
-      } else strip.classList.add('hidden');
+        /* v179: TP1..TP5 (1R..5R); yang sudah dilewati harga diberi tanda */
+        if (tpsBox) {
+          tpsBox.classList.remove('hidden');
+          tpsBox.innerHTML = (sc.plan.tps || []).map(function (v, i) {
+            var reached = (sc.plan.runPips || 0) >= (i + 1) * (sc.plan.pips || 0);
+            return '<span class="ttp' + (reached ? ' on' : '') + '"><i>TP' + (i + 1) + ' ' + (i + 1) + 'R</i>' + fmt(v, digitsOf()) + '</span>';
+          }).join('');
+        }
+      } else {
+        strip.classList.add('hidden');
+        if (tpsBox) tpsBox.classList.add('hidden');
+      }
     }
   }
 
@@ -1775,7 +1745,7 @@
       if (!sc) return null;
       return { bias: sc.bias, ready: sc.ready, alur: !!sc.alur,
         bos: sc.bos ? sc.bos.kind : null, sweep: sc.sweep ? sc.sweep.kind : null,
-        plan: sc.plan ? { side: sc.plan.side, entry: sc.plan.entry, sl: sc.plan.sl, tp1: sc.plan.tp1,
+        plan: sc.plan ? { side: sc.plan.side, entry: sc.plan.entry, sl: sc.plan.sl, tp1: sc.plan.tp1, tps: (sc.plan.tps || []).slice(),
           best: sc.plan.best, pips: sc.plan.pips, runPips: sc.plan.runPips } : null };
     },
     refresh: function () { return load(true); },
