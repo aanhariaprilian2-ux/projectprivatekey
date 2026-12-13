@@ -1349,226 +1349,17 @@
     if (dir === 'MIX') return T('CAMPUR', 'MIXED');
     return T('DATAR', 'FLAT');
   }
-  function paintTrendOnChart(res) {
-    try {
-      if (!window.PPKMarket || !window.PPKMarket.setTrendlines) return;
-      var t = res.trend || {}, best = t.best;
-      if (!best || !best.lower || !best.upper) { window.PPKMarket.setTrendlines([]); return; }
-      // pilih garis dari timeframe yang SEDANG tampil di chart supaya kemiringannya masuk akal
-      var tfNow = window.PPKMarket.state ? window.PPKMarket.state().tf : '';
-      var pick = (t.rows || []).filter(function (r) { return r.tf === tfNow && r.lower && r.upper && r.quality > 0; })[0];
-      if (!pick) { window.PPKMarket.setTrendlines([]); return; }   // jangan pinjam garis TF lain
-      window.PPKMarket.setTrendlines([
-        { kind: 'support', t1: pick.lower.t1, p1: pick.lower.p1, t2: pick.lower.t2, p2: pick.lower.p2, tf: pick.tf, approx: !!pick.approx },
-        { kind: 'resistance', t1: pick.upper.t1, p1: pick.upper.p1, t2: pick.upper.t2, p2: pick.upper.p2, tf: pick.tf, approx: !!pick.approx }
-      ]);
-    } catch (e) { }
+  /* v178: kartu "KEPUTUSAN ENTRY" (markup + CSS) sudah dibuang. Yang tersisa cuma
+     catatan hasil pindai terakhir — dipakai PPKScanner.last() untuk uji & diagnosa. */
+  function setLastDecision(res) {
+    if (!res || !res.decision) return;
+    var p = res.plan, t = res.trend || {};
+    lastDecision = { res: res.name, decision: res.decision, plan: p, trend: t, at: Date.now(),
+      price: (p && p.price) || null, tf: (window.PPKMarket && window.PPKMarket.state ? window.PPKMarket.state().tf : '') };
   }
-  function renderDecision(res) {
-    var card = $('decisionCard');
-    if (!card || !res) return;
-    var d = res.decision, p = res.plan, m = res.meta || {}, t = res.trend || {};
-    if (!d) return;
-    lastDecision = { res: res.name, decision: d, plan: p, trend: t, at: Date.now(), price: (p && p.price) || null, tf: (window.PPKMarket && window.PPKMarket.state ? window.PPKMarket.state().tf : '') };
-
-    var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
-    var setW = function (id, v) { var el = $(id); if (el) el.style.width = Math.max(2, Math.min(100, v)) + '%'; };
-    var cls = function (id, base, extra) {
-      var el = $(id); if (!el) return;
-      el.className = base + (extra ? ' ' + extra : '');
-    };
-
-    var side = d.side;
-    cls('dcSide', 'dc-side', side === 'BUY' ? 'up' : side === 'SELL' ? 'dn' : 'fl');
-    setTxt('dcSide', side === 'NETRAL' ? T('NETRAL', 'NEUTRAL') : side);
-    cls('dcRisk', 'dc-risk', riskClass(d.risk));
-    setTxt('dcRisk', d.risk + ' RISK');
-    var scale = $('dcRiskScale');
-    if (scale) {
-      Array.prototype.forEach.call(scale.children, function (el) {
-        var r = (el.textContent || '').trim();
-        el.className = r === d.risk ? ('on-' + r.toLowerCase()) : '';
-      });
-    }
-    setTxt('dcRiskNum', T('risiko ', 'risk ') + d.riskScore + '/100');
-    setTxt('dcAction', d.action);
-    cls('dcAction', 'dc-action', d.risk === 'LOW' ? 'ok' : d.risk === 'MID' ? 'mid' : 'bad');
-    setTxt('dcSym', esc(res.name) + ' · ' + T('skor gabungan ', 'combined score ') + d.conf + '/100');
-    setTxt('dcConf', d.conf + '/100');
-    setW('dcConfBar', d.conf);
-
-    // level entry
-    var dig = m.digits == null ? 2 : m.digits;
-    var scn = d.scn;
-    setTxt('dcEntry', p && p.entry ? fmtPrice(p.entry, dig) : scn ? fmtPrice(scn.trigger, dig) : '—');
-    setTxt('dcSl', p && p.sl ? fmtPrice(p.sl, dig) : scn ? fmtPrice(scn.sl, dig) : '—');
-    setTxt('dcTp1', p && p.tps && p.tps[0] ? fmtPrice(p.tps[0], dig) : scn ? fmtPrice(scn.tp1, dig) : '—');
-    setTxt('dcTp2', p && p.tps && p.tps[2] ? fmtPrice(p.tps[2], dig) : scn ? fmtPrice(scn.tp2, dig) : '—');
-    setTxt('dcRr', p && p.entry ? '1:' + p.rr : scn ? '1:' + scn.rr : '—');
-    setTxt('dcPips', p && p.riskPips != null ? Math.round(p.riskPips) + ' pip' : scn && scn.riskPips != null ? Math.round(scn.riskPips) + ' pip' : '—');
-    // ---------- v131: ZONA ENTRY ----------
-    var z = d.zone;
-    var zBox = $('dcZone'), zRange = $('dcZoneRange'), zState = $('dcZoneState'), zSub = $('dcZoneSub');
-    if (zBox) zBox.classList.toggle('hidden', !z);
-    if (z) {
-      if (zRange) zRange.textContent = fmtPrice(z.low, dig) + ' – ' + fmtPrice(z.high, dig);
-      if (zState) {
-        zState.textContent = z.state === 'VALID' ? T('VALID', 'VALID') : z.state === 'CUKUP' ? T('CUKUP', 'FAIR') : T('TERLALU LEBAR', 'TOO WIDE');
-        zState.className = 'dc-zone-state ' + (z.state === 'VALID' ? 'ok' : z.state === 'CUKUP' ? 'warn' : 'bad');
-      }
-      if (zSub) {
-        zSub.textContent = T(
-          'lebar ' + z.widthPips + ' pip · ' + z.note + ' · SL ' + z.slPips + ' pip (zona+SL ' + z.totalPips + '/100 pip)',
-          z.widthPips + ' pip wide · ' + z.note + ' · SL ' + z.slPips + ' pip (zone+SL ' + z.totalPips + '/100 pip)');
-      }
-      try { window.PPKMarket && window.PPKMarket.setZone && window.PPKMarket.setZone({ low: z.low, high: z.high, sl: z.sl, state: z.state }); } catch (e) { }
-    } else {
-      try { window.PPKMarket && window.PPKMarket.clearZone && window.PPKMarket.clearZone(); } catch (e) { }
-    }
-    var elLbl = $('dcEntryLabel');
-    if (elLbl) elLbl.textContent = (p && p.entry) ? T('ENTRY', 'ENTRY') : T('PICU', 'TRIGGER');
-    var lvlTag = $('dcLevelTag');
-    if (lvlTag) lvlTag.textContent = z
-      ? (z.from === 'ob' ? T('level zona order block', 'order block zone levels') : T('level pemicu di dalam zona', 'trigger levels inside the zone'))
-      : '';
-
-    // dua meter: candle & garis tren (muncul bersamaan)
-    setTxt('dcCandleVal', (d.candleScore || 0) + '/100');
-    setW('dcCandleBar', d.candleScore || 0);
-    setTxt('dcTrendVal', (d.trendScore || 0) + '/100');
-    setW('dcTrendBar', d.trendScore || 0);
-    setTxt('dcTrendDir', trendDirText(d.trendDir));
-    cls('dcTrendDir', 'dc-meter-dir', d.trendAgree === 'AGREE' ? 'up' : d.trendAgree === 'CONFLICT' ? 'dn' : 'fl');
-
-    var best = t.best;
-    setTxt('dcTrendLine', best && best.lower && best.upper
-      ? T('garis ', 'lines ') + best.tf + ': ' + fmtPrice(best.lower.p2, dig) + ' / ' + fmtPrice(best.upper.p2, dig)
-      : T('garis tren belum terbentuk', 'no trendline yet'));
-
-    var why = $('dcWhy');
-    if (why) {
-      var list = d.riskReasons.slice(0, 5);
-      if (p && p.status) {
-        // v131: kalau order block dilewati tapi mesin tetap memberi zona pemicu, jangan tulis
-        // "status LEWATI" mentah — itu bertabrakan dengan aksi "TUNGGU ... DI ZONA".
-        list = [(p.status === 'LEWATI' && d.scn)
-          ? T('order block dilewati — dipakai zona pemicu', 'order block skipped — using the trigger zone')
-          : T('status ', 'status ') + p.status].concat(list);
-      }
-      why.innerHTML = list.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') +
-        (d.manage ? '<li class="dc-manage">' + esc(d.manage) + '</li>' : '');
-    }
-    card.classList.remove('dc-idle');
-    card.classList.add('dc-ready');
-    paintLive();
-  }
-  function resetDecision(msg, clearLast) {
-    var card = $('decisionCard'); if (!card) return;
-    card.classList.add('dc-idle');
-    var setTxt = function (id, v) { var el = $(id); if (el) el.textContent = v; };
-    setTxt('dcSide', '—'); setTxt('dcRisk', '—'); setTxt('dcAction', msg || T('Tekan tombol otak di chart untuk memindai.', 'Tap the brain button in the chart to scan.'));
-    setTxt('dcEntry', '—'); setTxt('dcSl', '—'); setTxt('dcTp1', '—'); setTxt('dcTp2', '—');
-    var zb = $('dcZone'); if (zb) zb.classList.add('hidden');
-    var sc = $('dcRiskScale'); if (sc) Array.prototype.forEach.call(sc.children, function (el) { el.className = ''; });
-    try { window.PPKMarket && window.PPKMarket.clearZone && window.PPKMarket.clearZone(); } catch (e) { }
-    setTxt('dcCandleVal', '—'); setTxt('dcTrendVal', '—'); setTxt('dcTrendDir', '—'); setTxt('dcTrendLine', '');
-    // v136: harga live & jarak jangan tertinggal dari instrumen sebelumnya (dulu tampil 0.00)
-    setTxt('dcLive', '—'); setTxt('dcLiveAge', ''); setTxt('dcDist', '');
-    if (clearLast) lastDecision = null;   // hanya saat chart pindah instrumen
-    var why = $('dcWhy'); if (why) why.innerHTML = '';
-  }
-  try { window.PPKDecision = { render: renderDecision, reset: resetDecision }; } catch (e) { }
   var lastDecision = null;
 
-  /* ---------- v129: harga live + jarak ke pemicu di kartu keputusan ---------- */
-  function liveTick() {
-    try {
-      if (window.PPKMarket && window.PPKMarket.tick) return window.PPKMarket.tick();
-    } catch (e) { }
-    return null;
-  }
-  function paintLive() {
-    var elP = $('dcLive'), elA = $('dcLiveAge'), elD = $('dcDist');
-    if (!elP) return;
-    var tk = liveTick();
-    var d = lastDecision;
-    /* v136: isFinite(null) bernilai TRUE di JS — dulu harga tampil 0.00 saat tick belum ada
-       (mis. instrumen yang tidak punya feed tick). */
-    if (!tk || tk.mid == null || !isFinite(tk.mid)) {
-      elP.textContent = '—';
-      if (elA) elA.textContent = '';
-      if (elD) { elD.textContent = T('menunggu tick…', 'waiting for tick…'); elD.className = 'dc-live-d warn'; }
-      return;
-    }
-    var dig = (d && d.res ? (lastDecisionMeta() || {}).digits : null);
-    var digits = isFinite(dig) ? dig : 2;
-    elP.textContent = fmtPrice(tk.mid, digits);
-    if (elA) elA.textContent = tk.ageSec != null ? T(tk.ageSec + 's lalu', tk.ageSec + 's ago') : '';
-    if (!elD) return;
-    if (!d) { elD.textContent = T('belum ada analisis', 'no analysis yet'); elD.className = 'dc-live-d'; return; }
-
-    var ageMin = Math.max(0, Math.round((Date.now() - (d.at || Date.now())) / 60000));
-    var pip = (lastDecisionPip() || 0.1);
-    var zlive = d.decision && d.decision.zone;
-    var parts = [];
-    if (zlive && isFinite(zlive.low) && isFinite(zlive.high)) {
-      var inZone = tk.mid <= zlive.high && tk.mid >= zlive.low;
-      var nearEdge = tk.mid > zlive.high ? tk.mid - zlive.high : zlive.low - tk.mid;
-      var side0 = d.decision && d.decision.side;
-      var beyond = side0 === 'SELL' ? tk.mid < zlive.low : side0 === 'BUY' ? tk.mid > zlive.high : false;
-      if (inZone) {
-        parts.push(T('harga DI DALAM zona entry — patuhi level, jangan kejar', 'price is INSIDE the entry zone — follow the levels, do not chase'));
-        elD.className = 'dc-live-d ok';
-      } else if (beyond) {
-        parts.push(T('harga sudah melewati zona — pindai ulang', 'price passed the zone — rescan'));
-        elD.className = 'dc-live-d bad';
-      } else {
-        parts.push(Math.round(nearEdge / pip) + T(' pip ' + (tk.mid > zlive.high ? 'di atas' : 'di bawah') + ' zona', ' pip ' + (tk.mid > zlive.high ? 'above' : 'below') + ' the zone'));
-        elD.className = 'dc-live-d' + (nearEdge / pip <= 10 ? ' warn' : '');
-      }
-      parts.push(T('analisis ' + ageMin + ' mnt lalu', 'analysis ' + ageMin + ' min ago'));
-      if (ageMin >= 5) elD.className = 'dc-live-d bad';
-      elD.textContent = parts.join(' · ');
-      return;
-    }
-    var target = null, kind = '';
-    if (d.plan && d.plan.entry) { target = d.plan.entry; kind = T('entry', 'entry'); }
-    else if (d.decision && d.decision.scn) { target = d.decision.scn.trigger; kind = T('pemicu', 'trigger'); }
-    if (target != null) {
-      var side = d.decision && d.decision.side;
-      var diff = tk.mid - target;
-      var pips = Math.abs(diff) / pip;
-      var crossed = side === 'SELL' ? tk.mid <= target : side === 'BUY' ? tk.mid >= target : false;
-      var where = diff > 0 ? T('di atas', 'above') : T('di bawah', 'below');
-      parts.push(crossed
-        ? T('harga SUDAH melewati ' + kind + ' ' + fmtPrice(target, digits) + ' — pindai ulang', 'price already crossed the ' + kind + ' ' + fmtPrice(target, digits) + ' — rescan')
-        : Math.round(pips) + T(' pip ' + where + ' ' + kind, ' pip ' + where + ' the ' + kind));
-      elD.className = 'dc-live-d' + (crossed ? ' bad' : pips <= 10 ? ' warn' : '');
-    } else {
-      elD.className = 'dc-live-d';
-    }
-    parts.push(T('analisis ' + ageMin + ' mnt lalu', 'analysis ' + ageMin + ' min ago'));
-    if (ageMin >= 5) elD.className = 'dc-live-d bad';
-    elD.textContent = parts.join(' · ');
-  }
-  function lastDecisionMeta() {
-    try { return (lastDecision && lastDecision.res && metaOf(lastDecision.res)) || null; } catch (e) { return null; }
-  }
-  function lastDecisionPip() {
-    try { return lastDecision && lastDecision.res ? pipOf(lastDecision.res) : null; } catch (e) { return null; }
-  }
-  var liveTimer = 0;
-  function startLivePaint() {
-    if (liveTimer) return;
-    liveTimer = setInterval(function () {
-      if (document.hidden) return;
-      if (!$('decisionCard')) return;
-      paintLive();
-    }, 3000);
-    paintLive();
-  }
-
-  function setStatus(msg, isErr) {
+    function setStatus(msg, isErr) {
     var el = $('scanStatus');
     if (!el) return;
     el.textContent = msg || '';
@@ -2042,7 +1833,6 @@
     if (!sym) { setStatus(T('Tulis nama pair dulu, contoh EURUSD.', 'Type a pair first, e.g. EURUSD.'), true); return; }
     busy = true; scanActive = true;
     curSym = sym;
-    resetDecision(T('Memindai ' + sym + ' · candle + garis tren…', 'Scanning ' + sym + ' · candles + trendlines…'));
     setStatus(T('Memindai ' + sym + ' …', 'Scanning ' + sym + ' …'));
     hudStart(sym);
     // v139: risiko uang diambil dari SALDO x %risiko (kartu Saldo & Rem) kalau saldo sudah diisi.
@@ -2087,8 +1877,7 @@
       }
       if (opts && opts.fromShot) { res.fromShot = true; res.shotTf = opts.shotTf || ''; }
       renderResult(res);
-      paintTrendOnChart(res);
-      renderDecision(res);
+      setLastDecision(res);
       hudClose(flashResult);
       setStatus(T('Selesai. ', 'Done. ') + T('Level dari feed eksternal — verifikasi harga & spread di MT5 sebelum entry.', 'Levels come from the external feed — verify price & spread in MT5 before any entry.'));
     }).catch(function (err) {
@@ -2140,7 +1929,7 @@
       applyLang();
       if (!gate()) return;
       renderBody();
-      if (lastRes) { renderResult(lastRes); renderDecision(lastRes); }
+      if (lastRes) { renderResult(lastRes); }
     });
     ['member-auth-ready', 'member-auth-left', 'member-plan-change'].forEach(function (ev) {
       window.addEventListener(ev, function () { gate(); });
@@ -2153,14 +1942,6 @@
   /* ---------- mount ---------- */
   function mount() {
     if (!mounted) {
-      resetDecision();
-      startLivePaint();
-      var rs = $('dcRescan');
-      if (rs) rs.addEventListener('click', function () {
-        var symNow = (window.PPKMarket && window.PPKMarket.state) ? window.PPKMarket.state().sym : ($('scanSymbol') && $('scanSymbol').value) || 'XAUUSD';
-        if (!allowed()) { setStatus(T('Pindai chart khusus VVIP.', 'Chart scanning is VVIP only.'), true); return; }
-        scan(symNow);
-      });
       mounted = true;
       var run = $('scanRun'); if (run) run.addEventListener('click', function () { scan($('scanSymbol').value); });
       var sb = $('scanSoundBtn');
