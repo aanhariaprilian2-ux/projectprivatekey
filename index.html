@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v186</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v187</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2604,7 +2604,10 @@ body.landing-open{overflow:hidden}
     const tfMs = {M1:60000,M5:300000,M15:900000,M30:1800000,H1:3600000,H4:14400000,D1:86400000};
     // v185: limit dipangkas — di jaringan 2–3 KB/detik (sering terjadi di HP) tiap
     // kilobyte berarti. D1 500→250 tetap cukup untuk struktur setahun; M1 300→200.
-    const tfLimit = {M1:200, M5:288, M15:192, M30:192, H1:168, H4:180, D1:250};
+    const tfLimit = {M1:120, M5:288, M15:192, M30:192, H1:168, H4:180, D1:250};
+    // v187: urutan permintaan — struktur besar dulu supaya kartu bias terisi lebih awal
+    // di jaringan lambat; M5/M15 (paling besar) menyusul.
+    const tfOrder = ['D1','H4','H1','M30','M15','M5','M1'];
     const signalTfs = ['M5','M15','M30','H1','H4','D1'];
     let client = null, session = null, memberProfile = null, timers = [], quote = null, quoteFetchedAt = 0, quoteFetchFailed = false, quoteNoTick = false, candlesFetchedAt = 0, candlesAvailable = false, series = {}, selectedTf = 'M15', activeSignal = null, signalLevels = null, busy = false;
     const CHART_MIN_BARS = 16, CHART_MAX_BARS = 180, CHART_DEFAULT_BARS = 40;
@@ -2764,7 +2767,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v186</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v187</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3532,7 +3535,7 @@ let zoneSignalState = null;
       },250);
     }
     async function getBars(){
-      const pairs=Object.keys(tfApi),symAt=SYM;
+      const pairs=tfOrder.filter(tf=>tfApi[tf]),symAt=SYM;
       // v185: belum ada candle di memori? pakai simpanan perangkat dulu supaya layar
       // langsung terisi, lalu data jaringan menimpanya.
       if(!pairs.some(tf=>(series[tf]||[]).length)){if(hydrateBarsFromCache())schedulePartialPaint();}
@@ -5714,9 +5717,32 @@ let zoneSignalState = null;
   </script>
   <script src="features.js"></script>
   <script src="views.js"></script>
-  <script src="news.js"></script>
   <script src="market.js?v=140"></script>
-  <script src="scanner.js?v=140"></script>
+  <!-- v187: news.js (24 KB gz) dan scanner.js (38 KB gz) TIDAK lagi di jalur kritis.
+       Di jaringan 2–3 KB/detik, 62 KB itu = ±25 detik menunggu sebelum dashboard
+       bisa dipakai. Keduanya dimuat menyusul (news saat tab News dibuka, scanner
+       hanya untuk admin/VVIP), dan semua pemanggilnya sudah memakai pola aman
+       window.PPKNews?.… / window.PPKScanner?.… jadi tidak ada yang rusak. -->
+  <script>
+    (function(){
+      var inited={};
+      window.PPKLazy=function(src,cb){
+        if(inited[src]){if(cb&&cb.n)cb.n();return;}
+        if(inited[src]==='loading'){window.PPKLazyQueue=window.PPKLazyQueue||[];window.PPKLazyQueue.push([src,cb]);return;}
+        inited[src]='loading';
+        var el=document.createElement('script');
+        el.src=src;el.async=true;
+        el.onload=function(){
+          inited[src]=true;
+          (window.PPKLazyQueue||[]).filter(function(x){return x[0]===src;}).forEach(function(x){try{if(x[1]&&x[1].n)x[1].n();}catch(e){}});
+          window.PPKLazyQueue=(window.PPKLazyQueue||[]).filter(function(x){return x[0]!==src;});
+          try{if(cb&&cb.n)cb.n();}catch(e){}
+        };
+        el.onerror=function(){inited[src]=false;};
+        document.head.appendChild(el);
+      };
+    })();
+  </script>
 
   <!-- v105/v106: menu akun + alat bantu (Kalkulator, Jurnal, Peringatan, VVIP) -->
   <div id="terminalModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="terminalTitle">
