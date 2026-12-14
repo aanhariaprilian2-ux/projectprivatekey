@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v190</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v191</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2653,8 +2653,15 @@ body.landing-open{overflow:hidden}
       // v172 — diminta Bang: mode "Normal" harus lebih sering memunculkan sinyal.
       // Yang dilonggarkan HANYA gerbang seleksi (jeda, jarak ke zona, umur BOS, jumlah kunjungan, tebal SL minimum).
       // Yang TIDAK diubah: batas SL per instrumen (GOLD/BTC/US100 ≤ batas), R:R 1:5, dan syarat arah.
-      normal:{cool:5,coolStreak:12,perType:4,zoneMax:8,label:'Normal',
-        eng:{minGrade:2,nearMult:1.0,armAtr:1.8,staleBars:144,strictVisits:3,reject:4,maxVisits:3,maxBosAge:75,minRisk:10,maxRisk:90,riskAtr:0.9,obAtr:1.2}},
+      // v191 — KENAPA MASIH TERASA KOSONG. Replay mesin app sendiri atas data XAUUSD
+      // 14 Des (140 langkah 5 menit, perangkat bersih): kandidat hanya ada di 52 langkah
+      // (37%), dan blokir teratas SELALU "harga masih 100–230 pip dari zona terdekat".
+      // Artinya yang menahan bukan syarat arah/R:R, tapi jangkauan zona yang terlalu sempit
+      // (nearMult 1,0 × ATR M5 ≈ 45 pip di volatilitas hari itu).
+      // Yang dilonggarkan HANYA jangkauan zona + jeda. TIDAK diubah: syarat arah,
+      // R:R 1:5, SL minimum, dan plafon SL per instrumen.
+      normal:{cool:3,coolStreak:8,perType:5,zoneMax:10,label:'Normal',
+        eng:{minGrade:2,nearMult:2.4,armAtr:2.8,staleBars:144,strictVisits:3,reject:4,maxVisits:3,maxBosAge:75,minRisk:10,maxRisk:90,riskAtr:0.9,obAtr:1.2}},
       high:{cool:4,coolStreak:8,perType:5,zoneMax:9,label:'Sering',
         eng:{minGrade:1,nearMult:1.2,armAtr:2.0,staleBars:168,strictVisits:3,reject:4,maxVisits:3,maxBosAge:90,minRisk:9,maxRisk:110,riskAtr:0.6,obAtr:1.2}}
     };
@@ -2770,7 +2777,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v190</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v191</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3657,7 +3664,13 @@ let zoneSignalState = null;
         }catch(err){}
         $('heroSignalSub').textContent=sub;
         const lb=$('heroSignalLabel');if(lb)lb.textContent=srv?tr('SINYAL SERVER','SERVER SIGNAL'):tr('SINYAL AKTIF','ACTIVE SIGNAL');
-      }else{set('heroSignal','WAIT');$('heroSignalSub').textContent=tr('belum ada setup','no setup yet');}
+      }else{
+        // v191: jangan pernah menulis "belum ada setup" tanpa keterangan. Member harus tahu
+        // APA yang sedang ditunggu — jarak ke zona terdekat, jeda SL, atau batas rugi harian.
+        set('heroSignal','WAIT');
+        const blk=String((zoneSignalDiag&&(zoneSignalDiag.blocker||zoneSignalDiag.stage))||'').replace(/\s+/g,' ').trim();
+        $('heroSignalSub').textContent=blk?blk.slice(0,110):tr('belum ada setup','no setup yet');
+      }
       // hitung ulang tiap 10 detik, dan JANGAN disimpan kalau candle belum siap
       const biasReady=closedBars('H1').length>=20&&closedBars('H4').length>=12&&closedBars('D1').length>=8;
       if(biasReady&&Date.now()-heroBiasCache.at>10000){
