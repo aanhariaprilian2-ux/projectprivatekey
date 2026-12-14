@@ -3558,7 +3558,7 @@ let zoneSignalState = null;
       // ditangkap refreshAll sebagai "feed tidak menjawab" -> FEED TERTUNDA +
       // candlesAvailable=false + SINYAL BARU DITAHAN. Sekarang tulis hanya kalau
       // elemennya ada; tidak ada lagi galat UI yang bisa mematikan sinyal.
-      const q_(id)=>document.getElementById(id);
+      const q_=(id)=>document.getElementById(id);
       const qTxt=(id,val)=>{const el=q_(id);if(el)el.textContent=val;};
       qTxt('mainPrice',fmt(quote.mid));qTxt('bidPrice',fmt(quote.bid));qTxt('askPrice',fmt(quote.ask));
       const change=Number(quote.dayDiffPercent);qTxt('dayChange',Number.isFinite(change)?`${change>=0?'+':''}${change.toFixed(2)}%`:'—');
