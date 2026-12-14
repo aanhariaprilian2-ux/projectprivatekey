@@ -6284,7 +6284,11 @@ let zoneSignalState = null;
         if(perm!=='granted')return {ok:false,why:tr('Izin notifikasi ditolak. Buka pengaturan peramban untuk mengizinkan.','Notification permission denied. Allow it in the browser settings.')};
       }
       try{
-        const reg=await navigator.serviceWorker.ready;
+        // jangan menggantung tanpa batas kalau peramban lambat / tidak mendukung push
+        const reg=await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error(tr('service worker tidak siap','service worker not ready'))),12000)),
+        ]);
         const vk=await (await fetch(PUSH_FN+'?action=vapid',{cache:'no-store'})).json();
         if(!vk||!vk.publicKey)return {ok:false,why:tr('Kunci notifikasi server tidak tersedia.','Server push key unavailable.')};
         let sub=await reg.pushManager.getSubscription();
