@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v184</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v185</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2596,7 +2596,9 @@ body.landing-open{overflow:hidden}
     const feedBase = 'https://biquote.io/api';
     const tfApi = {M1:'1m', M5:'5m', M15:'15m', M30:'30m', H1:'1h', H4:'4h', D1:'1d'};
     const tfMs = {M1:60000,M5:300000,M15:900000,M30:1800000,H1:3600000,H4:14400000,D1:86400000};
-    const tfLimit = {M1:300, M5:288, M15:192, M30:192, H1:168, H4:180, D1:500};
+    // v185: limit dipangkas — di jaringan 2–3 KB/detik (sering terjadi di HP) tiap
+    // kilobyte berarti. D1 500→250 tetap cukup untuk struktur setahun; M1 300→200.
+    const tfLimit = {M1:200, M5:288, M15:192, M30:192, H1:168, H4:180, D1:250};
     const signalTfs = ['M5','M15','M30','H1','H4','D1'];
     let client = null, session = null, memberProfile = null, timers = [], quote = null, quoteFetchedAt = 0, quoteFetchFailed = false, quoteNoTick = false, candlesFetchedAt = 0, candlesAvailable = false, series = {}, selectedTf = 'M15', activeSignal = null, signalLevels = null, busy = false;
     const CHART_MIN_BARS = 16, CHART_MAX_BARS = 180, CHART_DEFAULT_BARS = 40;
@@ -2756,7 +2758,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v184</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v185</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -2793,13 +2795,15 @@ let zoneSignalState = null;
       applySymbolScales();
       symLabel();
       quote=null;quoteFetchedAt=0;quoteFetchFailed=false;quoteNoTick=false;
-      series={};candlesAvailable=false;candlesFetchedAt=0;
+      series={};candlesAvailable=false;candlesFetchedAt=0;barsFromCacheAt=0;
       zoneSignal=null;zoneSignalState=null;chartZones=[];chartSnrLevels=[];obZones=[];chartStructure=null;
       if($('levels'))$('levels').classList.add('hidden');
       // v90: jangan tinggalkan harga simbol lama di layar saat simbol baru belum punya quote
       const mp=$('mainPrice');if(mp)mp.textContent='—';
       const cap=$('quoteCaption');
       if(cap)cap.textContent=tr('MID PRICE · MENUNGGU DATA '+symDisp(),'MID PRICE · WAITING FOR '+symDisp()+' DATA');
+      // v185: kalau simbol ini pernah dibuka, candle simpanannya langsung dipakai.
+      if(hydrateBarsFromCache())schedulePartialPaint();
       setFeedStatus('stale',tr('MENYAMBUNG','CONNECTING'));
       renderSignal(null,tr('Memuat data '+symDisp()+'…','Loading '+symDisp()+' data…'));
       renderDashHero();drawChart();
@@ -3416,6 +3420,49 @@ let zoneSignalState = null;
       }
       throw lastErr;
     }
+    // v185 — CACHE CANDLE DI PERANGKAT.
+    // Keluhan: "check feed nya lama banget" di jaringan lambat; layar menampilkan
+    // "waiting for candle data" sampai KETUJUH timeframe selesai diunduh.
+    // Sekarang candle terakhir disimpan; saat app dibuka, data simpanan langsung
+    // dipakai untuk tampilan (ditandai "data tersimpan HH:MM"), lalu diganti data
+    // segar begitu tiba. Sinyal baru TETAP ditahan sampai data segar — kejujuran
+    // tidak dikorbankan demi kecepatan.
+    const BARS_CACHE_MS=6*60*60*1000;
+    const barsCacheKey=(sym,tf)=>`ppk.bars185.${sym}.${tf}`;
+    function saveBarsCache(sym,tf,bars){
+      try{
+        if(!bars||bars.length<20)return;
+        const tail=bars.slice(-220).map(b=>[b.time,b.open,b.high,b.low,b.close,b.isOpen?1:0]);
+        localStorage.setItem(barsCacheKey(sym,tf),JSON.stringify({at:Date.now(),bars:tail}));
+      }catch(err){}
+    }
+    function loadBarsCache(sym){
+      const out={};let newest=0;
+      for(const tf of Object.keys(tfApi)){
+        try{
+          const raw=localStorage.getItem(barsCacheKey(sym,tf));
+          if(!raw)continue;
+          const o=JSON.parse(raw);
+          if(!o||!Array.isArray(o.bars)||o.bars.length<20)continue;
+          if(Date.now()-(Number(o.at)||0)>BARS_CACHE_MS)continue;
+          out[tf]=o.bars.map(a=>({time:a[0],open:a[1],high:a[2],low:a[3],close:a[4],isOpen:!!a[5]}));
+          newest=Math.max(newest,Number(o.at)||0);
+        }catch(err){}
+      }
+      return {series:out,at:newest};
+    }
+    let barsFromCacheAt=0;
+    function hydrateBarsFromCache(){
+      const c=loadBarsCache(SYM);
+      const tfs=Object.keys(c.series);
+      if(!tfs.length)return false;
+      for(const tf of tfs){if(!(series[tf]||[]).length)series[tf]=c.series[tf];}
+      // candlesFetchedAt diisi waktu cache: freshness tetap menghitungnya BASI,
+      // jadi sinyal baru belum boleh terbit sampai data jaringan datang.
+      candlesFetchedAt=c.at;candlesAvailable=signalTfs.every(tf=>(series[tf]||[]).length>0);
+      barsFromCacheAt=c.at;
+      return true;
+    }
     function normalizeBars(payload){return ((payload&&payload.bars)||[]).filter(b=>b&&b.openTime).map(b=>({time:Date.parse(b.openTime),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),isOpen:!!b.isOpen})).filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);}
     async function getQuote(){
       let lastErr=null;
@@ -3436,11 +3483,35 @@ let zoneSignalState = null;
       }
       throw lastErr;
     }
+    // v185: gambar ulang setelah tiap timeframe tiba (ditahan 250 ms) supaya kartu
+    // tidak kosong menunggu semua timeframe selesai.
+    let partialPaintTimer=null;
+    function schedulePartialPaint(){
+      if(partialPaintTimer)return;
+      partialPaintTimer=setTimeout(()=>{
+        partialPaintTimer=null;
+        try{
+          computeChartSRLevels();computeChartOverlayEvents();computeChartZones();updateChartOverlayMeta();
+          renderAtrMetrics();renderDailyRange();updateCandleCountdown();renderChartScanner();renderAdvCard();drawChart();
+        }catch(err){reportFault&&reportFault('paint-sebagian',err);}
+      },250);
+    }
     async function getBars(){
       const pairs=Object.keys(tfApi),symAt=SYM;
+      // v185: belum ada candle di memori? pakai simpanan perangkat dulu supaya layar
+      // langsung terisi, lalu data jaringan menimpanya.
+      if(!pairs.some(tf=>(series[tf]||[]).length)){if(hydrateBarsFromCache())schedulePartialPaint();}
       // v172: dipisah per TF — kalau 1 timeframe gagal, timeframe lain tetap dipakai
       // dan data lama untuk TF itu dipertahankan (bukan dikosongkan semua).
-      const settled=await Promise.allSettled(pairs.map(async tf=>{const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;const payload=await fetchJson(url);return [tf,normalizeBars(payload)];}));
+      // v185: tiap TF yang tiba langsung disimpan ke cache dan digambar.
+      const settled=await Promise.allSettled(pairs.map(async tf=>{
+        const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;
+        const payload=await fetchJson(url);
+        const bars=normalizeBars(payload);
+        if(symAt!==SYM)return null; // v88: simbol sudah diganti, hasil dibuang
+        if(bars.length){series[tf]=bars;saveBarsCache(symAt,tf,bars);schedulePartialPaint();}
+        return [tf,bars];
+      }));
       if(symAt!==SYM)return; // v88: simbol sudah diganti, data lama tidak boleh menimpa
       let okCount=0,failTfs=[];
       for(const row of settled){
@@ -3448,7 +3519,13 @@ let zoneSignalState = null;
       }
       pairs.forEach((tf,i)=>{if(settled[i].status!=='fulfilled')failTfs.push(tf);});
       if(!okCount){const e=(settled[0]&&settled[0].reason)||new Error(tr('Semua timeframe gagal','All timeframes failed'));throw e;}
-      if(failTfs.length)noteFeedFail('ohlc '+failTfs.join('/'),new Error(tr('timeframe gagal: ','failed timeframes: ')+failTfs.join('/')));
+      if(failTfs.length){
+        noteFeedFail('ohlc '+failTfs.join('/'),new Error(tr('timeframe gagal: ','failed timeframes: ')+failTfs.join('/')));
+        // v185: satu timeframe gagal BUKAN berarti feed mati. Tampilan tetap jalan
+        // dengan data yang ada/cache; sinyal baru tetap ditahan oleh cek kesegaran
+        // (yang memang menuntut semua timeframe segar).
+      }
+      barsFromCacheAt=0;
       computeChartSRLevels();candlesAvailable=signalTfs.every(tf=>(series[tf]||[]).length>0);candlesFetchedAt=Date.now();computeChartOverlayEvents();computeChartZones();updateChartOverlayMeta();renderAtrMetrics();renderDailyRange();updateCandleCountdown();renderChartScanner();evaluateSignal();renderAdvCard();
       // v95: catat TP/SL yang kena saat aplikasi ditutup, pakai candle yang sudah tutup
       try{if(window.PPKLog&&typeof window.PPKLog.auditClosed==='function'&&window.PPKLog.auditClosed(series,SYM)>0){window.dispatchEvent(new CustomEvent('ppk-signal-eval',{detail:{zoneSignal,quote}}));}}catch(err){}
@@ -3567,8 +3644,11 @@ let zoneSignalState = null;
       const fresh=feedIsFresh();const feedReason=fresh?tr('Quote ScoreCM via BiQuote ≤60 detik, market terbuka, dan OHLC berhasil diperbarui dalam 120 detik.','ScoreCM via BiQuote quote is ≤60 seconds old, the market is open, and OHLC refreshed within 120 seconds.'):quoteFetchFailed?tr('Feed eksternal tidak menjawab — dipakai harga terakhir '+Math.max(0,Math.round(age))+' detik lalu, sinyal baru ditahan sampai feed pulih.','The external feed did not answer — showing the last price from '+Math.max(0,Math.round(age))+'s ago; new signals are held until the feed recovers.'):quote.marketState==='closed'?tr('Market eksternal tutup; sinyal nonaktif.','The external market is closed; signals are disabled.'):quote.stale?tr('Feed menandai harga ini sebagai basi.','The feed marked this quote as stale.'):!candlesAvailable?tr('Data candle OHLC belum tersedia untuk seluruh timeframe analisis.','OHLC candle data is not available for all analysis timeframes.'):Date.now()-candlesFetchedAt>120000?tr('Pembaruan candle OHLC lebih lama dari 120 detik.','The last OHLC candle refresh is older than 120 seconds.'):age>60?tr('Umur quote melebihi 60 detik.','Quote age exceeds 60 seconds.'):tr('Status market eksternal tidak valid.','The external market status is invalid.');
       // v93: kalau perangkat benar-benar offline, tulis apa adanya — jangan bikin anggota mengira feed broker yang rusak
       const off=(typeof navigator!=='undefined'&&navigator.onLine===false);
-      setFeedStatus(off?'error':fresh?'live':quote.marketState!=='open'?'stale':'error',
-        off?tr('OFFLINE · TUNGGU KONEKSI','OFFLINE · WAITING FOR NETWORK'):fresh?'LIVE · SCORECM':quoteFetchFailed?tr('FEED TERTUNDA','FEED DELAYED'):quote.marketState==='closed'?tr('MARKET TUTUP','MARKET CLOSED'):quote.stale?'STALE':tr('PERIKSA FEED','CHECK FEED'));
+      // v185: kalau yang tampil data simpanan dan pembaruan masih jalan, jangan
+      // menakut-nakuti dengan "PERIKSA FEED" — tulis apa yang sedang terjadi.
+      const loadingFresh=!fresh&&!quoteFetchFailed&&quote.marketState==='open'&&!quote.stale&&!!barsFromCacheAt&&!candlesAvailable;
+      setFeedStatus(off?'error':fresh?'live':loadingFresh?'stale':quote.marketState!=='open'?'stale':'error',
+        off?tr('OFFLINE · TUNGGU KONEKSI','OFFLINE · WAITING FOR NETWORK'):fresh?'LIVE · SCORECM':loadingFresh?tr('MEMUAT PEMBARUAN','LOADING UPDATE'):quoteFetchFailed?tr('FEED TERTUNDA','FEED DELAYED'):quote.marketState==='closed'?tr('MARKET TUTUP','MARKET CLOSED'):quote.stale?'STALE':tr('PERIKSA FEED','CHECK FEED'));
       setCondition('cFeed',fresh?tr('LOLOS','PASS'):tr('GAGAL','FAIL'),fresh?'ok':'bad',feedReason);
       evaluateSignal();renderChartScanner();renderDailyRange();renderDashHero();
     }
@@ -5140,9 +5220,13 @@ let zoneSignalState = null;
     function renderAdvCard() {
       const body = $('advBody'); if (!body) return;
       const meta = $('advMeta');
+      // v185: kalau yang tampil masih data simpanan, tulis apa adanya + jamnya.
       if (meta) meta.textContent = candlesAvailable && Date.now() - candlesFetchedAt < 300000
         ? tr('candle tertutup · D1/H4/H1', 'closed candles · D1/H4/H1')
-        : tr('menunggu feed', 'waiting for feed');
+        : (barsFromCacheAt
+          ? tr('data tersimpan '+new Date(barsFromCacheAt).toLocaleTimeString(isEnglish()?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'})+' · memperbarui…',
+               'saved data '+new Date(barsFromCacheAt).toLocaleTimeString(isEnglish()?'en-GB':'id-ID',{hour:'2-digit',minute:'2-digit'})+' · refreshing…')
+          : tr('menunggu feed', 'waiting for feed'));
       const advHeading = $('advHeading');
       if (advHeading) advHeading.textContent = tr('TEKNIKAL LANJUTAN · SWING', 'ADVANCED TECHNICALS · SWING');
       const advLabels = { swing: tr('Swing', 'Swing'), zones: tr('Zona D1/H4', 'D1/H4 zones'), rbs: 'RBS/SBR', ict: 'ICT', ew: 'Elliot' };
