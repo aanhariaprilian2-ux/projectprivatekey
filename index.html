@@ -70,6 +70,11 @@
     .signal-sens button{border:1px solid var(--line);background:rgba(10,11,13,0.048);color:#4A5260;border-radius:9px;padding:7px 10px;font:800 8.5px var(--mono);letter-spacing:.06em}
     .signal-sens button.active{border-color:rgba(10,11,13,0.22);background:rgba(10,11,13,0.16);color:#0A0B0D}
     .signal-sens small{color:#6B7280;font:700 8px var(--mono)}
+    /* v193: label risiko zona (LOW / MID / HIGH) */
+    .risk-chip{display:inline-flex;align-items:center;gap:6px;margin:6px 0 2px;padding:3px 9px;border-radius:999px;font:800 10px/1.5 var(--mono);letter-spacing:.04em;border:1px solid transparent}
+    .risk-chip.low{background:rgba(22,163,74,.12);color:#15803d;border-color:rgba(22,163,74,.35)}
+    .risk-chip.mid{background:rgba(217,119,6,.14);color:#b45309;border-color:rgba(217,119,6,.38)}
+    .risk-chip.high{background:rgba(220,38,38,.13);color:#b91c1c;border-color:rgba(220,38,38,.38)}
     .signal-hold{margin-top:8px;font:750 8.5px/1.5 var(--mono);color:#4A5260;letter-spacing:.02em}
     .signal-hold:empty{display:none}
     .signal-hold b{color:#0A0B0D;font-weight:850}
@@ -2427,6 +2432,8 @@ body.landing-open{overflow:hidden}
         <article class="card signal-card" id="signalCard">
           <div class="signal-top"><span class="signal-kicker" id="signalKicker">SINYAL OTOMATIS</span><span class="signal-status" id="signalStatus">MENUNGGU DATA</span></div>
           <div class="signal-main"><div><div id="signalWord" class="signal-word">WAIT</div><div id="signalReason" class="signal-reason">Sinyal baru dihitung setelah candle dan feed cukup.</div><div class="signal-hold" id="signalHoldNote" role="status"></div>
+          <!-- v193: label risiko zona, selalu tampil di setiap setup otomatis -->
+          <div id="zoneRiskChip" class="risk-chip hidden" role="status" aria-live="polite"></div>
           <div class="signal-sens" id="signalSensBar"><small id="signalSensLabel">Sensitivitas sinyal</small><button type="button" data-sens="low">Jarang</button><button type="button" data-sens="normal" class="active">Normal</button><button type="button" data-sens="high">Sering</button><button type="button" id="signalRefreshBtn" class="mini-secondary" title="Bersihkan jeda &amp; kunci level di perangkat ini, lalu periksa ulang">Muat ulang sinyal</button></div></div><div class="signal-actions"><span class="pip-note" id="noAutoOrder">NO AUTO-ORDER</span><button id="copySignalBtn" class="mini-secondary copy-btn" type="button">Salin rencana</button><span id="copySignalStatus" class="copy-status" role="status" aria-live="polite"></span></div></div>
           <div id="levels" class="hidden">
             <div class="levels">
@@ -3883,7 +3890,8 @@ let zoneSignalState = null;
     // Mutu zona = tinggi zona. Makin tipis, makin kecil risiko SL-nya.
     function zoneGrade(z){
       const pips=Math.abs(Number(z.top)-Number(z.bottom))/PIP_SIZE;
-      return{pips,rank:pips<=16?3:pips<=30?2:1,label:pips<=16?'LOW RISK':pips<=30?'MID RISK':'SWING'};
+      // v193 — permintaan Bang: tiga tingkat risiko zona yang jelas, tidak lagi "SWING".
+      return{pips,rank:pips<=16?3:pips<=30?2:1,label:pips<=16?'LOW RISK':pips<=30?'MID RISK':'HIGH RISK'};
     }
     // Zona hanya sah pada sentuhan pertama. Sudah diuji 2x = zona mati.
     function zoneVisits(z,bars){
@@ -4020,7 +4028,7 @@ let zoneSignalState = null;
         if(!tradable&&!isActive){c.globalAlpha=1;return;} // zona tidak layak: tanpa label agar tidak diikuti member
 
         // Satu chip kecil di kiri: BUY/SELL + mutu zona + rentang harga.
-        const gradeTag=z.grade==='LOW RISK'?'LOW':z.grade==='MID RISK'?'MID':'SWING';
+        const gradeTag=z.grade==='LOW RISK'?'LOW':z.grade==='MID RISK'?'MID':'HIGH';
         const text=`${z.type==='demand'?'BUY':'SELL'}·${gradeTag} ${fmt(z.bottom)}–${fmt(z.top)}`;
         c.font=`800 8px ${mono}`;c.textBaseline='middle';c.textAlign='left';
         if(!chartLabelPlace(c,text,left+4,cy,14)){c.globalAlpha=1;return;}
@@ -5482,6 +5490,19 @@ let zoneSignalState = null;
         renderSignal(null,reason);
       }
     }
+    // v193: tulis label risiko zona (LOW / MID / HIGH RISK) + alasan singkatnya.
+    function paintZoneRiskChip(zs){
+      const el=$('zoneRiskChip');if(!el)return;
+      const g=zs&&zs.zone&&zs.zone.grade;
+      if(!g){el.className='risk-chip hidden';el.textContent='';return;}
+      const pips=zs.zone.gradePips?Math.round(zs.zone.gradePips):Math.round(Math.abs(Number(zs.zone.top)-Number(zs.zone.bottom))/PIP_SIZE);
+      const level=g==='LOW RISK'?'low':g==='MID RISK'?'mid':'high';
+      const teks=g==='LOW RISK'?tr('ZONA LOW RISK','LOW RISK ZONE'):g==='MID RISK'?tr('ZONA MID RISK','MID RISK ZONE'):tr('ZONA HIGH RISK','HIGH RISK ZONE');
+      el.className='risk-chip '+level;
+      el.textContent=`${teks} · ${pips} pips`;
+      el.title=tr('Lebar zona menentukan risikonya: ≤16 pips LOW, ≤30 pips MID, di atas 30 pips HIGH. Zona makin lebar = SL makin jauh = risiko makin besar.',
+        'Zone width sets the risk: ≤16 pips LOW, ≤30 pips MID, above 30 pips HIGH. A wider zone means a wider stop and more risk.');
+    }
     function renderSignal(dir,reason){
       if(dir&&zoneSignal&&zoneSignal.dir===dir)dir=null;
       const card=$('signalCard'),word=$('signalWord');card.classList.remove('buy','sell');word.classList.remove('buy','sell');
@@ -5502,6 +5523,7 @@ let zoneSignalState = null;
         $('targetHint').textContent='TP5 · '+riskPips*5+' pips (5R)';
         tps.forEach((tp,i)=>{$('tp'+(i+1)).textContent=fmt(tp);});
         signalLevels={dir,entry,sl,tps};
+        paintZoneRiskChip(zoneSignal);
       }
       else if(useZone){const buy=zs.dir==='BUY';card.classList.add(buy?'buy':'sell');word.classList.add(buy?'buy':'sell');word.textContent=zs.dir;
         let statusText=chartZonesSource==='M15'
@@ -5528,8 +5550,9 @@ let zoneSignalState = null;
         $('tpLast').textContent=fmt(zs.hitTpIndex>=0?zs.tps[zs.hitTpIndex]:zs.tps[4]);
         const tpLastPips=Math.round(Math.abs(Number((zs.hitTpIndex>=0?zs.tps[zs.hitTpIndex]:zs.tps[4]))-Number(zs.entry))/PIP_SIZE);
         $('targetHint').textContent=zs.hitTpIndex>=0?tr('KLAIM TP'+(zs.hitTpIndex+1),'CLAIM TP'+(zs.hitTpIndex+1)):tr('TP5 · '+tpLastPips+' pips ('+Math.round(tpLastPips/Math.max(1,slPips))+'R)','TP5 · '+tpLastPips+' pips ('+Math.round(tpLastPips/Math.max(1,slPips))+'R)');
-        const tps=[];for(let i=1;i<=5;i++){const tp=zs.tps[i-1];$('tp'+i).textContent=fmt(tp)+(zs.hitTpIndex>=i-1?' ✓':'');tps.push(tp);}signalLevels={dir:zs.dir,entry:zs.entry,sl:zs.sl,tps};}
-      else{word.textContent='WAIT';$('signalStatus').textContent=tr('TIDAK ADA SINYAL TERKONFIRMASI','NO CONFIRMED SIGNAL');$('levels').classList.add('hidden');signalLevels=null;}
+        const tps=[];for(let i=1;i<=5;i++){const tp=zs.tps[i-1];$('tp'+i).textContent=fmt(tp)+(zs.hitTpIndex>=i-1?' ✓':'');tps.push(tp);}signalLevels={dir:zs.dir,entry:zs.entry,sl:zs.sl,tps};
+        paintZoneRiskChip(zs);}
+      else{word.textContent='WAIT';$('signalStatus').textContent=tr('TIDAK ADA SINYAL TERKONFIRMASI','NO CONFIRMED SIGNAL');$('levels').classList.add('hidden');signalLevels=null;paintZoneRiskChip(null);}
       const nextState=dir||(useZone?zs.dir:null)||'WAIT';if(nextState!==lastSignalEventState){window.dispatchEvent(new CustomEvent('member-signal-transition',{detail:{previous:lastSignalEventState,status:nextState,reason:useZone?zs.reason:reason,at:new Date().toISOString(),levels:useZone?zs:dir?signalLevels:null}}));lastSignalEventState=nextState;}
       $('signalReason').textContent=useZone?zs.reason:reason;drawChart();
     }
