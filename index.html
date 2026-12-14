@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v188</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v189</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2770,7 +2770,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v188</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v189</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3419,10 +3419,13 @@ let zoneSignalState = null;
       try{FEED_FAILS.push({at:new Date().toISOString(),where:String(where).slice(0,80),msg:String((err&&err.message)||err).slice(0,100)});if(FEED_FAILS.length>15)FEED_FAILS.shift();}catch(e){}
     }
     window.PPKFeedFails=()=>FEED_FAILS.slice(-10);
-    async function fetchJson(url,tries){
+    async function fetchJson(url,tries,timeoutMs){
       const maxTries=tries||3;let lastErr=null;
       for(let attempt=0;attempt<maxTries;attempt++){
-        const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);
+        // v189: batas waktu tidak lagi 20 detik untuk semua. Di jaringan 2–3 KB/detik,
+        // satu permintaan candle 20–45 KB butuh lebih lama dari itu, jadi dulu SEMUA
+        // timeframe habis waktu lalu diulang terus — app seperti tidak pernah selesai.
+        const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),timeoutMs||20000);
         try{
           const response=await fetch(url,{cache:'no-store',signal:controller.signal});
           if(!response.ok)throw new Error(`API ${response.status}`);
@@ -3491,15 +3494,21 @@ let zoneSignalState = null;
       const s=sym||SYM;
       if(prefetchStore.sym===s&&(prefetchStore.busy||Date.now()-prefetchStore.at<60000))return;
       prefetchStore.sym=s;prefetchStore.at=Date.now();prefetchStore.series={};prefetchStore.quote=null;prefetchStore.busy=true;
-      const pairs=Object.keys(tfApi);
-      pairs.forEach(async tf=>{
-        try{
-          const payload=await fetchJson(`${feedBase}/${s}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`,2);
-          if(prefetchStore.sym!==s)return;
-          const bars=normalizeBars(payload);
-          if(bars.length){prefetchStore.series[tf]=bars;saveBarsCache(s,tf,bars);}
-        }catch(err){}
-      });
+      // v189: dua permintaan sekaligus (bukan tujuh). Tujuh permintaan paralel di
+      // jaringan lambat saling berebut bandwidth sampai semuanya kehabisan waktu.
+      const queue=tfOrder.filter(tf=>tfApi[tf]);
+      const worker=async()=>{
+        while(queue.length){
+          const tf=queue.shift();
+          try{
+            const payload=await fetchJson(`${feedBase}/${s}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`,2,45000);
+            if(prefetchStore.sym!==s)return;
+            const bars=normalizeBars(payload);
+            if(bars.length){prefetchStore.series[tf]=bars;saveBarsCache(s,tf,bars);}
+          }catch(err){}
+        }
+      };
+      Promise.all([worker(),worker()]).catch(()=>{});
       fetchJson(`${feedBase}/${s}?allowStale=false`,2).then(q=>{
         if(prefetchStore.sym===s&&q&&Number.isFinite(Number(q.mid)))prefetchStore.quote=q;
       }).catch(()=>{}).finally(()=>{prefetchStore.busy=false;prefetchStore.at=Date.now();});
@@ -3555,14 +3564,25 @@ let zoneSignalState = null;
       // v172: dipisah per TF — kalau 1 timeframe gagal, timeframe lain tetap dipakai
       // dan data lama untuk TF itu dipertahankan (bukan dikosongkan semua).
       // v185: tiap TF yang tiba langsung disimpan ke cache dan digambar.
-      const settled=await Promise.allSettled(pairs.map(async tf=>{
-        const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;
-        const payload=await fetchJson(url);
-        const bars=normalizeBars(payload);
-        if(symAt!==SYM)return null; // v88: simbol sudah diganti, hasil dibuang
-        if(bars.length){series[tf]=bars;saveBarsCache(symAt,tf,bars);schedulePartialPaint();}
-        return [tf,bars];
-      }));
+      // v189: dua per dua, prioritas struktur besar (D1/H4/H1) dulu.
+      const queueBars=pairs.slice();
+      const jobs=[0,1].map(async()=>{
+        const rows=[];
+        while(queueBars.length){
+          const tf=queueBars.shift();
+          try{
+            const url=`${feedBase}/${symAt}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`;
+            const payload=await fetchJson(url,2,45000);
+            const bars=normalizeBars(payload);
+            if(symAt===SYM&&bars.length){series[tf]=bars;saveBarsCache(symAt,tf,bars);schedulePartialPaint();}
+            rows.push({tf,bars});
+          }catch(err){rows.push({tf,error:err});}
+        }
+        return rows;
+      });
+      const settled=(await Promise.allSettled(jobs)).flatMap(j=>j.status==='fulfilled'
+        ?j.value.map(r=>r.error?{status:'rejected',reason:r.error}:{status:'fulfilled',value:[r.tf,r.bars]})
+        :[{status:'rejected',reason:j.reason}]);
       if(symAt!==SYM)return; // v88: simbol sudah diganti, data lama tidak boleh menimpa
       let okCount=0,failTfs=[];
       for(const row of settled){
