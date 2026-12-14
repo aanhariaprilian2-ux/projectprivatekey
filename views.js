@@ -1024,6 +1024,13 @@
   const VIEWS = ['home', 'chart', 'live', 'signals', 'stats', 'news', 'analyzer'];
   let currentView = 'home';
 
+  // v187: modul berat dimuat saat tabnya benar-benar dibuka (bukan saat login).
+  function lazyModule(src, after) {
+    try {
+      if (window.PPKLazy) window.PPKLazy(src, { n: after });
+      else if (typeof after === 'function') after();
+    } catch (err) { try { if (typeof after === 'function') after(); } catch (e2) { } }
+  }
   function showView(name, opts) {
     // Tab Scanner boleh dibuka siapa saja untuk MELIHAT tampilannya; isi & datanya
     // tetap dikunci (lihat PPKScanner: layar "Hayo Langganan Dulu" untuk non-VVIP).
@@ -1043,7 +1050,13 @@
     });
     if (target === 'chart') {
       try { window.PPKMarket?.mount?.(); window.PPKMarket?.refresh?.(); } catch (err) {}
-      try { window.PPKScanner?.mount?.(); } catch (err) {}
+      // v187: mesin pindai (38 KB gz) diunduh saat tab Chart dibuka, bukan saat login.
+      if (window.PPKScanner) { try { window.PPKScanner.mount?.(); } catch (err) {} }
+      else lazyModule('scanner.js', () => {
+        try { window.PPKScanner?.mount?.(); } catch (err) {}
+        // setelah mesin pindai siap, gambar ulang chart supaya lapisan VVIP langsung muncul
+        try { window.PPKMarket?.refresh?.(); } catch (err) {}
+      });
       initChartExtras($('chart')?.closest('.card'));
       renderChartExtras();
       requestAnimationFrame(() => {
@@ -1055,7 +1068,11 @@
     if (target === 'home') renderHome();
     if (target === 'signals') { renderSignalList(); renderZones(); }
     if (target === 'stats') renderStats();
-    if (target === 'news') { try { window.PPKNews?.mount?.(); window.PPKNews?.refreshCalendar?.(); window.PPKNews?.renderResult?.($('newsResult')); } catch (err) {} }
+    if (target === 'news') {
+      // v187: news.js baru diunduh di sini, bukan saat login.
+      const paintNews = () => { try { window.PPKNews?.mount?.(); window.PPKNews?.refreshCalendar?.(); window.PPKNews?.renderResult?.($('newsResult')); } catch (err) {} };
+      if (window.PPKNews) paintNews(); else lazyModule('news.js', paintNews);
+    }
     // tab Scanner sudah dilebur ke tab Chart (v117) — tidak ada lagi view sendiri.
     if (target === 'chart') {
       // v130: jangan biarkan chart tertutup bilah navigasi bawah — begitu tab Chart
