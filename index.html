@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v185</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v186</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2585,6 +2585,12 @@ body.landing-open{overflow:hidden}
     </div>
   </div>
 
+  <!-- v186: buka jalur lebih awal — di jaringan HP, jabat tangan TLS ke dua domain
+       ini saja bisa makan 0,5–1,5 detik sebelum satu byte data pun turun. -->
+  <link rel="preconnect" href="https://biquote.io" crossorigin>
+  <link rel="preconnect" href="https://xktjtnxwukvgdtuptzkm.supabase.co" crossorigin>
+  <link rel="dns-prefetch" href="https://biquote.io">
+  <link rel="dns-prefetch" href="https://xktjtnxwukvgdtuptzkm.supabase.co">
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -2758,7 +2764,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v185</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v186</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3251,6 +3257,8 @@ let zoneSignalState = null;
       if(!isConfigured()){showOnly('setupGate');return;}
       if(!window.supabase||!window.supabase.createClient){showOnly('setupGate');return;}
       const cfg=window.APP_CONFIG; client=window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey);
+      // v186: unduh candle + harga selagi anggota masih di layar login.
+      try{setTimeout(()=>{try{prefetchFeed(SYM);}catch(err){}},600);}catch(err){}
       client.auth.onAuthStateChange((event,nextSession)=>{
         session=nextSession||null;
         if(event==='PASSWORD_RECOVERY')window.memberPasswordRecovery=true;
@@ -3463,6 +3471,33 @@ let zoneSignalState = null;
       barsFromCacheAt=c.at;
       return true;
     }
+    // v186 — UNDUH LEBIH AWAL (sejak layar login).
+    // Feed candle biquote bersifat publik (tanpa login), jadi bisa diunduh sementara
+    // anggota mengetik email/password. Di jaringan 2–3 KB/detik, ini yang membuat
+    // dashboard langsung terisi setelah masuk, bukan menunggu 1–3 menit.
+    const prefetchStore={sym:null,at:0,series:null,quote:null,busy:false};
+    function takePrefetch(sym,ttlMs){
+      if(prefetchStore.sym!==sym||!prefetchStore.series)return null;
+      if(Date.now()-prefetchStore.at>(ttlMs||90000))return null;
+      return prefetchStore;
+    }
+    function prefetchFeed(sym){
+      const s=sym||SYM;
+      if(prefetchStore.sym===s&&(prefetchStore.busy||Date.now()-prefetchStore.at<60000))return;
+      prefetchStore.sym=s;prefetchStore.at=Date.now();prefetchStore.series={};prefetchStore.quote=null;prefetchStore.busy=true;
+      const pairs=Object.keys(tfApi);
+      pairs.forEach(async tf=>{
+        try{
+          const payload=await fetchJson(`${feedBase}/${s}/ohlc?interval=${encodeURIComponent(tfApi[tf])}&limit=${tfLimit[tf]}`,2);
+          if(prefetchStore.sym!==s)return;
+          const bars=normalizeBars(payload);
+          if(bars.length){prefetchStore.series[tf]=bars;saveBarsCache(s,tf,bars);}
+        }catch(err){}
+      });
+      fetchJson(`${feedBase}/${s}?allowStale=false`,2).then(q=>{
+        if(prefetchStore.sym===s&&q&&Number.isFinite(Number(q.mid)))prefetchStore.quote=q;
+      }).catch(()=>{}).finally(()=>{prefetchStore.busy=false;prefetchStore.at=Date.now();});
+    }
     function normalizeBars(payload){return ((payload&&payload.bars)||[]).filter(b=>b&&b.openTime).map(b=>({time:Date.parse(b.openTime),open:Number(b.open),high:Number(b.high),low:Number(b.low),close:Number(b.close),isOpen:!!b.isOpen})).filter(b=>Number.isFinite(b.time)&&[b.open,b.high,b.low,b.close].every(Number.isFinite)).sort((a,b)=>a.time-b.time);}
     async function getQuote(){
       let lastErr=null;
@@ -3501,6 +3536,16 @@ let zoneSignalState = null;
       // v185: belum ada candle di memori? pakai simpanan perangkat dulu supaya layar
       // langsung terisi, lalu data jaringan menimpanya.
       if(!pairs.some(tf=>(series[tf]||[]).length)){if(hydrateBarsFromCache())schedulePartialPaint();}
+      // v186: hasil unduhan awal (saat layar login) dipakai kalau masih segar —
+      // tidak perlu mengunduh ulang ~700 KB di jaringan lambat.
+      const pre=takePrefetch(symAt,90000);
+      if(pre&&Object.keys(pre.series).length>=pairs.length){
+        for(const tf of pairs)series[tf]=pre.series[tf];
+        if(pre.quote&&!quoteFetchedAt){quote=pre.quote;quoteFetchedAt=Date.now();quoteFetchFailed=false;}
+        barsFromCacheAt=0;candlesAvailable=signalTfs.every(tf=>(series[tf]||[]).length>0);candlesFetchedAt=Date.now();
+        computeChartSRLevels();computeChartOverlayEvents();computeChartZones();updateChartOverlayMeta();renderAtrMetrics();renderDailyRange();updateCandleCountdown();renderChartScanner();evaluateSignal();renderAdvCard();drawChart();
+        return;
+      }
       // v172: dipisah per TF — kalau 1 timeframe gagal, timeframe lain tetap dipakai
       // dan data lama untuk TF itu dipertahankan (bukan dikosongkan semua).
       // v185: tiap TF yang tiba langsung disimpan ke cache dan digambar.
