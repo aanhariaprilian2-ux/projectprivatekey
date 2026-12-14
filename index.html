@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v191</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v192</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2427,7 +2427,7 @@ body.landing-open{overflow:hidden}
         <article class="card signal-card" id="signalCard">
           <div class="signal-top"><span class="signal-kicker" id="signalKicker">SINYAL OTOMATIS</span><span class="signal-status" id="signalStatus">MENUNGGU DATA</span></div>
           <div class="signal-main"><div><div id="signalWord" class="signal-word">WAIT</div><div id="signalReason" class="signal-reason">Sinyal baru dihitung setelah candle dan feed cukup.</div><div class="signal-hold" id="signalHoldNote" role="status"></div>
-          <div class="signal-sens" id="signalSensBar"><small id="signalSensLabel">Sensitivitas sinyal</small><button type="button" data-sens="low">Jarang</button><button type="button" data-sens="normal" class="active">Normal</button><button type="button" data-sens="high">Sering</button></div></div><div class="signal-actions"><span class="pip-note" id="noAutoOrder">NO AUTO-ORDER</span><button id="copySignalBtn" class="mini-secondary copy-btn" type="button">Salin rencana</button><span id="copySignalStatus" class="copy-status" role="status" aria-live="polite"></span></div></div>
+          <div class="signal-sens" id="signalSensBar"><small id="signalSensLabel">Sensitivitas sinyal</small><button type="button" data-sens="low">Jarang</button><button type="button" data-sens="normal" class="active">Normal</button><button type="button" data-sens="high">Sering</button><button type="button" id="signalRefreshBtn" class="mini-secondary" title="Bersihkan jeda &amp; kunci level di perangkat ini, lalu periksa ulang">Muat ulang sinyal</button></div></div><div class="signal-actions"><span class="pip-note" id="noAutoOrder">NO AUTO-ORDER</span><button id="copySignalBtn" class="mini-secondary copy-btn" type="button">Salin rencana</button><span id="copySignalStatus" class="copy-status" role="status" aria-live="polite"></span></div></div>
           <div id="levels" class="hidden">
             <div class="levels">
               <div class="level sl"><div class="level-label" id="entryLabel">ENTRY REF.</div><div id="entryValue" class="level-value">—</div><div class="level-hint" id="entryHint">harga mid</div></div>
@@ -2777,7 +2777,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v191</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v192</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3411,6 +3411,22 @@ let zoneSignalState = null;
         }finally{if(btn){btn.disabled=false;btn.textContent=tr('Kirim ke admin untuk disetujui','Send to admin for approval');}}
       });
       document.querySelectorAll('#signalSensBar [data-sens]').forEach(b=>b.addEventListener('click',()=>setSensLevel(b.dataset.sens)));
+      // v192 — tombol ini untuk kasus "di HP saya kosong terus padahal perangkat lain ada sinyal".
+      // Yang dibersihkan hanya KUNCI di perangkat: jeda SL, kunci level yang sedang tampil, dan
+      // status "diadopsi" dari catatan lama. Riwayat & statistik TIDAK dihapus.
+      const sigRefresh=$('signalRefreshBtn');
+      if(sigRefresh)sigRefresh.addEventListener('click',async()=>{
+        sigRefresh.disabled=true;const old=sigRefresh.textContent;
+        sigRefresh.textContent=tr('Memeriksa…','Checking…');
+        try{
+          localStorage.removeItem(COOL_KEY);lastSignalSlAt=0;
+          planLock={key:null,at:0};zoneSignalState=null;zoneSignal=null;lastSignalEventState=null;
+          await refreshAll();evaluateSignal();
+          const el=$('copySignalStatus');
+          if(el){el.textContent=zoneSignal?tr('Sinyal ditemukan — lihat kartu di atas','Signal found — see the card above'):tr('Dijeda ulang: '+(String((zoneSignalDiag&&zoneSignalDiag.blocker)||'').slice(0,80)),'Now waiting: '+String((zoneSignalDiag&&zoneSignalDiag.blocker)||'').slice(0,80));}
+        }catch(err){reportFault('muat-ulang-sinyal',err);}
+        sigRefresh.disabled=false;sigRefresh.textContent=old;
+      });
       document.querySelectorAll('#advSeg [data-adv]').forEach(b=>b.addEventListener('click',()=>{advTab=b.dataset.adv;renderAdvCard();}));
       syncSensBar();
       $('logoutBtn').addEventListener('click',async()=>{stopLive();lastSignalEventState=null;authorizedUserId=null;authorizedJustMarketsId=null;memberProfile=null;window.dispatchEvent(new Event('member-auth-left'));showOnly('loginGate');gateMessage('');if(client)await client.auth.signOut({scope:'local'});session=null;});
