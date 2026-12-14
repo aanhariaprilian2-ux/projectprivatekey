@@ -380,6 +380,9 @@
     signalToastTimer = setTimeout(() => toast.classList.add('hidden'), 6500);
     if (isActive && signalAlertSound) playSignalTone(row.status);
   }
+  function notifAllowed() {
+    try { return localStorage.getItem('ppk.signalnotif.v1') === '1'; } catch (err) { return false; }
+  }
   function handleSignalTransition(event) {
     const userId = app()?.session?.user?.id, detail = event?.detail || {};
     if (!userId || !['BUY','SELL','WAIT'].includes(detail.status)) return;
@@ -392,8 +395,10 @@
       const levels = detail.levels || {};
       const row = { status, previous, at: detail.at || new Date().toISOString(), reason: String(detail.reason || '').slice(0, 240), entry: Number.isFinite(Number(levels.entry)) ? Number(levels.entry) : null, sl: Number.isFinite(Number(levels.sl)) ? Number(levels.sl) : null };
       signalHistoryRows.unshift(row); signalHistoryRows = signalHistoryRows.slice(0, 50);
-      showSignalToast(row, isActive);
-      systemNotify(row, isActive);
+      // v184 — HORMATI SAKELAR "Notif sinyal": dulu jalur ini selalu memunculkan toast
+      // dan notifikasi browser, jadi anggota yang memilih "Mati" tetap dibanjiri notifikasi
+      // setiap kali sinyal sungguhan terbit. Sekarang sakelar yang sama dipakai di sini.
+      if (notifAllowed()) { showSignalToast(row, isActive); systemNotify(row, isActive); }
     }
     signalHistoryCurrentState = status; saveSignalHistory(); renderSignalHistory();
   }
