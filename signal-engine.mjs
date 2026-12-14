@@ -30,7 +30,7 @@ export const SYMBOLS = {
 // v193 — diselaraskan dengan app (mode Normal v191): jangkauan zona 0,8 → 2,0× ATR M5.
 // Alasan: replay 14 Des menunjukkan blokir teratas "harga 100–230 pip dari zona",
 // jadi mesin server yang lebih sempit membuat notifikasi hampir tidak pernah keluar.
-export const MODE = { minGrade: 2, nearMult: 2.0, reject: 3, maxVisits: 8, minRisk: 12, maxRisk: 90, riskAtrMult: 1, obAtrMult: 1.2 };
+export const MODE = { minGrade: 2, nearMult: 2.4, reject: 3, maxVisits: 8, minRisk: 12, maxRisk: 90, riskAtrMult: 1, obAtrMult: 1.2 };
 
 export const LIMITS = {
   zoneMaxPips: 30, zoneMinPips: 4, zonePipBuffer: 1, zoneMaxZones: 6, zonePerType: 3,
@@ -326,7 +326,9 @@ export function computeSignal({ symbol, series, mid, dayLosses = 0, daySl = 0, n
     // v103 — status SIAP: harga belum masuk zona tapi sudah dekat tepinya (≤ armBand).
     // Entry tetap di tepi zona; kartu ditandai "SIAP", tidak dihitung sinyal berjalan,
     // dan baru menjadi AKTIF saat harga benar-benar menyentuh zona.
-    const armBand = Math.max(8 * pip, atrM5 * 0.9);
+    // v193b: diselaraskan dengan app mode Normal (armAtr 2,8) — dulu 0,9× ATR M5
+    // membuat "SIAP" hampir tidak pernah muncul padahal app sudah menganggap dekat.
+    const armBand = Math.max(8 * pip, atrM5 * 2.8);
     const inside = px >= z.bottom - zoneTol && px <= z.top + zoneTol;
     const farPx = px > z.top ? px - z.top : px < z.bottom ? z.bottom - px : 0;
     const armed = !inside && farPx <= armBand;
