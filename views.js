@@ -18,15 +18,27 @@
   const symbolOf = (r) => (r && SYMBOL_PIP[r.sym] ? r.sym : 'XAUUSD');
   const pipOf = (r) => SYMBOL_PIP[symbolOf(r)];
   // v193: label risiko zona — tiga tingkat, otomatis di setiap setup.
-  // Lebar zona menentukan: ≤16 pips LOW, ≤30 pips MID, di atas 30 pips HIGH.
-  const gradeOf = (z, pip) => {
-    if (!z) return '';
-    if (z.grade === 'LOW RISK' || z.grade === 'MID RISK' || z.grade === 'HIGH RISK') return z.grade;
-    const top = Number(z.top), bottom = Number(z.bottom);
-    const p = pip || PIP;
-    if (!isFinite(top) || !isFinite(bottom) || !p) return '';
-    const w = Math.abs(top - bottom) / p;
-    return w <= 16 ? 'LOW RISK' : w <= 30 ? 'MID RISK' : 'HIGH RISK';
+  // Aturan sama dengan kartu detail & chart: lebar zona ≤16 pips LOW, ≤30 MID, di atas 30 HIGH.
+  // Setup tanpa zona (mis. "Sinyal pasar") memakai jarak entry→SL sebagai lebarnya.
+  const gradeOf = (s) => {
+    if (!s) return '';
+    if (s.grade === 'LOW RISK' || s.grade === 'MID RISK' || s.grade === 'HIGH RISK') return s.grade;
+    const pip = SYMBOL_PIP[s.symbol] || SYMBOL_PIP[s.sym] || PIP;
+    const z = s.zone || {};
+    let top = Number(z.top), bottom = Number(z.bottom);
+    if (!isFinite(top) || !isFinite(bottom) || top === bottom) { top = Number(s.entry); bottom = Number(s.sl); }
+    if (!isFinite(top) || !isFinite(bottom) || !pip) return '';
+    const pips = Math.abs(top - bottom) / pip;
+    if (!(pips > 0)) return '';
+    return pips <= 16 ? 'LOW RISK' : pips <= 30 ? 'MID RISK' : 'HIGH RISK';
+  };
+  const gradePips = (s) => {
+    if (!s) return 0;
+    const pip = SYMBOL_PIP[s.symbol] || SYMBOL_PIP[s.sym] || PIP;
+    const z = s.zone || {};
+    let top = Number(z.top), bottom = Number(z.bottom);
+    if (!isFinite(top) || !isFinite(bottom) || top === bottom) { top = Number(s.entry); bottom = Number(s.sl); }
+    return Math.round(Math.abs(top - bottom) / pip) || 0;
   };
   const gradeClass = (g) => (g === 'LOW RISK' ? 'low' : g === 'MID RISK' ? 'mid' : 'high');
   const scaleOf = (r) => SYMBOL_SCALE[symbolOf(r)] || 1;
@@ -679,8 +691,8 @@
             <span class="tag-dir ${zoneSignal.dir === 'BUY' ? 'buy' : 'sell'}">${zoneSignal.dir}</span>
             <span class="mini-signal-meta">${({ ob: T('Zona OB', 'OB zone'), snr: 'SNR', sweep: T('Sweep likuiditas', 'Liquidity sweep'), trend: T('Sinyal pasar', 'Market signal') }[zoneSignal.mode] || T('Zona SND', 'SND zone'))} · SL ${px(zoneSignal.sl)} · ${zoneSignal.server ? T('SERVER', 'SERVER') : T('LOKAL', 'LOCAL')}</span>
           </div>
-          ${(() => { const g = gradeOf(zoneSignal.zone, SYMBOL_PIP[zoneSignal.symbol] || SYMBOL_PIP[zoneSignal.sym] || PIP);
-            return g ? `<div class="risk-chip ${gradeClass(g)}">${T('ZONA', 'ZONE')} ${g}</div>` : ''; })()}
+          ${(() => { const g = gradeOf(zoneSignal);
+            return g ? `<div class="risk-chip ${gradeClass(g)}">${T('ZONA', 'ZONE')} ${g} · ${gradePips(zoneSignal)} pips</div>` : ''; })()}
           <div class="mini-signal-body">
             <div><small>ENTRY</small><b>${px(zoneSignal.entry)}</b></div>
             <div><small>TP1</small><b class="ok">${px(zoneSignal.tps?.[0])}</b></div>
