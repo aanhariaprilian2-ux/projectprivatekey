@@ -75,6 +75,7 @@
     .risk-chip.low{background:rgba(22,163,74,.12);color:#15803d;border-color:rgba(22,163,74,.35)}
     .risk-chip.mid{background:rgba(217,119,6,.14);color:#b45309;border-color:rgba(217,119,6,.38)}
     .risk-chip.high{background:rgba(220,38,38,.13);color:#b91c1c;border-color:rgba(220,38,38,.38)}
+    .push-status{display:block;margin-top:4px;font:600 10px/1.5 var(--mono);color:#5b7391}
     .signal-hold{margin-top:8px;font:750 8.5px/1.5 var(--mono);color:#4A5260;letter-spacing:.02em}
     .signal-hold:empty{display:none}
     .signal-hold b{color:#0A0B0D;font-weight:850}
@@ -2195,6 +2196,9 @@ body.landing-open{overflow:hidden}
       <button id="compactBtn" class="small-btn" type="button">Ringkas</button>
       <button id="signalAlertsBtn" class="small-btn" type="button" aria-pressed="false">Bunyi: Mati</button>
       <button id="signalNotifBtn" class="small-btn" type="button" aria-pressed="false">Notif sinyal: Mati</button>
+      <!-- v193: notifikasi push — masuk walau app ditutup. Tombol uji untuk memastikan. -->
+      <button id="pushTestBtn" class="small-btn" type="button">Uji notifikasi</button>
+      <span id="pushStatus" class="push-status" role="status" aria-live="polite"></span>
       <button id="installBtn" class="small-btn" type="button" aria-label="Tambahkan ProjectPrivateKey ke layar utama">Pasang app</button>
     </nav>
 
@@ -6251,10 +6255,80 @@ let zoneSignalState = null;
       const n=Number(v);if(!isFinite(n))return '—';
       return n>=1000?n.toFixed(2):n>=100?n.toFixed(2):n.toFixed(4).replace(/0+$/,'').replace(/\.$/,'');
     }
+    /* ===== v193: NOTIFIKASI PUSH =====
+       Memakai Web Push + service worker. Setelah member menyalakan "Notif sinyal",
+       perangkatnya terdaftar di server (ppk_push_subs). Server memeriksa sinyal tiap
+       5 menit dan mengirim notifikasi walau aplikasi sedang TIDAK dibuka.
+       Jujur: HP yang benar-benar MATI baru bisa menerima saat hidup lagi. */
+    const PUSH_FN='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-push';
+    const PUSH_SUB_KEY='ppk.pushsub.v1';
+    function b64ToU8(base64){
+      const raw=atob((base64||'').replace(/-/g,'+').replace(/_/g,'/'));
+      const out=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
+      return out;
+    }
+    async function pushToken(){
+      try{const {data}=await client.auth.getSession();return (data&&data.session&&data.session.access_token)||'';}catch(err){return '';}
+    }
+    async function pushSiap(){
+      if(!('serviceWorker' in navigator))return {ok:false,why:tr('Perangkat ini tidak mendukung service worker.','This device has no service worker support.')};
+      if(!('PushManager' in window))return {ok:false,why:tr('Perangkat ini tidak mendukung notifikasi push.','This device does not support push notifications.')};
+      if(typeof Notification==='undefined')return {ok:false,why:tr('Notifikasi tidak tersedia di peramban ini.','Notifications are unavailable in this browser.')};
+      return {ok:true};
+    }
+    async function pushSubscribe(){
+      const siap=await pushSiap();if(!siap.ok)return siap;
+      if(Notification.permission!=='granted'){
+        const perm=await Notification.requestPermission();
+        if(perm!=='granted')return {ok:false,why:tr('Izin notifikasi ditolak. Buka pengaturan peramban untuk mengizinkan.','Notification permission denied. Allow it in the browser settings.')};
+      }
+      try{
+        const reg=await navigator.serviceWorker.ready;
+        const vk=await (await fetch(PUSH_FN+'?action=vapid',{cache:'no-store'})).json();
+        if(!vk||!vk.publicKey)return {ok:false,why:tr('Kunci notifikasi server tidak tersedia.','Server push key unavailable.')};
+        let sub=await reg.pushManager.getSubscription();
+        if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(vk.publicKey)});
+        const tok=await pushToken();
+        const res=await fetch(PUSH_FN+'?action=subscribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({subscription:sub.toJSON(),ua:navigator.userAgent})});
+        const j=await res.json().catch(()=>({}));
+        if(!res.ok||!j.ok)return {ok:false,why:tr('Server menolak langganan: ','Server rejected the subscription: ')+String(j.error||res.status)};
+        try{localStorage.setItem(PUSH_SUB_KEY,sub.endpoint);}catch(err){}
+        return {ok:true};
+      }catch(err){return {ok:false,why:String(err&&err.message||err)};}
+    }
+    async function pushUnsubscribe(){
+      try{
+        const reg=await navigator.serviceWorker.ready;
+        const sub=await reg.pushManager.getSubscription();
+        if(!sub){try{localStorage.removeItem(PUSH_SUB_KEY);}catch(err){}return {ok:true};}
+        const tok=await pushToken();
+        await fetch(PUSH_FN+'?action=unsubscribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});
+        await sub.unsubscribe().catch(()=>{});
+        try{localStorage.removeItem(PUSH_SUB_KEY);}catch(err){}
+        return {ok:true};
+      }catch(err){return {ok:false,why:String(err&&err.message||err)};}
+    }
+    async function pushTest(){
+      const el=$('pushStatus');
+      try{
+        const tok=await pushToken();
+        const j=await (await fetch(PUSH_FN+'?action=test',{method:'POST',headers:{Authorization:'Bearer '+tok}})).json();
+        if(el)el.textContent=j&&j.ok?(tr('Notifikasi uji dikirim ke ','Test notification sent to ')+(j.sent||0)+tr(' perangkat.',' device(s).')):tr('Gagal: ','Failed: ')+String((j&&j.error)||'');
+      }catch(err){if(el)el.textContent=tr('Gagal: ','Failed: ')+String(err&&err.message||err);}
+    }
+    $('pushTestBtn')&&$('pushTestBtn').addEventListener('click',pushTest);
     $('signalNotifBtn')&&$('signalNotifBtn').addEventListener('click',async()=>{
       const next=!notifOn();
       try{localStorage.setItem(NOTIF_KEY,next?'1':'0');}catch(e){}
       paintNotifBtn();
+      const st=$('pushStatus');
+      if(next){
+        if(st)st.textContent=tr('Mendaftarkan perangkat…','Registering this device…');
+        pushSubscribe().then(r=>{if(st)st.textContent=r.ok?tr('Perangkat ini terdaftar — notifikasi masuk walau app ditutup.','This device is registered — notifications arrive even when the app is closed.'):tr('Belum aktif: ','Not active: ')+r.why;});
+      }else{
+        pushUnsubscribe().then(()=>{if(st)st.textContent=tr('Perangkat ini dilepas dari notifikasi.','This device was removed from notifications.');});
+      }
       if(next){
         let granted=false;
         try{
