@@ -409,7 +409,11 @@ export function computeSignal({ symbol, series, mid, dayLosses = 0, daySl = 0, n
       // selama harga masih dekat level (maxChase di bawah).
       const brokeNow = m5closed.slice(-3).some((bb) => (buy ? bb.close > lvl : bb.close < lvl));
       const dist = Math.abs(px - lvl);
-      const maxChase = Math.max(atrM5 * 1.5, 12 * pip);
+      // v193c: 1,5× ATR / 12 pip terlalu ketat untuk NOTIFIKASI — harga sering sudah
+      // bergerak 15–20 pip dari level sebelum pemindaian 5 menit berikutnya, sehingga
+      // pengumuman tidak pernah terkirim. Uji replay 3 instrumen/11,7 jam:
+      // 45 → 60 sinyal per hari, tanpa mengubah batas SL, R:R, atau syarat arah.
+      const maxChase = Math.max(atrM5 * 2.5, 16 * pip);
       if (brokeNow && dist <= maxChase) {
         const buffer = Math.max(atrM5 * 0.5, 6 * pip);
         const swing = buy ? Math.min(lvl, last.low) : Math.max(lvl, last.high);
