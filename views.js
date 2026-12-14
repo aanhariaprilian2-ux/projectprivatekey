@@ -17,6 +17,18 @@
   const currentSymbol = () => (window.memberApp && window.memberApp.symbol) || 'XAUUSD';
   const symbolOf = (r) => (r && SYMBOL_PIP[r.sym] ? r.sym : 'XAUUSD');
   const pipOf = (r) => SYMBOL_PIP[symbolOf(r)];
+  // v193: label risiko zona — tiga tingkat, otomatis di setiap setup.
+  // Lebar zona menentukan: ≤16 pips LOW, ≤30 pips MID, di atas 30 pips HIGH.
+  const gradeOf = (z, pip) => {
+    if (!z) return '';
+    if (z.grade === 'LOW RISK' || z.grade === 'MID RISK' || z.grade === 'HIGH RISK') return z.grade;
+    const top = Number(z.top), bottom = Number(z.bottom);
+    const p = pip || PIP;
+    if (!isFinite(top) || !isFinite(bottom) || !p) return '';
+    const w = Math.abs(top - bottom) / p;
+    return w <= 16 ? 'LOW RISK' : w <= 30 ? 'MID RISK' : 'HIGH RISK';
+  };
+  const gradeClass = (g) => (g === 'LOW RISK' ? 'low' : g === 'MID RISK' ? 'mid' : 'high');
   const scaleOf = (r) => SYMBOL_SCALE[symbolOf(r)] || 1;
   const symbolLabel = (sym) => SYMBOL_LABEL[sym] || sym || 'XAU';
   // v82: konstanta 50/50-250 dulu dipakai sebagai hasil akhir, sehingga sinyal dengan
@@ -667,6 +679,8 @@
             <span class="tag-dir ${zoneSignal.dir === 'BUY' ? 'buy' : 'sell'}">${zoneSignal.dir}</span>
             <span class="mini-signal-meta">${({ ob: T('Zona OB', 'OB zone'), snr: 'SNR', sweep: T('Sweep likuiditas', 'Liquidity sweep'), trend: T('Sinyal pasar', 'Market signal') }[zoneSignal.mode] || T('Zona SND', 'SND zone'))} · SL ${px(zoneSignal.sl)} · ${zoneSignal.server ? T('SERVER', 'SERVER') : T('LOKAL', 'LOCAL')}</span>
           </div>
+          ${(() => { const g = gradeOf(zoneSignal.zone, SYMBOL_PIP[zoneSignal.symbol] || SYMBOL_PIP[zoneSignal.sym] || PIP);
+            return g ? `<div class="risk-chip ${gradeClass(g)}">${T('ZONA', 'ZONE')} ${g}</div>` : ''; })()}
           <div class="mini-signal-body">
             <div><small>ENTRY</small><b>${px(zoneSignal.entry)}</b></div>
             <div><small>TP1</small><b class="ok">${px(zoneSignal.tps?.[0])}</b></div>
