@@ -6272,31 +6272,31 @@ let zoneSignalState = null;
       try{const {data}=await client.auth.getSession();return (data&&data.session&&data.session.access_token)||'';}catch(err){return '';}
     }
     async function pushSiap(){
-      if(!('serviceWorker' in navigator))return {ok:false,why:tr('Perangkat ini tidak mendukung service worker.','This device has no service worker support.')};
-      if(!('PushManager' in window))return {ok:false,why:tr('Perangkat ini tidak mendukung notifikasi push.','This device does not support push notifications.')};
-      if(typeof Notification==='undefined')return {ok:false,why:tr('Notifikasi tidak tersedia di peramban ini.','Notifications are unavailable in this browser.')};
+      if(!('serviceWorker' in navigator))return {ok:false,why:(isEN()?'This device has no service worker support.':'Perangkat ini tidak mendukung service worker.')};
+      if(!('PushManager' in window))return {ok:false,why:(isEN()?'This device does not support push notifications.':'Perangkat ini tidak mendukung notifikasi push.')};
+      if(typeof Notification==='undefined')return {ok:false,why:(isEN()?'Notifications are unavailable in this browser.':'Notifikasi tidak tersedia di peramban ini.')};
       return {ok:true};
     }
     async function pushSubscribe(){
       const siap=await pushSiap();if(!siap.ok)return siap;
       if(Notification.permission!=='granted'){
         const perm=await Notification.requestPermission();
-        if(perm!=='granted')return {ok:false,why:tr('Izin notifikasi ditolak. Buka pengaturan peramban untuk mengizinkan.','Notification permission denied. Allow it in the browser settings.')};
+        if(perm!=='granted')return {ok:false,why:(isEN()?'Notification permission denied. Allow it in the browser settings.':'Izin notifikasi ditolak. Buka pengaturan peramban untuk mengizinkan.')};
       }
       try{
         // jangan menggantung tanpa batas kalau peramban lambat / tidak mendukung push
         const reg=await Promise.race([
           navigator.serviceWorker.ready,
-          new Promise((_,rej)=>setTimeout(()=>rej(new Error(tr('service worker tidak siap','service worker not ready'))),12000)),
+          new Promise((_,rej)=>setTimeout(()=>rej(new Error((isEN()?'service worker not ready':'service worker tidak siap'))),12000)),
         ]);
         const vk=await (await fetch(PUSH_FN+'?action=vapid',{cache:'no-store'})).json();
-        if(!vk||!vk.publicKey)return {ok:false,why:tr('Kunci notifikasi server tidak tersedia.','Server push key unavailable.')};
+        if(!vk||!vk.publicKey)return {ok:false,why:(isEN()?'Server push key unavailable.':'Kunci notifikasi server tidak tersedia.')};
         let sub=await reg.pushManager.getSubscription();
         if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(vk.publicKey)});
         const tok=await pushToken();
         const res=await fetch(PUSH_FN+'?action=subscribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({subscription:sub.toJSON(),ua:navigator.userAgent})});
         const j=await res.json().catch(()=>({}));
-        if(!res.ok||!j.ok)return {ok:false,why:tr('Server menolak langganan: ','Server rejected the subscription: ')+String(j.error||res.status)};
+        if(!res.ok||!j.ok)return {ok:false,why:(isEN()?'Server rejected the subscription: ':'Server menolak langganan: ')+String(j.error||res.status)};
         try{localStorage.setItem(PUSH_SUB_KEY,sub.endpoint);}catch(err){}
         return {ok:true};
       }catch(err){return {ok:false,why:String(err&&err.message||err)};}
@@ -6318,8 +6318,8 @@ let zoneSignalState = null;
       try{
         const tok=await pushToken();
         const j=await (await fetch(PUSH_FN+'?action=test',{method:'POST',headers:{Authorization:'Bearer '+tok}})).json();
-        if(el)el.textContent=j&&j.ok?(tr('Notifikasi uji dikirim ke ','Test notification sent to ')+(j.sent||0)+tr(' perangkat.',' device(s).')):tr('Gagal: ','Failed: ')+String((j&&j.error)||'');
-      }catch(err){if(el)el.textContent=tr('Gagal: ','Failed: ')+String(err&&err.message||err);}
+        if(el)el.textContent=j&&j.ok?((isEN()?'Test notification sent to ':'Notifikasi uji dikirim ke ')+(j.sent||0)+(isEN()?' device(s).':' perangkat.')):(isEN()?'Failed: ':'Gagal: ')+String((j&&j.error)||'');
+      }catch(err){if(el)el.textContent=(isEN()?'Failed: ':'Gagal: ')+String(err&&err.message||err);}
     }
     $('pushTestBtn')&&$('pushTestBtn').addEventListener('click',pushTest);
     $('signalNotifBtn')&&$('signalNotifBtn').addEventListener('click',async()=>{
@@ -6328,10 +6328,10 @@ let zoneSignalState = null;
       paintNotifBtn();
       const st=$('pushStatus');
       if(next){
-        if(st)st.textContent=tr('Mendaftarkan perangkat…','Registering this device…');
-        pushSubscribe().then(r=>{if(st)st.textContent=r.ok?tr('Perangkat ini terdaftar — notifikasi masuk walau app ditutup.','This device is registered — notifications arrive even when the app is closed.'):tr('Belum aktif: ','Not active: ')+r.why;});
+        if(st)st.textContent=isEN()?'Registering this device…':'Mendaftarkan perangkat…';
+        pushSubscribe().then(r=>{if(st)st.textContent=r.ok?(isEN()?'This device is registered — notifications arrive even when the app is closed.':'Perangkat ini terdaftar — notifikasi masuk walau app ditutup.'):(isEN()?'Not active: ':'Belum aktif: ')+r.why;});
       }else{
-        pushUnsubscribe().then(()=>{if(st)st.textContent=tr('Perangkat ini dilepas dari notifikasi.','This device was removed from notifications.');});
+        pushUnsubscribe().then(()=>{if(st)st.textContent=isEN()?'This device was removed from notifications.':'Perangkat ini dilepas dari notifikasi.';});
       }
       if(next){
         let granted=false;
