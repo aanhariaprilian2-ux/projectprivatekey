@@ -808,9 +808,16 @@
   function registerWorker() {
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       let swReloaded = false;
+      // v194 — KENAPA LOGIN SERING "LAMA / GAGAL" SAAT SERVICE WORKER AKTIF:
+      // pada kunjungan pertama, service worker baru mengambil kendali (clients.claim),
+      // lalu controllerchange memicu location.reload() TEPAT saat permintaan login
+      // berjalan — Supabase membalas ERR_ABORTED dan anggota kembali ke layar masuk.
+      // Sekarang: kalau halaman ini belum punya pengendali sebelumnya, JANGAN reload.
+      const hadController = !!navigator.serviceWorker.controller;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
         if (swReloaded) return;
         swReloaded = true;
+        if (!hadController) return;
         location.reload();
       });
       navigator.serviceWorker.register('./sw.js').then((reg) => { try { reg.update(); } catch (err) {} }).catch(err => console.warn('Offline shell registration failed', err));
