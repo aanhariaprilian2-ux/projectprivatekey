@@ -2178,7 +2178,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v182</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v183</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2756,7 +2756,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v182</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v183</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -3551,10 +3551,19 @@ let zoneSignalState = null;
     }
     function renderQuote(){
       if(!quote)return;
-      $('mainPrice').textContent=fmt(quote.mid);$('bidPrice').textContent=fmt(quote.bid);$('askPrice').textContent=fmt(quote.ask);
-      const change=Number(quote.dayDiffPercent);$('dayChange').textContent=Number.isFinite(change)?`${change>=0?'+':''}${change.toFixed(2)}%`:'—';
-      $('dayChange').style.color=Number.isFinite(change)&&change>=0?'var(--green)':Number.isFinite(change)?'var(--red)':'#1e88e5';
-      const age=quoteAgeNow();$('quoteTime').textContent=`${fmtTime(quote.timestamp)} · ${Number.isFinite(age)?Math.max(0,Math.round(age))+'s':''}`;
+      // v183 — KENAPA DULU TIDAK ADA SINYAL SEHARIAN:
+      // kartu kutipan lama (mainPrice/bidPrice/askPrice/dayChange/quoteTime) sudah
+      // dihapus saat reskin, tetapi baris ini masih menulis ke sana tanpa cek. Hasilnya
+      // "Cannot set properties of null" dilempar SETIAP kali harga diperbarui, lalu
+      // ditangkap refreshAll sebagai "feed tidak menjawab" -> FEED TERTUNDA +
+      // candlesAvailable=false + SINYAL BARU DITAHAN. Sekarang tulis hanya kalau
+      // elemennya ada; tidak ada lagi galat UI yang bisa mematikan sinyal.
+      const q_(id)=>document.getElementById(id);
+      const qTxt=(id,val)=>{const el=q_(id);if(el)el.textContent=val;};
+      qTxt('mainPrice',fmt(quote.mid));qTxt('bidPrice',fmt(quote.bid));qTxt('askPrice',fmt(quote.ask));
+      const change=Number(quote.dayDiffPercent);qTxt('dayChange',Number.isFinite(change)?`${change>=0?'+':''}${change.toFixed(2)}%`:'—');
+      const chEl=q_('dayChange');if(chEl)chEl.style.color=Number.isFinite(change)&&change>=0?'var(--green)':Number.isFinite(change)?'var(--red)':'#1e88e5';
+      const age=quoteAgeNow();qTxt('quoteTime',`${fmtTime(quote.timestamp)} · ${Number.isFinite(age)?Math.max(0,Math.round(age))+'s':''}`);
       const fresh=feedIsFresh();const feedReason=fresh?tr('Quote ScoreCM via BiQuote ≤60 detik, market terbuka, dan OHLC berhasil diperbarui dalam 120 detik.','ScoreCM via BiQuote quote is ≤60 seconds old, the market is open, and OHLC refreshed within 120 seconds.'):quoteFetchFailed?tr('Feed eksternal tidak menjawab — dipakai harga terakhir '+Math.max(0,Math.round(age))+' detik lalu, sinyal baru ditahan sampai feed pulih.','The external feed did not answer — showing the last price from '+Math.max(0,Math.round(age))+'s ago; new signals are held until the feed recovers.'):quote.marketState==='closed'?tr('Market eksternal tutup; sinyal nonaktif.','The external market is closed; signals are disabled.'):quote.stale?tr('Feed menandai harga ini sebagai basi.','The feed marked this quote as stale.'):!candlesAvailable?tr('Data candle OHLC belum tersedia untuk seluruh timeframe analisis.','OHLC candle data is not available for all analysis timeframes.'):Date.now()-candlesFetchedAt>120000?tr('Pembaruan candle OHLC lebih lama dari 120 detik.','The last OHLC candle refresh is older than 120 seconds.'):age>60?tr('Umur quote melebihi 60 detik.','Quote age exceeds 60 seconds.'):tr('Status market eksternal tidak valid.','The external market status is invalid.');
       // v93: kalau perangkat benar-benar offline, tulis apa adanya — jangan bikin anggota mengira feed broker yang rusak
       const off=(typeof navigator!=='undefined'&&navigator.onLine===false);
@@ -5429,6 +5438,13 @@ let zoneSignalState = null;
     let feedRetry={n:0,timer:null,lastAt:0},feedDown=false;
     function feedSoftFail(err,kind){
       const errMsg=String((err&&err.message)||err).slice(0,80);
+      // v183 — galat PEMROGRAMAN (TypeError: elemen null, bukan fungsi, dll) bukan
+      // tanda feed mati. Dulu satu galat UI kecil membuat seluruh sinyal ditahan
+      // seharian. Sekarang galat seperti ini hanya dicatat di log galat aplikasi.
+      if(/Cannot (set|read) propert|is not a function|undefined is not|of null|of undefined/i.test(errMsg)){
+        try{reportFault('ui:'+String(kind||'render'),err);}catch(e2){}
+        return;
+      }
       noteFeedFail(kind||'feed',err);
       feedRetry.lastAt=Date.now();
       quoteFetchFailed=true;
