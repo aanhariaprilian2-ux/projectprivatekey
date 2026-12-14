@@ -27,7 +27,10 @@ export const SYMBOLS = {
 // Artinya SL yang berdiri DI DALAM noise satu candle M5 adalah penyebab utama loss,
 // bukan zonanya. Karena itu tebal minimum SL sekarang 1,0× ATR M5 (bukan 0,4×).
 // riskAtrMult / obAtrMult diukur dalam ATR M5, bukan pip.
-export const MODE = { minGrade: 2, nearMult: 0.8, reject: 3, maxVisits: 8, minRisk: 12, maxRisk: 90, riskAtrMult: 1, obAtrMult: 1.2 };
+// v193 — diselaraskan dengan app (mode Normal v191): jangkauan zona 0,8 → 2,0× ATR M5.
+// Alasan: replay 14 Des menunjukkan blokir teratas "harga 100–230 pip dari zona",
+// jadi mesin server yang lebih sempit membuat notifikasi hampir tidak pernah keluar.
+export const MODE = { minGrade: 2, nearMult: 2.0, reject: 3, maxVisits: 8, minRisk: 12, maxRisk: 90, riskAtrMult: 1, obAtrMult: 1.2 };
 
 export const LIMITS = {
   zoneMaxPips: 30, zoneMinPips: 4, zonePipBuffer: 1, zoneMaxZones: 6, zonePerType: 3,
