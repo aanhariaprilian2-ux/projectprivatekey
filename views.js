@@ -17,28 +17,24 @@
   const currentSymbol = () => (window.memberApp && window.memberApp.symbol) || 'XAUUSD';
   const symbolOf = (r) => (r && SYMBOL_PIP[r.sym] ? r.sym : 'XAUUSD');
   const pipOf = (r) => SYMBOL_PIP[symbolOf(r)];
-  // v193: label risiko zona — tiga tingkat, otomatis di setiap setup.
-  // Aturan sama dengan kartu detail & chart: lebar zona ≤16 pips LOW, ≤30 MID, di atas 30 HIGH.
-  // Setup tanpa zona (mis. "Sinyal pasar") memakai jarak entry→SL sebagai lebarnya.
+  // v196: label risiko zona — satu aturan di semua tempat (jarak SL, bukan lebar zona):
+  // ≤40 pips LOW · ≤80 pips MID · di atas 80 pips HIGH.
+  const SL_TIER = { low: 40, mid: 80 };
   const gradeOf = (s) => {
     if (!s) return '';
-    if (s.grade === 'LOW RISK' || s.grade === 'MID RISK' || s.grade === 'HIGH RISK') return s.grade;
     const pip = SYMBOL_PIP[s.symbol] || SYMBOL_PIP[s.sym] || PIP;
-    const z = s.zone || {};
-    let top = Number(z.top), bottom = Number(z.bottom);
-    if (!isFinite(top) || !isFinite(bottom) || top === bottom) { top = Number(s.entry); bottom = Number(s.sl); }
-    if (!isFinite(top) || !isFinite(bottom) || !pip) return '';
-    const pips = Math.abs(top - bottom) / pip;
+    const entry = Number(s.entry), sl = Number(s.sl);
+    if (!isFinite(entry) || !isFinite(sl) || !pip || entry === sl) return '';
+    const pips = Math.abs(entry - sl) / pip;
     if (!(pips > 0)) return '';
-    return pips <= 16 ? 'LOW RISK' : pips <= 30 ? 'MID RISK' : 'HIGH RISK';
+    return pips > SL_TIER.mid ? 'HIGH RISK' : pips > SL_TIER.low ? 'MID RISK' : 'LOW RISK';
   };
   const gradePips = (s) => {
     if (!s) return 0;
     const pip = SYMBOL_PIP[s.symbol] || SYMBOL_PIP[s.sym] || PIP;
-    const z = s.zone || {};
-    let top = Number(z.top), bottom = Number(z.bottom);
-    if (!isFinite(top) || !isFinite(bottom) || top === bottom) { top = Number(s.entry); bottom = Number(s.sl); }
-    return Math.round(Math.abs(top - bottom) / pip) || 0;
+    const entry = Number(s.entry), sl = Number(s.sl);
+    if (!isFinite(entry) || !isFinite(sl) || !pip) return 0;
+    return Math.round(Math.abs(entry - sl) / pip) || 0;
   };
   const gradeClass = (g) => (g === 'LOW RISK' ? 'low' : g === 'MID RISK' ? 'mid' : 'high');
   const scaleOf = (r) => SYMBOL_SCALE[symbolOf(r)] || 1;
@@ -806,7 +802,10 @@
     const slPips = Math.abs((num(r.entry) || 0) - (num(r.sl) || 0)) / pipOf(r);
     const tp1Pips = Math.abs((num((r.tps || [])[0]) || 0) - (num(r.entry) || 0)) / pipOf(r);
     const rr = slPips > 0 ? (tp1Pips / slPips) : 1;
-    const riskLabel = slPips >= 80 ? T('Risiko tinggi', 'High risk') : slPips >= 40 ? T('Risiko menengah', 'Medium risk') : T('Risiko rendah', 'Low risk');
+    // v196 — SATU aturan label risiko untuk semua tempat: jarak SL ke entry.
+    // ≤40 pips LOW RISK · ≤80 pips MID RISK · di atas 80 pips HIGH RISK.
+    const riskLabel = slPips > 80 ? T('ZONA HIGH RISK', 'HIGH RISK ZONE') : slPips > 40 ? T('ZONA MID RISK', 'MID RISK ZONE') : T('ZONA LOW RISK', 'LOW RISK ZONE');
+    const riskClass = slPips > 80 ? 'high' : slPips > 40 ? 'mid' : 'low';
     const fill = progressOf(r);
     const tps = (r.tps || []).map((tp, i) => {
       const hitInfo = (r.hits || []).find((h) => h.i === i);
@@ -834,7 +833,7 @@
       ${r.repairedAt ? `<p class="sig-fix" style="margin:6px 0 0;font-size:11px;line-height:1.5;opacity:.75">${T('Dikoreksi otomatis: hasil lama dihitung dari harga instrumen lain, sekarang dicek ulang dari candle simbol ini.', 'Auto-corrected: the old result was computed from another instrument\'s price, now re-checked against this symbol\'s candles.')}</p>` : ''}
       <div class="sig-progress" role="img" aria-label="progres sinyal"><span class="sig-progress-fill" style="width:${(fill * 100).toFixed(1)}%"></span><i class="sig-progress-mark" style="left:${(fill * 100).toFixed(1)}%"></i></div>
       <div class="sig-foot">
-        <span>${Math.round(slPips)}p · ${riskLabel} · R:R TP1 1:${rr.toFixed(1)}${(() => { const t5 = num((r.tps || [])[4]); if (t5 == null || !slPips) return ''; const r5 = Math.abs(t5 - (num(r.entry) || 0)) / pipOf(r) / slPips; return ` · TP5 1:${r5.toFixed(1)}`; })()}</span>
+        <span><b class="risk-chip ${riskClass}">${riskLabel} · ${Math.round(slPips)} pips</b> · R:R TP1 1:${rr.toFixed(1)}${(() => { const t5 = num((r.tps || [])[4]); if (t5 == null || !slPips) return ''; const r5 = Math.abs(t5 - (num(r.entry) || 0)) / pipOf(r) / slPips; return ` · TP5 1:${r5.toFixed(1)}`; })()}</span>
         <span>${T('Dibuat', 'Created')} ${timeShort(r.createdAt)}${r.closedAt ? ` · ${T('tutup', 'closed')} ${timeShort(r.closedAt)}` : ''}</span>
       </div>
     </article>`;
