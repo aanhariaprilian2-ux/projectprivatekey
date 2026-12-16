@@ -2194,7 +2194,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v195</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v196</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2809,7 +2809,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v195</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v196</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -5593,11 +5593,14 @@ let zoneSignalState = null;
     // v193: tulis label risiko zona (LOW / MID / HIGH RISK) + alasan singkatnya.
     function paintZoneRiskChip(zs){
       const el=$('zoneRiskChip');if(!el)return;
-      const g=zs&&zs.zone&&zs.zone.grade;
-      if(!g){el.className='risk-chip idle';el.textContent=isEN()?'NO SETUP YET · waiting for a zone':'BELUM ADA SETUP · menunggu zona';return;}
-      const pips=zs.zone.gradePips?Math.round(zs.zone.gradePips):Math.round(Math.abs(Number(zs.zone.top)-Number(zs.zone.bottom))/PIP_SIZE);
-      const level=g==='LOW RISK'?'low':g==='MID RISK'?'mid':'high';
-      const teks=g==='LOW RISK'?tr('ZONA LOW RISK','LOW RISK ZONE'):g==='MID RISK'?tr('ZONA MID RISK','MID RISK ZONE'):tr('ZONA HIGH RISK','HIGH RISK ZONE');
+      // v196: satu aturan label risiko — jarak SL (bukan lebar zona) supaya cocok dengan
+      // kartu di tab Signals: ≤40 pips LOW · ≤80 pips MID · di atas 80 pips HIGH.
+      const hasSl=zs&&Number(zs.entry)>0&&Number(zs.sl)>0&&Math.abs(Number(zs.entry)-Number(zs.sl))>0;
+      if(!hasSl&&!(zs&&zs.zone)){el.className='risk-chip idle';el.textContent=isEN()?'NO SETUP YET · waiting for a zone':'BELUM ADA SETUP · menunggu zona';return;}
+      const pips=hasSl?Math.round(Math.abs(Number(zs.entry)-Number(zs.sl))/PIP_SIZE)
+        :(zs.zone.gradePips?Math.round(zs.zone.gradePips):Math.round(Math.abs(Number(zs.zone.top)-Number(zs.zone.bottom))/PIP_SIZE));
+      const level=pips>80?'high':pips>40?'mid':'low';
+      const teks=level==='low'?tr('ZONA LOW RISK','LOW RISK ZONE'):level==='mid'?tr('ZONA MID RISK','MID RISK ZONE'):tr('ZONA HIGH RISK','HIGH RISK ZONE');
       el.className='risk-chip '+level;
       el.textContent=`${teks} · ${pips} pips`;
       el.title=tr('Lebar zona menentukan risikonya: ≤16 pips LOW, ≤30 pips MID, di atas 30 pips HIGH. Zona makin lebar = SL makin jauh = risiko makin besar.',
