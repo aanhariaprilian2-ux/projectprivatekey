@@ -129,7 +129,16 @@
     serverFetchedAt = Date.now();
     try {
       const { data, error } = await client.from('ppk_signals').select('*').order('created_at', { ascending: false }).limit(80);
-      if (error) { serverState = 'error'; serverError = error.message || String(error); return false; }
+      if (error) {
+        const msg = error.message || String(error);
+        // v195: tabel sinyal server memang belum dipakai untuk daftar sinyal (mesin di perangkat
+        // yang menghitung). Dulu ini ditampilkan sebagai galat merah "Signal server not active",
+        // padahal tidak ada yang rusak bagi member. Sekarang diperlakukan sebagai "belum ada".
+        if (/does not exist|schema cache|Could not find the table|relation .* does not exist/i.test(msg)) {
+          serverState = 'empty'; serverError = ''; serverSignals = []; return false;
+        }
+        serverState = 'error'; serverError = msg; return false;
+      }
       serverSignals = (data || []).map(mapServerRow).filter(Boolean);
       serverState = serverSignals.length ? 'ok' : 'empty';
       serverError = '';
