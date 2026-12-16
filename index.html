@@ -2194,7 +2194,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v194</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v195</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2809,7 +2809,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v194</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v195</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -4090,6 +4090,25 @@ let zoneSignalState = null;
       el.innerHTML=tr(`Belum ada sinyal · zona <b>${zones}</b> (sumber ${src}) · ${blocker}<br>${chain}`,
         `No signal yet · zones <b>${zones}</b> (${src}) · ${blocker}<br>${chain}`);
     }
+    // v195 — permintaan Bang: "kalau sudah TP, cari konfirmasi lagi dan langsung kasih sinyal".
+    // Begitu rencana selesai (TP terakhir kena, atau TP kena lalu harga balik ke SL) semua
+    // kunci dilepas dan mesin memindai ulang SEKETIKA, bukan menunggu candle/jeda berikutnya.
+    let rescanPending=false;
+    // Rencana yang baru selesai tidak boleh langsung terbit lagi dengan level yang sama —
+    // itu akan terlihat seperti "sinyal baru" padahal trade yang sama. Ditahan 45 menit
+    // ATAU sampai ada kandidat lain; hitungannya per level (mode|arah|entry|SL).
+    const finishedPlan={key:null,at:0};
+    const FINISHED_HOLD_MS=45*60*1000;
+    function rescanZonesSoon(why){
+      if(rescanPending)return;
+      rescanPending=true;
+      const st0=zoneSignalState;
+      finishedPlan.key=(st0?`${st0.mode}|${st0.dir}|${q(st0.sl)}`:null)||(planLock&&planLock.key)||finishedPlan.key;
+      finishedPlan.at=Date.now();
+      zoneSignalState=null;zoneSignal=null;planLock={key:null,at:0};lastSignalEventState=null;
+      try{zoneSignalDiag=zoneSignalDiag||{};zoneSignalDiag.exit=why||'rescan';}catch(err){}
+      setTimeout(()=>{rescanPending=false;try{evaluateZoneSignal();}catch(err){}},80);
+    }
     function evaluateZoneSignal(){updateZoneHoldNote();try{evaluateZoneSignalCore();}catch(err){zoneSignalDiag=zoneSignalDiag||{};zoneSignalDiag.exit='ERR: '+(err&&err.message);}updateZoneHoldNote();}
     // Diagnosa untuk admin: alasan mesin menahan sinyal.
     window.PPKSignalDiag=()=>({...zoneSignalDiag});
@@ -4178,6 +4197,16 @@ let zoneSignalState = null;
       computeChartSRLevels();computeChartZones();evaluateSignal();
       return{signal:zoneSignal?{dir:zoneSignal.dir,entry:zoneSignal.entry,sl:zoneSignal.sl,tps:zoneSignal.tps,reason:zoneSignal.reason}:null,diag:{...zoneSignalDiag}};
     };
+    // v195 — alat uji (hanya localhost/?debug=1): menyuntik satu rencana ke mesin supaya
+    // jalur "TP tercapai → cari konfirmasi baru" bisa diuji tanpa menunggu pasar sungguhan.
+    window.PPKPlanTest={get:()=>{
+        if(!(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.search.includes('debug=1')))return null;
+        return zoneSignalState?JSON.parse(JSON.stringify(zoneSignalState)):null;},
+      set:(st)=>{
+        if(!(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||location.search.includes('debug=1')))return false;
+        zoneSignalState=st||null;zoneSignal=null;lastSignalEventState=null;return true;},
+      hold:()=>({key:finishedPlan.key,at:finishedPlan.at}),
+      reset:()=>{zoneSignalState=null;zoneSignal=null;planLock={key:null,at:0};finishedPlan.key=null;finishedPlan.at=0;rescanPending=false;return true;}};
     window.PPKZoneDebug=()=>{try{const b=closedBars('M5');const z=detectZones(b,12);const st=chartStructure||structureMap('M15');return{bars:b.length,pivots:pivotHighs(b).length,zones:z.length,sample:z.slice(0,3),chartZones:chartZones.length,source:chartZonesSource,structure:{trend:st.trend,bos:st.bos,ok:st.ok,labels:(st.labels||[]).slice(-6)},zoneList:chartZones.map(z2=>({type:z2.type,top:z2.top,bottom:z2.bottom,pips:z2.gradePips,grade:z2.grade,visits:z2.visits,broken:z2.broken,preBos:z2.preBos}))};}catch(e){return{error:e.message};}};
     function evaluateZoneSignalCore(){
       const diag={at:new Date().toISOString(),quote:!!quote,m5:0,biasD1:'NEUTRAL',biasH4:'NEUTRAL',bias:'NEUTRAL',demand:0,supply:0,valid:0,mode:'',blocker:''};
@@ -4231,6 +4260,31 @@ let zoneSignalState = null;
       if(lossStop){
         diag.blocker=tr('Batas 2 SL hari ini sudah tercapai — sinyal dihentikan sampai besok (WIB)','Daily 2-SL limit reached — signals paused until tomorrow (WIB)');
         diag.stage=diag.stage||'R5';zoneSignal=null;zoneSignalState=null;return;
+      }
+
+      // v195 — PERIKSA RENCANA YANG SEDANG BERJALAN DULU.
+      // Kenapa di sini: semua gerbang di bawah (bias, zona, kandidat) bisa berhenti lebih awal
+      // ketika harga sudah jauh dari zona — dan justru saat itulah TP sering tercapai. Dulu
+      // pemeriksaan TP berada di bawah, jadi rencana yang sudah selesai tidak pernah ditutup
+      // dan tidak ada sinyal baru. Sekarang: TP/SL dinilai lebih dulu, tiap tick.
+      if(zoneSignalState&&zoneSignalState.status!=='armed'){
+        const st0=zoneSignalState,sbuy0=st0.dir==='BUY';
+        for(let i=st0.tps.length-1;i>=0;i--){
+          const tp=st0.tps[i],hit=sbuy0?px>=tp:px<=tp;
+          if(hit&&i>(st0.baseline==null?-1:st0.baseline)&&i>st0.hitTpIndex){st0.hitTpIndex=i;st0.status='tp_hit';}
+        }
+        const tpFinal=st0.status==='tp_hit'&&st0.tps.length&&st0.hitTpIndex>=st0.tps.length-1;
+        const backToSl=sbuy0?px<=st0.sl:px>=st0.sl;
+        if(tpFinal){diag.exit='tp-final';rescanZonesSoon('tp-final');return;}
+        if(backToSl&&st0.hitTpIndex>=0){diag.exit='sl-after-tp';rescanZonesSoon('sl-after-tp');return;}
+        if(backToSl){
+          // Kerugian penuh (TP belum pernah kena): aturan lama tetap — jeda 10/20 menit.
+          // registerSl() punya penjaga 30 detik supaya tidak terhitung dua kali bersama pelacak.
+          diag.exit='sl';registerSl(st0.dir);
+          const left=Math.ceil(coolRemainingMs()/60000);
+          diag.blocker=tr('Kena SL. Sinyal baru ditahan '+left+' menit','SL hit. New signals paused for '+left+' min');
+          rescanZonesSoon('sl');return;
+        }
       }
 
       // ATURAN 1 (v78) — bias D1/H4 dipakai kalau datanya cukup. Kalau belum
@@ -4632,6 +4686,11 @@ let zoneSignalState = null;
         if(!cands.length){diag.stage=diag.stage||'R11';zoneSignal=null;zoneSignalState=null;return;}
       }
       // zona OB didahulukan kalau ada (jaraknya kecil, harga sedang di zona)
+      // v195: buang kandidat yang persis sama dengan rencana yang baru selesai.
+      if(finishedPlan.key&&Date.now()-finishedPlan.at<FINISHED_HOLD_MS){
+        for(let i=cands.length-1;i>=0;i--){ if(`${cands[i].mode}|${cands[i].dir}|${q(cands[i].sl)}`===finishedPlan.key) cands.splice(i,1); }
+        if(!cands.length){diag.stage=diag.stage||'R11b';diag.blocker=tr('Rencana sebelumnya baru selesai. Menunggu setup BARU (bukan level yang sama).','Previous plan just finished. Waiting for a NEW setup (not the same level).');zoneSignal=null;zoneSignalState=null;return;}
+      }
       cands.sort((a,b)=>((a.armed?1:0)-(b.armed?1:0))||((a.mode==='ob'?0:1)-(b.mode==='ob'?0:1))||a.dist-b.dist);
       diag.armedCount=cands.filter(c=>c.armed).length;
       // v101 — hysteresis: kalau kandidat yang levelnya sedang tampil masih sah, pertahankan.
@@ -4644,6 +4703,7 @@ let zoneSignalState = null;
         if(same)pick=same;
       }
       planLock={key:candKey(pick),at:Date.now()};
+      if(finishedPlan.key&&finishedPlan.key!==`${pick.mode||'zone'}|${pick.dir}|${q(pick.sl)}`)finishedPlan.key=null;
       const mode=pick.mode||'zone';
       const dir=pick.dir;                 // v103: `buy` sudah dideklarasikan di atas (semua kandidat searah bias)
       let state=zoneSignalState;
@@ -4708,7 +4768,22 @@ let zoneSignalState = null;
         const hit=sbuy?px>=tp:px<=tp;
         if(hit&&i>(state.baseline==null?-1:state.baseline)&&i>state.hitTpIndex){state.hitTpIndex=i;state.status='tp_hit';}
       }
+      // v195: TP PENUH tercapai = rencana selesai. Dulu state ini dipertahankan sampai kena SL,
+      // sehingga layar terus menampilkan rencana yang sudah selesai dan sinyal baru tidak pernah
+      // terbit. Sekarang kunci langsung dilepas dan pemindaian diulang pada tick yang sama.
+      if(state.status==='tp_hit'&&state.tps.length&&state.hitTpIndex>=state.tps.length-1){
+        diag.exit='tp-final';
+        rescanZonesSoon('tp-final');
+        return;
+      }
       const slHit=state.status!=='armed'&&(sbuy?px<=state.sl:px>=state.sl);
+      if(slHit&&state.hitTpIndex>=0){
+        // TP sudah pernah tercapai lalu harga balik: ini bukan kerugian penuh, jadi TIDAK ada
+        // jeda 10–20 menit. Mesin langsung mencari konfirmasi berikutnya.
+        diag.exit='sl-after-tp';
+        rescanZonesSoon('sl-after-tp');
+        return;
+      }
       if(slHit){diag.exit='sl';registerSl(zoneSignalState&&zoneSignalState.dir);const left=Math.ceil(coolRemainingMs()/60000);diag.blocker=tr('Kena SL. Sinyal baru ditahan '+left+' menit','SL hit. New signals held for '+left+' min');diag.stage=diag.stage||'R12';zoneSignal=null;zoneSignalState=null;return;}
       zoneSignalState=state;
       diag.exit='ok';
