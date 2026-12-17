@@ -58,7 +58,7 @@
   </script>
   <style>
     :root{color-scheme:light;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#F5F6F7;--panel:#ffffff;--panel2:#FFFFFF;--line:rgba(10,11,13,0.16);--line2:rgba(10,11,13,0.22);--text:#0A0B0D;--muted:#6B7280;--dim:#9AA1AB;--purple:#0A0B0D;--purple2:#0A0B0D;--green:#0f9d58;--red:#d93025;--yellow:#b26a00}
-    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.perf-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+    *{box-sizing:border-box}[hidden]{display:none!important}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.perf-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
 @media(max-width:520px){.perf-grid{grid-template-columns:1fr}}
 .perf-card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(255,255,255,1));box-shadow:0 18px 50px rgba(16,24,40,.14);padding:14px 15px 13px}
 .perf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1855,6 +1855,27 @@ body.landing-open{overflow:hidden}
     </div>
   </div>
 </header>
+    <section class="perf-grid" id="perfDash" aria-label="Performa dan sinyal aktif">
+      <article class="perf-card">
+        <div class="perf-head"><span class="perf-kicker">PERFORMA XAUUSD</span><span class="perf-note" id="perfNote">memuat…</span></div>
+        <div class="perf-wr"><b id="perfWr">—</b><span>W/R</span></div>
+        <div class="perf-bar"><i id="perfBarWin"></i></div>
+        <div class="perf-legend"><span class="w" id="perfWon">— menang</span><span class="l" id="perfLost">— kalah</span><span id="perfOpen">— terbuka</span></div>
+        <div class="perf-foot" id="perfFoot">Dihitung dari rencana yang sudah selesai. R:R 1:5 — bukan janji hasil.</div>
+      </article>
+      <article class="perf-card">
+        <div class="perf-head"><span class="perf-kicker">SINYAL AKTIF</span><span class="perf-note" id="perfActiveNote">—</span></div>
+        <div class="perf-dir" id="perfActiveDir">TIDAK ADA</div>
+        <div class="perf-levels">
+          <div><small>ENTRY</small><b id="perfEntry">—</b></div>
+          <div class="sl"><small>SL</small><b id="perfSl">—</b></div>
+          <div class="tp"><small>TP1</small><b id="perfTp1">—</b></div>
+        </div>
+        <div class="perf-risk hidden" id="perfRisk"></div>
+        <button class="perf-btn" type="button" id="perfGoSignals">Lihat detail sinyal →</button>
+      </article>
+    </section>
+
 
 <!-- ================= HERO ================= -->
 <div class="lp-hero">
@@ -2245,10 +2266,10 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v203</span></div></div></div>
-      <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v204</span></div></div></div>
+      <div class="top-right"><span class="sym-switch" id="symSwitch" hidden><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news" hidden>⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill" hidden><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data" hidden>↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn" hidden>Keluar</button></div>
     </header>
-    <nav class="utility-row" aria-label="Tools">
+    <nav class="utility-row hidden" aria-label="Tools" data-ppk-moved="menu">
       <button id="aiOpenBtn" class="small-btn ai-open" type="button">Tanya AI</button>
       <button id="profileBtn" class="small-btn" type="button">Profil</button>
       <button id="guideBtn" class="small-btn" type="button">Panduan</button>
@@ -2274,27 +2295,6 @@ body.landing-open{overflow:hidden}
       <div class="fault-text"><b id="faultTitle">Ada gangguan teknis.</b> <span id="faultText">Data lain tetap jalan.</span></div>
       <div class="fault-actions"><button class="small-btn" id="faultReload" type="button">Muat ulang</button><button class="small-btn" id="faultClose" type="button">Tutup</button></div>
     </div>
-
-    <section class="perf-grid" id="perfDash" aria-label="Performa dan sinyal aktif">
-      <article class="perf-card">
-        <div class="perf-head"><span class="perf-kicker">PERFORMA XAUUSD</span><span class="perf-note" id="perfNote">memuat…</span></div>
-        <div class="perf-wr"><b id="perfWr">—</b><span>W/R</span></div>
-        <div class="perf-bar"><i id="perfBarWin"></i></div>
-        <div class="perf-legend"><span class="w" id="perfWon">— menang</span><span class="l" id="perfLost">— kalah</span><span id="perfOpen">— terbuka</span></div>
-        <div class="perf-foot" id="perfFoot">Dihitung dari rencana yang sudah selesai. R:R 1:5 — bukan janji hasil.</div>
-      </article>
-      <article class="perf-card">
-        <div class="perf-head"><span class="perf-kicker">SINYAL AKTIF</span><span class="perf-note" id="perfActiveNote">—</span></div>
-        <div class="perf-dir" id="perfActiveDir">TIDAK ADA</div>
-        <div class="perf-levels">
-          <div><small>ENTRY</small><b id="perfEntry">—</b></div>
-          <div class="sl"><small>SL</small><b id="perfSl">—</b></div>
-          <div class="tp"><small>TP1</small><b id="perfTp1">—</b></div>
-        </div>
-        <div class="perf-risk hidden" id="perfRisk"></div>
-        <button class="perf-btn" type="button" id="perfGoSignals">Lihat detail sinyal →</button>
-      </article>
-    </section>
 
     <section class="hero-grid hidden" id="dashHero" aria-label="Ringkasan pasar">
       <div class="hero-tile accent-price">
@@ -2531,7 +2531,7 @@ body.landing-open{overflow:hidden}
           </div>
         </article>
 
-        <!-- v203: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
+        <!-- v204: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
              nama instrumen besar, chip status, kotak INDICATOR/EVENT, ENTRY/SL/TP,
              lalu TP1–TP5 berbentuk chip dengan kelipatan R. Semua angka disalin dari
              data yang sudah ada di kartu sinyal, jadi tidak ada angka baru/palsu. -->
@@ -2557,7 +2557,7 @@ body.landing-open{overflow:hidden}
 
         <!-- v194: SAKELAR NOTIFIKASI — harus ada tombol on/off yang jelas.
              Notifikasi dikirim SERVER tiap 5 menit, jadi tetap masuk walau app ditutup. -->
-        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v203">
+        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v204">
           <div class="push-head">
             <div class="push-copy">
               <div class="push-title">Notifikasi sinyal</div>
@@ -2905,7 +2905,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v203</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v204</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -6138,11 +6138,51 @@ let zoneSignalState = null;
     <button class="acct-item" type="button" role="menuitem" data-menu="alerts"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10a5 5 0 0 1 10 0c0 4 1.5 5 1.5 5h-13S7 14 7 10z"/><path d="M10.5 18.5a1.8 1.8 0 0 0 3 0"/></svg></i><span>Peringatan</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="calendar"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="15" rx="2.5"/><path d="M8 3.5v4M16 3.5v4M3.5 10.5h17"/></svg></i><span>Kalender ekonomi</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="order"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18V9M9 18V6M14 18v-5M19 18v-8"/></svg></i><span>Terminal order</span></button>
+    <div class="acct-sec">INSTAN &amp; TAMPILAN</div>
+    <button class="acct-item" type="button" role="menuitem" data-menu="sym-xauusd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10h5M9.5 14h5"/></svg></i><span>Instrumen · XAU</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="sym-btcusd"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 6h4.5a3 3 0 0 1 0 6H9zM9 12h5a3 3 0 0 1 0 6H9zM9 4v2M12 4v2M9 18v2M12 18v2"/></svg></i><span>Instrumen · BTC</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="sym-ustec"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 17l4-6 3.5 3L19 6"/><path d="M15 6h4v4"/></svg></i><span>Instrumen · US100</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="profile"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-4 3.8-5.5 7-5.5S17.8 16 19 20"/></svg></i><span>Profil</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="lang"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17"/></svg></i><span>Bahasa · ID / EN</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="text"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 18 10 6l5 12M6.7 14h6.6"/><path d="M16.5 18h3.5"/></svg></i><span>Ukuran teks</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="compact"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 8h16M4 12h16M4 16h10"/></svg></i><span>Mode ringkas</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="sound"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 9.5h3l4-3v11l-4-3H5z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></i><span>Bunyi sinyal</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="install"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4v10m0 0 3.5-3.5M12 14l-3.5-3.5"/><path d="M5 17v2.5h14V17"/></svg></i><span>Pasang ke layar utama</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="refresh"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M19 12a7 7 0 1 1-2-5"/><path d="M19 5v4h-4"/></svg></i><span>Segarkan data</span></button>
     <div class="acct-foot">
     <button class="acct-item danger" type="button" role="menuitem" data-menu="logout" id="acctLogout" hidden><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5.5H6.5a1.5 1.5 0 0 0-1.5 1.5v10a1.5 1.5 0 0 0 1.5 1.5H15"/><path d="M14 12h6m0 0-2.5-2.5M20 12l-2.5 2.5"/></svg></i><span>Keluar</span></button>
     </div>
   </div>
 
+  <script>
+  /* v204 — item drawer yang menggantikan tombol header/utility yang disembunyikan.
+     Cukup meneruskan klik ke tombol aslinya supaya tidak ada logika ganda. */
+  (function(){
+    'use strict';
+    const map={
+      'profile':'profileBtn','lang':'langBtn','text':'textBtn','compact':'compactBtn',
+      'sound':'signalAlertsBtn','install':'installBtn','refresh':'refreshBtn',
+      'sym-xauusd':null,'sym-btcusd':null,'sym-ustec':null
+    };
+    document.addEventListener('click',(ev)=>{
+      const item=ev.target.closest?ev.target.closest('.acct-item[data-menu]'):null;
+      if(!item)return;
+      const key=item.getAttribute('data-menu');
+      if(key&&key.indexOf('sym-')===0){
+        const sym=key.slice(4).toUpperCase();
+        const btn=document.querySelector('.sym-btn[data-symbol="'+sym+'"]');
+        if(btn){btn.click();}
+        const menu=document.getElementById('acctMenu');
+        if(menu)menu.classList.add('hidden');
+        return;
+      }
+      const id=map[key];
+      if(!id)return;
+      const el=document.getElementById(id);
+      if(el){el.click();}
+    },true);
+  })();
+  </script>
   <script>
   /* v106 — menu akun + alat bantu. Tanpa auto-order, tanpa janji hasil. */
   (function(){
@@ -6452,7 +6492,7 @@ let zoneSignalState = null;
       clearTimeout(sigToastTimer);
       sigToastTimer=setTimeout(()=>box.classList.add('hidden'),9000);
     }
-    // v203: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
+    // v204: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
     // bunyi + getar. Ini jalan walau Chrome memblokir notifikasi situs.
     let ppkAudio=null;
     function ppkBeep(kind){
@@ -6478,7 +6518,7 @@ let zoneSignalState = null;
     function ppkVibrate(kind){
       try{ if(navigator.vibrate) navigator.vibrate(kind==='tp'?[90,60,90,60,140]:[120,70,120]); }catch(err){}
     }
-    /* ===== v203: KARTU PERFORMA + SINYAL AKTIF (Home) =====
+    /* ===== v204: KARTU PERFORMA + SINYAL AKTIF (Home) =====
        Sumber: Edge Function ppk-stats — dihitung dari status nyata di ppk_signal_feed.
        Tidak ada angka karangan; kalau server tidak menjawab, tampil "—". */
     const PPK_STATS='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-stats';
@@ -6526,7 +6566,7 @@ let zoneSignalState = null;
     try{paintPerfDash();}catch(e){}
     setInterval(()=>{try{if(Date.now()-perfLoadedAt>60000)paintPerfDash();}catch(e){}},15000);
 
-    /* ===== v203: HALAMAN DETAIL SINYAL =====
+    /* ===== v204: HALAMAN DETAIL SINYAL =====
        Menyalin angka yang SUDAH tampil di kartu sinyal (entry/SL/TP1–TP5, label risiko,
        arah, instrumen) ke kartu "SIGNAL DETAIL" bergaya kartu acuan user.
        Tidak ada angka baru yang dikarang: sumbernya elemen DOM yang sama. */
@@ -6607,7 +6647,7 @@ let zoneSignalState = null;
       for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
       return out;
     }
-    // v203: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
+    // v204: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
     // bukan pesan galat mentah. Ini penyebab tersering "notif tidak muncul" di HP member.
     function pushEnvHint(){
       const ua=String(navigator.userAgent||'');
@@ -6617,7 +6657,7 @@ let zoneSignalState = null;
       if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter/i.test(ua))return tx('Peramban di dalam aplikasi (WhatsApp/Instagram) tidak bisa memasang notifikasi. Buka tautan ini di Chrome.','In-app browsers (WhatsApp/Instagram) cannot register notifications. Open this link in Chrome.');
       return '';
     }
-    // v203: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
+    // v204: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
     // pengaturan izin situs — supaya member tinggal menempel di kolom alamat Chrome.
     const PUSH_PERM_URL='chrome://settings/content/siteDetails?site=https%3A%2F%2Faanhariaprilian2-ux.github.io';
     function pushDeniedHint(){
@@ -6626,7 +6666,7 @@ let zoneSignalState = null;
       return tx('Notifikasi HP diblokir Chrome. Buka: Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan. Suara & getar tetap jalan sekarang.','Notifications are blocked in Chrome. Open: Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow. Sound & vibration already work now.');
     }
     async function pushToken(){
-      // v203b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // v204b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
       // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
       // pernah terdaftar. Sekarang token diambil dari window.memberApp.
       try{
