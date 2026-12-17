@@ -2194,7 +2194,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v198</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v199</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2470,7 +2470,8 @@ body.landing-open{overflow:hidden}
             </div>
             <button id="pushSwitch" class="push-switch" type="button" role="switch" aria-checked="false" aria-label="Notifikasi sinyal"><span class="knob"></span></button>
           </div>
-          <div class="push-row"><button id="pushTestBtn" class="small-btn" type="button">Kirim uji</button><span id="pushStatus" class="push-status" role="status" aria-live="polite">Sakelar masih mati.</span></div>
+          <div class="push-row"><button id="pushTestBtn" class="small-btn" type="button">Kirim uji</button><button id="pushStateBtn" class="small-btn" type="button">Cek status</button></div>
+          <div id="pushStatus" class="push-status" role="status" aria-live="polite">Sakelar masih mati.</div>
         </article>
 
         <article class="card utility-card" id="signalHistoryCard">
@@ -2809,7 +2810,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v198</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v199</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -6432,6 +6433,33 @@ let zoneSignalState = null;
         return {ok:true};
       }catch(err){return {ok:false,why:String(err&&err.message||err)};}
     }
+    async function pushCheck(){
+      const el=$('pushStatus');
+      const set=t=>{if(el)el.textContent=t;};
+      set(isEN()?'Checking this device…':'Memeriksa perangkat ini…');
+      const siap=await pushSiap();
+      if(!siap.ok){set((isEN()?'This browser cannot receive push: ':'Peramban ini tidak bisa menerima push: ')+siap.why);return;}
+      let reg=null;
+      try{reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,rej)=>setTimeout(()=>rej(new Error('service worker belum siap (12 detik)')),12000))]);}
+      catch(err){set((isEN()?'Service worker not ready: ':'Service worker belum siap: ')+String(err&&err.message||err));return;}
+      let sub=null;try{sub=await reg.pushManager.getSubscription();}catch(err){}
+      const tok=await pushToken();
+      let devices=null,err='';
+      try{
+        const r=await fetch(PUSH_FN+'?action=state',{headers:{Authorization:'Bearer '+tok},cache:'no-store'});
+        const j=await r.json().catch(()=>({}));
+        if(r.ok&&j&&j.ok)devices=j.devices;else err=(j&&j.error)||('HTTP '+r.status);
+      }catch(e){err=String(e&&e.message||e);}
+      const izin=(typeof Notification!=='undefined')?Notification.permission:'tidak ada';
+      const bagian=[
+        (isEN()?'permission: ':'izin: ')+izin,
+        (isEN()?'this device: ':'perangkat ini: ')+(sub?'terdaftar':'BELUM terdaftar'),
+        (isEN()?'on server: ':'di server: ')+(devices==null?'?':devices+' perangkat'),
+      ];
+      set(bagian.join(' · ')+(err?(' · galat: '+String(err).slice(0,60)):''));
+      return {izin,sub:!!sub,devices,err};
+    }
+    $('pushStateBtn')&&$('pushStateBtn').addEventListener('click',pushCheck);
     async function pushTest(){
       const el=$('pushStatus');
       try{
@@ -6470,8 +6498,21 @@ let zoneSignalState = null;
       paintNotifBtn();
       const st=$('pushStatus');
       if(next){
+        // Minta izin notifikasi LANGSUNG dari ketukan (masih di dalam gestur pengguna).
+        // Kalau menunggu await lain dulu, sebagian peramban HP menolak permintaannya.
+        try{
+          if(typeof Notification!=='undefined'&&Notification.permission==='default')await Notification.requestPermission();
+        }catch(err){}
         if(st)st.textContent=isEN()?'Registering this device…':'Mendaftarkan perangkat…';
-        pushSubscribe().then(r=>{if(st)st.textContent=r.ok?(isEN()?'This device is registered — notifications arrive even when the app is closed.':'Perangkat ini terdaftar — notifikasi masuk walau app ditutup.'):(isEN()?'Not active: ':'Belum aktif: ')+r.why;});
+        pushSubscribe().then(async r=>{
+          if(!st)return;
+          if(r.ok){
+            const cek=await pushCheck().catch(()=>null);
+            st.textContent=(isEN()?'Registered · ':'Terdaftar · ')+((cek&&cek.devices!=null)?cek.devices+' '+(isEN()?'device(s) on the server':'perangkat di server')+(isEN()?' · tap SEND TEST to verify':' · tekan KIRIM UJI untuk memastikan'):(isEN()?'tap SEND TEST to verify':'tekan KIRIM UJI untuk memastikan'));
+          }else{
+            st.textContent=(isEN()?'Not active: ':'Belum aktif: ')+r.why;
+          }
+        });
       }else{
         pushUnsubscribe().then(()=>{if(st)st.textContent=isEN()?'This device was removed from notifications.':'Perangkat ini dilepas dari notifikasi.';});
       }
