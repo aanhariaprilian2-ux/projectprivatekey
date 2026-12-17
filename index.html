@@ -6389,7 +6389,18 @@ let zoneSignalState = null;
       return out;
     }
     async function pushToken(){
-      try{const {data}=await client.auth.getSession();return (data&&data.session&&data.session.access_token)||'';}catch(err){return '';}
+      // v199b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
+      // pernah terdaftar. Sekarang token diambil dari window.memberApp.
+      try{
+        const app=window.memberApp||{};
+        const ses=app.session||null;
+        if(ses&&ses.access_token)return ses.access_token;
+        const c=app.client;
+        if(!c||!c.auth)return '';
+        const {data}=await c.auth.getSession();
+        return (data&&data.session&&data.session.access_token)||'';
+      }catch(err){return '';}
     }
     async function pushSiap(){
       if(!('serviceWorker' in navigator))return {ok:false,why:(isEN()?'This device has no service worker support.':'Perangkat ini tidak mendukung service worker.')};
