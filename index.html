@@ -58,7 +58,35 @@
   </script>
   <style>
     :root{color-scheme:light;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#F5F6F7;--panel:#ffffff;--panel2:#FFFFFF;--line:rgba(10,11,13,0.16);--line2:rgba(10,11,13,0.22);--text:#0A0B0D;--muted:#6B7280;--dim:#9AA1AB;--purple:#0A0B0D;--purple2:#0A0B0D;--green:#0f9d58;--red:#d93025;--yellow:#b26a00}
-    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.signal-disclaimer{padding:9px 12px;color:#6B7280;font-size:8px;line-height:1.5;border-top:1px solid rgba(10,11,13,0.066)}.conditions{padding:13px 15px}.conditions-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.conditions-title{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.15em}.condition{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(10,11,13,0.054);font-size:9px;color:#6B7280}.condition b{font:750 9px var(--mono);color:#8A919B}.condition b.ok{color:#0f9d58}.condition b.bad{color:#d93025}.condition b.neutral{color:#6B7280}.feed-info{padding:13px 15px}.feed-title{color:#6B7280;font-size:9px;font-weight:850;letter-spacing:.15em}.feed-copy{color:#4A5260;font-size:9px;line-height:1.6;margin-top:7px}.feed-copy b{color:#0A0B0D}.spinner{width:14px;height:14px;border:2px solid rgba(10,11,13,0.24);border-top-color:var(--purple);border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}.gate-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}.gate-card{position:relative;overflow:hidden;width:min(100%,390px);padding:24px 22px 22px;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(145deg,#ffffff,#ffffff);box-shadow:0 30px 90px rgba(16,24,40,0.22),0 0 55px rgba(10,11,13,0.08)}.gate-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.08));pointer-events:none}.gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.gate-brand .brand-mark{width:38px;height:38px;flex-basis:38px}.gate-title{font-size:16px;font-weight:850}.gate-sub{color:#4A5260;font-size:10px;line-height:1.55;margin:7px 0 16px}.field-label{display:block;color:#6B7280;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 6px}.field{width:100%;height:44px;border:1px solid rgba(10,11,13,0.2);border-radius:11px;background:rgba(10,11,13,0.048);color:#0A0B0D;padding:0 12px;outline:none;font-size:12px;transition:border-color .16s ease,box-shadow .16s ease}.field:focus{border-color:rgba(10,11,13,0.22);box-shadow:0 0 0 3px rgba(10,11,13,0.11)}.password-wrap{display:flex;align-items:stretch;gap:7px}.password-wrap .field{flex:1;min-width:0}.password-toggle{min-width:73px;border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#0A0B0D;padding:0 10px;font-size:9px;font-weight:800}.password-toggle:hover{border-color:var(--line2);background:rgba(10,11,13,0.07)}.remember-row{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:10px 0 3px;color:#4A5260;font-size:9px;line-height:1.4;cursor:pointer}.remember-row input{width:16px;height:16px;margin:0;accent-color:var(--purple)}.primary-btn{width:100%;margin-top:14px;background:linear-gradient(135deg,#0A0B0D,#0A0B0D);border-color:transparent;color:#ffffff;min-height:45px;box-shadow:0 9px 24px rgba(10,11,13,0.2);transition:filter .18s ease,transform .18s ease}.primary-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.gate-msg{min-height:16px;margin-top:10px;font-size:10px;line-height:1.5;color:#d93025}.setup-box{border:1px solid rgba(10,11,13,0.22);border-radius:12px;background:rgba(255,255,255,0.15);color:#0A0B0D;padding:12px;font-size:10px;line-height:1.6}    .setup-box b{color:#0A0B0D}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.signal-detail-card{padding:0}
+.sd-head{display:flex;justify-content:space-between;align-items:center;padding:14px 15px 4px}
+.sd-kicker{font-size:8.5px;font-weight:850;letter-spacing:.18em;color:#8A919B}
+.sd-dir{font:800 10px ui-monospace,monospace;letter-spacing:.1em;padding:5px 11px;border-radius:999px;background:rgba(15,157,88,.12);color:#0b7a44;border:1px solid rgba(15,157,88,.25)}
+.sd-dir.sell{background:rgba(217,48,37,.10);color:#b42318;border-color:rgba(217,48,37,.25)}
+.sd-dir.wait{background:rgba(10,11,13,.05);color:#6B7280;border-color:var(--line)}
+.sd-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 15px 10px}
+.sd-sym{font-size:26px;font-weight:900;letter-spacing:-.02em;color:#0A0B0D}
+.sd-chip{font:750 8.5px ui-monospace,monospace;padding:4px 8px;border-radius:999px;border:1px solid rgba(15,157,88,.3);color:#0b7a44;background:rgba(15,157,88,.07)}
+.sd-chip.muted{border-color:var(--line);color:#6B7280;background:#F7F9FC}
+.sd-pair{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 12px 7px}
+.sd-box{border:1px solid var(--line);border-radius:10px;background:#F8FAFC;padding:8px 9px}
+.sd-box small{display:block;font-size:7.5px;font-weight:850;letter-spacing:.13em;color:#8A919B;margin-bottom:3px}
+.sd-box b{font-size:11px;font-weight:750;color:#0A0B0D}
+.sd-trio{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;padding:0 12px 7px}
+.sd-lv{border:1px solid var(--line);border-radius:10px;padding:8px 5px;text-align:center}
+.sd-lv small{display:block;font-size:7.5px;font-weight:850;letter-spacing:.12em;color:#8A919B;margin-bottom:4px}
+.sd-lv b{font:750 11.5px ui-monospace,monospace;color:#0A0B0D}
+.sd-lv.sl b{color:#d93025}.sd-lv.tp b{color:#0f9d58}
+.sd-risk{margin:0 12px 7px;display:inline-block;font:800 8.5px ui-monospace,monospace;letter-spacing:.06em;padding:5px 9px;border-radius:7px;background:#FFF4E5;color:#9a5b00;border:1px solid #F3D9A4}
+.sd-sec{padding:4px 13px 5px;font-size:8px;font-weight:850;letter-spacing:.15em;color:#8A919B}
+.sd-tps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:0 12px 10px}
+.sd-tp{border:1px solid rgba(15,157,88,.25);background:rgba(15,157,88,.07);border-radius:9px;padding:7px 2px;text-align:center;min-width:0}
+.sd-tp span{display:block;font-size:7px;font-weight:850;color:#0b7a44;letter-spacing:.05em}
+.sd-tp b{display:block;font:750 9px ui-monospace,monospace;color:#0b7a44;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sd-tp i{display:block;font:700 7px ui-monospace,monospace;color:#7aa892;font-style:normal;margin-top:1px}
+.sd-foot{border-top:1px solid #EFF2F7;padding:8px 13px;font:8.5px ui-monospace,monospace;color:#98A2B3;line-height:1.5}
+.sd-disc{padding:0 13px 11px;font-size:8.5px;color:#8A919B;line-height:1.55}
+.signal-disclaimer{padding:9px 12px;color:#6B7280;font-size:8px;line-height:1.5;border-top:1px solid rgba(10,11,13,0.066)}.conditions{padding:13px 15px}.conditions-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.conditions-title{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.15em}.condition{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid rgba(10,11,13,0.054);font-size:9px;color:#6B7280}.condition b{font:750 9px var(--mono);color:#8A919B}.condition b.ok{color:#0f9d58}.condition b.bad{color:#d93025}.condition b.neutral{color:#6B7280}.feed-info{padding:13px 15px}.feed-title{color:#6B7280;font-size:9px;font-weight:850;letter-spacing:.15em}.feed-copy{color:#4A5260;font-size:9px;line-height:1.6;margin-top:7px}.feed-copy b{color:#0A0B0D}.spinner{width:14px;height:14px;border:2px solid rgba(10,11,13,0.24);border-top-color:var(--purple);border-radius:50%;display:inline-block;animation:spin .7s linear infinite;vertical-align:middle}@keyframes spin{to{transform:rotate(360deg)}}.gate-wrap{min-height:100vh;display:grid;place-items:center;padding:22px}.gate-card{position:relative;overflow:hidden;width:min(100%,390px);padding:24px 22px 22px;border-radius:22px;border:1px solid var(--line2);background:linear-gradient(145deg,#ffffff,#ffffff);box-shadow:0 30px 90px rgba(16,24,40,0.22),0 0 55px rgba(10,11,13,0.08)}.gate-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.08));pointer-events:none}.gate-brand{display:flex;align-items:center;gap:10px;margin-bottom:18px}.gate-brand .brand-mark{width:38px;height:38px;flex-basis:38px}.gate-title{font-size:16px;font-weight:850}.gate-sub{color:#4A5260;font-size:10px;line-height:1.55;margin:7px 0 16px}.field-label{display:block;color:#6B7280;font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;margin:12px 0 6px}.field{width:100%;height:44px;border:1px solid rgba(10,11,13,0.2);border-radius:11px;background:rgba(10,11,13,0.048);color:#0A0B0D;padding:0 12px;outline:none;font-size:12px;transition:border-color .16s ease,box-shadow .16s ease}.field:focus{border-color:rgba(10,11,13,0.22);box-shadow:0 0 0 3px rgba(10,11,13,0.11)}.password-wrap{display:flex;align-items:stretch;gap:7px}.password-wrap .field{flex:1;min-width:0}.password-toggle{min-width:73px;border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#0A0B0D;padding:0 10px;font-size:9px;font-weight:800}.password-toggle:hover{border-color:var(--line2);background:rgba(10,11,13,0.07)}.remember-row{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;margin:10px 0 3px;color:#4A5260;font-size:9px;line-height:1.4;cursor:pointer}.remember-row input{width:16px;height:16px;margin:0;accent-color:var(--purple)}.primary-btn{width:100%;margin-top:14px;background:linear-gradient(135deg,#0A0B0D,#0A0B0D);border-color:transparent;color:#ffffff;min-height:45px;box-shadow:0 9px 24px rgba(10,11,13,0.2);transition:filter .18s ease,transform .18s ease}.primary-btn:hover{filter:brightness(1.08);transform:translateY(-1px)}.gate-msg{min-height:16px;margin-top:10px;font-size:10px;line-height:1.5;color:#d93025}.setup-box{border:1px solid rgba(10,11,13,0.22);border-radius:12px;background:rgba(255,255,255,0.15);color:#0A0B0D;padding:12px;font-size:10px;line-height:1.6}    .setup-box b{color:#0A0B0D}
     .mini-secondary.danger-btn{color:#0A0B0D;border-color:rgba(217,48,37,0.40);background:rgba(217,48,37,0.18)}
     .direct-box{margin-top:12px;padding:11px;border-radius:11px;border:1px solid rgba(10,11,13,0.2);background:rgba(10,11,13,0.07)}
     .direct-title{color:#0A0B0D;font:850 8px var(--mono);letter-spacing:.13em;margin-bottom:6px}
@@ -2194,7 +2222,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v199</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v202</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2205,7 +2233,7 @@ body.landing-open{overflow:hidden}
       <button id="textBtn" class="small-btn" type="button">Aa</button>
       <button id="compactBtn" class="small-btn" type="button">Ringkas</button>
       <button id="signalAlertsBtn" class="small-btn" type="button" aria-pressed="false">Bunyi: Mati</button>
-      <button id="signalNotifBtn" class="small-btn" type="button" aria-pressed="false">Notif sinyal: Mati</button>
+      <button hidden id="signalNotifBtn" class="small-btn" type="button" aria-pressed="false">Notif sinyal: Mati</button>
 
       <button id="installBtn" class="small-btn" type="button" aria-label="Tambahkan ProjectPrivateKey ke layar utama">Pasang app</button>
     </nav>
@@ -2457,12 +2485,35 @@ body.landing-open{overflow:hidden}
               <div class="target"><small>TP1</small><b id="tp1">—</b></div><div class="target"><small>TP2</small><b id="tp2">—</b></div><div class="target"><small>TP3</small><b id="tp3">—</b></div><div class="target"><small>TP4</small><b id="tp4">—</b></div><div class="target"><small>TP5</small><b id="tp5">—</b></div>
             </div>
           </div>
+        </article>
+
+        <!-- v202: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
+             nama instrumen besar, chip status, kotak INDICATOR/EVENT, ENTRY/SL/TP,
+             lalu TP1–TP5 berbentuk chip dengan kelipatan R. Semua angka disalin dari
+             data yang sudah ada di kartu sinyal, jadi tidak ada angka baru/palsu. -->
+        <article class="card signal-detail-card" id="signalDetailCard">
+          <div class="sd-head"><span class="sd-kicker" id="sdKicker">SIGNAL DETAIL</span><span class="sd-dir wait" id="sdDir">—</span></div>
+          <div class="sd-title"><span class="sd-sym" id="sdSym">XAUUSD</span><span class="sd-chip muted" id="sdState">Menunggu</span><span class="sd-chip muted" id="sdTf">M5</span></div>
+          <div class="sd-pair">
+            <div class="sd-box"><small id="sdIndicatorLabel">INDICATOR</small><b id="sdIndicator">—</b></div>
+            <div class="sd-box"><small id="sdEventLabel">EVENT</small><b id="sdEvent">—</b></div>
+          </div>
+          <div class="sd-trio">
+            <div class="sd-lv"><small id="sdEntryLabel">ENTRY</small><b id="sdEntry">—</b></div>
+            <div class="sd-lv sl"><small id="sdSlLabel">SL</small><b id="sdSl">—</b></div>
+            <div class="sd-lv tp"><small id="sdTpLabel">TP</small><b id="sdTp">—</b></div>
+          </div>
+          <div class="sd-risk hidden" id="sdRisk"></div>
+          <div class="sd-sec" id="sdTpsTitle">TAKE PROFIT LEVELS</div>
+          <div class="sd-tps" id="sdTps"></div>
+          <div class="sd-foot" id="sdMeta">—</div>
+          <div class="sd-disc" id="sdDisc">Acuan teknikal, bukan jaminan hasil. Entry/SL/TP diisi manual di MT5 — tanpa auto-order. R:R tetap 1:5 (TP1 = 1R … TP5 = 5R).</div>
           <div class="signal-disclaimer" id="signalDisclaimer">Acuan teknikal. Entry, SL, TP diisi manual di MT5 — tanpa auto-order. Level dikunci per candle M5. Batas SL: GOLD 60 pip, BTC & US100 100 pip. SL minimal 1× ATR M5 (mode Normal) supaya tidak kena noise — setup yang SL-nya lebih tipis dilewati, bukan dipersempit.</div>
         </article>
 
         <!-- v194: SAKELAR NOTIFIKASI — harus ada tombol on/off yang jelas.
              Notifikasi dikirim SERVER tiap 5 menit, jadi tetap masuk walau app ditutup. -->
-        <article class="card push-card" id="pushCard">
+        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v202">
           <div class="push-head">
             <div class="push-copy">
               <div class="push-title">Notifikasi sinyal</div>
@@ -2470,7 +2521,7 @@ body.landing-open{overflow:hidden}
             </div>
             <button id="pushSwitch" class="push-switch" type="button" role="switch" aria-checked="false" aria-label="Notifikasi sinyal"><span class="knob"></span></button>
           </div>
-          <div class="push-row"><button id="pushTestBtn" class="small-btn" type="button">Kirim uji</button><button id="pushStateBtn" class="small-btn" type="button">Cek status</button></div>
+          <div class="push-row"><button id="pushTestBtn" class="small-btn" type="button">Kirim uji</button><button id="pushStateBtn" class="small-btn" type="button">Cek status</button><button id="pushFixBtn" class="small-btn" type="button">Cara izinkan</button></div>
           <div id="pushStatus" class="push-status" role="status" aria-live="polite">Sakelar masih mati.</div>
         </article>
 
@@ -2810,7 +2861,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v199</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v202</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -6357,6 +6408,78 @@ let zoneSignalState = null;
       clearTimeout(sigToastTimer);
       sigToastTimer=setTimeout(()=>box.classList.add('hidden'),9000);
     }
+    // v202: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
+    // bunyi + getar. Ini jalan walau Chrome memblokir notifikasi situs.
+    let ppkAudio=null;
+    function ppkBeep(kind){
+      try{
+        const AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC)return;
+        if(!ppkAudio)ppkAudio=new AC();
+        if(ppkAudio.state==='suspended')ppkAudio.resume().catch(()=>{});
+        const t0=ppkAudio.currentTime;
+        const seq=(kind==='tp')?[880,1174]:[660,990];
+        seq.forEach((f,i)=>{
+          const o=ppkAudio.createOscillator(),g=ppkAudio.createGain();
+          o.type='sine';o.frequency.value=f;
+          const st=t0+i*0.18;
+          g.gain.setValueAtTime(0.0001,st);
+          g.gain.exponentialRampToValueAtTime(0.22,st+0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001,st+0.16);
+          o.connect(g);g.connect(ppkAudio.destination);
+          o.start(st);o.stop(st+0.18);
+        });
+      }catch(err){}
+    }
+    function ppkVibrate(kind){
+      try{ if(navigator.vibrate) navigator.vibrate(kind==='tp'?[90,60,90,60,140]:[120,70,120]); }catch(err){}
+    }
+    /* ===== v202: HALAMAN DETAIL SINYAL =====
+       Menyalin angka yang SUDAH tampil di kartu sinyal (entry/SL/TP1–TP5, label risiko,
+       arah, instrumen) ke kartu "SIGNAL DETAIL" bergaya kartu acuan user.
+       Tidak ada angka baru yang dikarang: sumbernya elemen DOM yang sama. */
+    function syncSignalDetail(){
+      const card=$('signalDetailCard');if(!card)return;
+      const txt=(id)=>{const e=$(id);return e?String(e.textContent||'').trim():'';};
+      const word=(txt('signalWord')||'WAIT').toUpperCase();
+      const live=(word==='BUY'||word==='SELL');
+      const sym=(()=>{try{return (window.memberApp&&window.memberApp.symbol)||'XAUUSD';}catch(e){return 'XAUUSD';}})();
+      const dirEl=$('sdDir');
+      if(dirEl){dirEl.textContent=live?word:'WAIT';dirEl.className='sd-dir '+(word==='BUY'?'buy':word==='SELL'?'sell':'wait');}
+      const symEl=$('sdSym');if(symEl)symEl.textContent=sym;
+      const st=$('sdState');
+      if(st){st.textContent=live?tx('Active','Active'):tx('Menunggu','Waiting');st.className='sd-chip'+(live?'':' muted');}
+      const tfEl=$('sdTf');if(tfEl)tfEl.textContent='M5';
+      const entry=txt('entryValue'),sl=txt('slValue');
+      if($('sdEntry'))$('sdEntry').textContent=entry||'—';
+      if($('sdSl'))$('sdSl').textContent=sl||'—';
+      if($('sdTp'))$('sdTp').textContent=txt('tp1')||'—';
+      const mode=(()=>{try{const zs=window.memberApp&&window.memberApp.zoneSignal;return zs&&zs.mode?String(zs.mode).toUpperCase():'';}catch(e){return '';}})();
+      const ind=$('sdIndicator');
+      if(ind)ind.textContent=mode?(mode==='OB'?'Zona OB':'Zona '+mode):tx('Zona OB / SND','OB / SND zone');
+      const ev=$('sdEvent');if(ev)ev.textContent=live?tx('ENTRY','ENTRY'):tx('MENUNGGU','WAITING');
+      const risk=txt('zoneRiskChip'),rEl=$('sdRisk');
+      if(rEl){if(risk){rEl.textContent=risk;rEl.classList.remove('hidden');}else rEl.classList.add('hidden');}
+      const box=$('sdTps');
+      if(box){
+        const vals=[1,2,3,4,5].map(i=>txt('tp'+i)||'—');
+        const sig=vals.join('|');
+        if(box.dataset.sig!==sig){
+          box.dataset.sig=sig;
+          box.innerHTML=vals.map((v,i)=>'<div class="sd-tp"><span>TP'+(i+1)+'</span><b>'+v+'</b><i>+'+(i+1)+'R</i></div>').join('');
+        }
+      }
+      const meta=$('sdMeta');
+      if(meta&&!meta.dataset.stamp){
+        meta.dataset.stamp='1';
+        const now=new Date();
+        const tgl=now.toLocaleDateString(isEN()?'en-GB':'id-ID',{day:'2-digit',month:'short',year:'numeric'});
+        const jam=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+        meta.textContent='PPK:'+sym+' · M5 · '+word+' · '+tgl+' '+jam+' WIB';
+      }
+    }
+    setInterval(()=>{try{syncSignalDetail();}catch(e){}},1500);
+    try{syncSignalDetail();}catch(e){}
     function onNewSignal(detail){
       if(!notifOn())return;
       const d=detail||{};
@@ -6365,6 +6488,7 @@ let zoneSignalState = null;
       const body=tx(`Entry ${fmtNumShort(d.entry)} · SL ${fmtNumShort(d.sl)} (${Math.round(d.slPips||0)} pip)`,
                     `Entry ${fmtNumShort(d.entry)} · SL ${fmtNumShort(d.sl)} (${Math.round(d.slPips||0)} pips)`);
       showSignalToast('<b>'+title+'</b><div>'+body+'</div>','buy');
+      ppkBeep('signal');ppkVibrate('signal');
       try{
         if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
           new Notification(title,{body,tag:'ppk-signal-'+String(d.id||Date.now())});
@@ -6388,8 +6512,26 @@ let zoneSignalState = null;
       for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
       return out;
     }
+    // v202: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
+    // bukan pesan galat mentah. Ini penyebab tersering "notif tidak muncul" di HP member.
+    function pushEnvHint(){
+      const ua=String(navigator.userAgent||'');
+      const iOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+      const standalone=!!(window.navigator.standalone)||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches);
+      if(iOS&&!standalone)return tx('Di iPhone/iPad notifikasi hanya jalan kalau app dibuka dari ikon Layar Utama. Ketuk Bagikan → Tambah ke Layar Utama, lalu buka app dari ikon itu.','On iPhone/iPad notifications only work when the app is opened from the Home Screen icon. Tap Share → Add to Home Screen, then open it from that icon.');
+      if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter/i.test(ua))return tx('Peramban di dalam aplikasi (WhatsApp/Instagram) tidak bisa memasang notifikasi. Buka tautan ini di Chrome.','In-app browsers (WhatsApp/Instagram) cannot register notifications. Open this link in Chrome.');
+      return '';
+    }
+    // v202: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
+    // pengaturan izin situs — supaya member tinggal menempel di kolom alamat Chrome.
+    const PUSH_PERM_URL='chrome://settings/content/siteDetails?site=https%3A%2F%2Faanhariaprilian2-ux.github.io';
+    function pushDeniedHint(){
+      if(typeof Notification==='undefined')return '';
+      if(Notification.permission!=='denied')return '';
+      return tx('Notifikasi HP diblokir Chrome. Buka: Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan. Suara & getar tetap jalan sekarang.','Notifications are blocked in Chrome. Open: Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow. Sound & vibration already work now.');
+    }
     async function pushToken(){
-      // v199b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // v202b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
       // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
       // pernah terdaftar. Sekarang token diambil dari window.memberApp.
       try{
@@ -6425,6 +6567,7 @@ let zoneSignalState = null;
         let sub=await reg.pushManager.getSubscription();
         if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(vk.publicKey)});
         const tok=await pushToken();
+        if(!tok)return {ok:false,why:(isEN()?'Sign in first — notifications are tied to your member account.':'Masuk dulu ke akun member — notifikasi terikat ke akun, bukan ke peramban saja.')};
         const res=await fetch(PUSH_FN+'?action=subscribe',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({subscription:sub.toJSON(),ua:navigator.userAgent})});
         const j=await res.json().catch(()=>({}));
         if(!res.ok||!j.ok)return {ok:false,why:(isEN()?'Server rejected the subscription: ':'Server menolak langganan: ')+String(j.error||res.status)};
@@ -6465,12 +6608,20 @@ let zoneSignalState = null;
       const bagian=[
         (isEN()?'permission: ':'izin: ')+izin,
         (isEN()?'this device: ':'perangkat ini: ')+(sub?'terdaftar':'BELUM terdaftar'),
-        (isEN()?'on server: ':'di server: ')+(devices==null?'?':devices+' perangkat'),
+        (isEN()?'on this account: ':'di akun ini: ')+(devices==null?'?':devices+' perangkat'),
       ];
-      set(bagian.join(' · ')+(err?(' · galat: '+String(err).slice(0,60)):''));
+      const hint=pushEnvHint()||pushDeniedHint();
+      set(bagian.join(' · ')+(hint?(' · '+hint):(err?(' · galat: '+String(err).slice(0,60)):'')));
       return {izin,sub:!!sub,devices,err};
     }
     $('pushStateBtn')&&$('pushStateBtn').addEventListener('click',pushCheck);
+    $('pushFixBtn')&&$('pushFixBtn').addEventListener('click',async()=>{
+      const st=$('pushStatus');
+      let ok=false;
+      try{ if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(PUSH_PERM_URL);ok=true;} }catch(e){ok=false;}
+      if(st)st.textContent=(ok?tx('Tautan izin disalin. Tempel di kolom alamat Chrome, lalu pilih Izinkan untuk Notifikasi.','Permission link copied. Paste it in Chrome\'s address bar, then set Notifications to Allow.')
+                              :tx('Buka Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan.','Open Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow.'));
+    });
     async function pushTest(){
       const el=$('pushStatus');
       try{
@@ -6487,7 +6638,9 @@ let zoneSignalState = null;
       if(!on||!sw)return;
       const aktif=on.getAttribute('aria-pressed')==='true';
       sw.setAttribute('aria-checked',aktif?'true':'false');
-      if(sub)sub.textContent=aktif?(isEN()?'Server sends new signals and TP hits (TP1–TP5) to this phone — even with the app closed.':'Server mengirim sinyal baru dan target kena (TP1–TP5) ke HP ini — walau aplikasi ditutup.'):(isEN()?'Get new signals and TP hits on this phone even when the app is closed.':'Terima sinyal baru dan target kena (TP1–TP5) di HP ini walau aplikasi ditutup.');
+      const env=pushEnvHint()||pushDeniedHint();
+      if(sub&&!aktif&&env){sub.textContent=env;}
+      else if(sub)sub.textContent=aktif?(isEN()?'Server sends new signals and TP hits (TP1–TP5) to this phone — even with the app closed.':'Server mengirim sinyal baru dan target kena (TP1–TP5) ke HP ini — walau aplikasi ditutup.'):(isEN()?'Get new signals and TP hits on this phone even when the app is closed.':'Terima sinyal baru dan target kena (TP1–TP5) di HP ini walau aplikasi ditutup.');
     }
     if($('signalNotifBtn'))new MutationObserver(syncPushSwitch).observe($('signalNotifBtn'),{attributes:true,attributeFilter:['aria-pressed']});
     syncPushSwitch();
@@ -6508,6 +6661,14 @@ let zoneSignalState = null;
       try{localStorage.setItem(NOTIF_KEY,next?'1':'0');}catch(e){}
       paintNotifBtn();
       const st=$('pushStatus');
+      const envHint=pushEnvHint();
+      if(next&&envHint){
+        try{localStorage.setItem(NOTIF_KEY,'0');}catch(e){}
+        paintNotifBtn();
+        if(st)st.textContent=envHint;
+        showSignalToast('<b>'+tx('Notifikasi belum bisa di sini','Notifications unavailable here')+'</b><div>'+envHint+'</div>','wait');
+        return;
+      }
       if(next){
         // Minta izin notifikasi LANGSUNG dari ketukan (masih di dalam gestur pengguna).
         // Kalau menunggu await lain dulu, sebagian peramban HP menolak permintaannya.
