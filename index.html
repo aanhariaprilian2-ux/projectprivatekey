@@ -58,7 +58,30 @@
   </script>
   <style>
     :root{color-scheme:light;--mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono",monospace;--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--bg:#F5F6F7;--panel:#ffffff;--panel2:#FFFFFF;--line:rgba(10,11,13,0.16);--line2:rgba(10,11,13,0.22);--text:#0A0B0D;--muted:#6B7280;--dim:#9AA1AB;--purple:#0A0B0D;--purple2:#0A0B0D;--green:#0f9d58;--red:#d93025;--yellow:#b26a00}
-    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.signal-detail-card{padding:0}
+    *{box-sizing:border-box}html,body{min-height:100%;margin:0;background:var(--bg)}body{font-family:var(--sans);color:var(--text);-webkit-font-smoothing:antialiased;background:radial-gradient(ellipse at 10% 0%,rgba(10,11,13,0.18),transparent 30rem),radial-gradient(ellipse at 95% 45%,rgba(10,11,13,0.08),transparent 32rem),linear-gradient(180deg,#ffffff,#ffffff 60%,#ffffff)}button,input{font:inherit}button{color:inherit;cursor:pointer}.hidden{display:none!important}.app{width:min(100%,1100px);margin:0 auto;padding:20px 18px 38px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-mark{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:14px;border:1px solid rgba(10,11,13,0.22);background:linear-gradient(145deg,rgba(10,11,13,0.22),rgba(255,255,255,0.82));color:#0A0B0D;font-size:13px;font-weight:900;box-shadow:0 0 24px rgba(10,11,13,0.14)}.brand-name{font-weight:850;font-size:13px;letter-spacing:.02em;text-transform:none;white-space:nowrap}.brand-sub{margin-top:4px;color:#6B7280;font-size:9px;letter-spacing:.17em;font-weight:700;text-transform:uppercase}.top-right{display:flex;align-items:center;gap:8px}.status-pill,.source-pill{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,0.78);font:700 9px var(--mono);letter-spacing:.07em;color:#4A5260;white-space:nowrap}.status-dot{width:7px;height:7px;border-radius:50%;background:#6B7280}.status-pill.live{color:#0f9d58;border-color:rgba(15,157,88,0.20)}.status-pill.live .status-dot{background:var(--green);box-shadow:0 0 9px rgba(15,157,88,0.45)}.status-pill.stale{color:var(--yellow)}.status-pill.stale .status-dot{background:var(--yellow)}.status-pill.error{color:var(--red)}.status-pill.error .status-dot{background:var(--red)}.small-btn,.primary-btn{border:1px solid var(--line);border-radius:11px;background:rgba(10,11,13,0.042);color:#6B7280;padding:9px 11px;font-size:10px;font-weight:750}.small-btn:hover{border-color:var(--line2)}.warning{border:1px solid rgba(10,11,13,0.19);border-radius:14px;background:rgba(255,255,255,0.14);color:#0A0B0D;padding:11px 13px;font-size:10px;line-height:1.55;margin:0 0 14px}.warning strong{color:#0A0B0D}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,.85fr);gap:14px;align-items:start}.left,.right{display:flex;flex-direction:column;gap:12px;min-width:0}.card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,0.98),rgba(255,255,255,0.99));box-shadow:0 18px 50px rgba(16,24,40,0.18),inset 0 1px rgba(10,11,13,0.04);overflow:hidden}.quote{padding:16px 17px;background:linear-gradient(135deg,rgba(255,255,255,0.99),rgba(255,255,255,0.99));border-color:rgba(10,11,13,0.21)}.quote-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.symbol{font-weight:850;font-size:13px;letter-spacing:.04em}.asset-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.tag{padding:5px 7px;border-radius:7px;border:1px solid var(--line);background:rgba(10,11,13,0.042);color:#6B7280;font:700 9px var(--mono)}.quote-body{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:15px 0 12px}.price{font:800 clamp(29px,7vw,38px)/1 var(--mono);letter-spacing:-.07em;white-space:nowrap}.price-caption{color:#8A919B;font-size:8px;font-weight:750;letter-spacing:.13em;margin-top:7px}.day-change{padding:7px 9px;border-radius:9px;background:rgba(10,11,13,0.048);border:1px solid var(--line);font:750 11px var(--mono);color:#0A0B0D;white-space:nowrap}.bidask{display:flex;gap:9px;flex-wrap:wrap;border-top:1px solid rgba(10,11,13,0.072);padding-top:10px;color:#4A5260;font:10px var(--mono)}.bidask b{color:#6B7280;font-weight:650}.quote-time{margin-left:auto;color:#8A919B}.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px 0}.section-title{font-size:9px;font-weight:850;letter-spacing:.16em;color:#0A0B0D}.section-note{color:#6B7280;font:9px var(--mono);text-align:right}.tf-row{display:flex;gap:5px;overflow:auto;scrollbar-width:none;padding:10px 13px 0}.tf-row::-webkit-scrollbar{display:none}.tf-btn{min-width:42px;padding:7px 8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#6B7280;font-size:9px;font-weight:800}.tf-btn.active{color:#0f9d58;border-color:rgba(15,157,88,0.23);background:rgba(15,157,88,0.09)}.chart-nav-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px 2px}.chart-interaction-hint{color:#8A919B;font-size:8px;line-height:1.35}.chart-nav-buttons{display:flex;align-items:center;gap:5px;flex:0 0 auto}.chart-nav-btn{min-width:30px;height:27px;padding:0 8px;border:1px solid var(--line);border-radius:7px;background:rgba(10,11,13,0.042);color:#6B7280;font-size:11px;font-weight:800}.chart-nav-btn:hover{border-color:var(--line2)}.chart-wrap{height:315px;position:relative;margin:7px 10px 0;border:1px solid rgba(10,11,13,0.15);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,rgba(255,255,255,0.27),transparent 62%),linear-gradient(180deg,#ffffff,#ffffff)}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}canvas.chart-dragging{cursor:grabbing}.chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:0 13px 12px;color:#8A919B;font:9px var(--mono)}#chartOverlayMeta{color:#6B7280;font-size:8px}.signal-card{position:relative}.signal-card:before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--purple),rgba(10,11,13,0.12))}.signal-card.buy:before{background:linear-gradient(90deg,var(--green),rgba(15,157,88,0.12))}.signal-card.sell:before{background:linear-gradient(90deg,var(--red),rgba(217,48,37,0.12))}.signal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:17px 15px 10px}.signal-kicker{color:#0A0B0D;font-size:9px;font-weight:850;letter-spacing:.16em}.signal-status{font:800 8px var(--mono);letter-spacing:.08em;color:#4A5260}.signal-main{padding:0 15px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}.signal-word{font-size:34px;line-height:1;font-weight:950;letter-spacing:-.06em;color:#6B7280}.signal-word.buy{color:var(--green);text-shadow:0 0 20px rgba(15,157,88,0.16)}.signal-word.sell{color:var(--red);text-shadow:0 0 20px rgba(217,48,37,0.16)}.signal-reason{margin-top:6px;color:#6B7280;font-size:9px;line-height:1.4}.pip-note{font:9px var(--mono);color:#6B7280;border:1px solid var(--line);border-radius:8px;padding:6px 7px;white-space:nowrap}.levels{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid rgba(10,11,13,0.084)}.level{padding:12px 4px;text-align:center;min-width:0}.level+.level{border-left:1px solid rgba(10,11,13,0.072)}.level-label{color:#4A5260;font-size:8px;font-weight:850;letter-spacing:.11em}.level-value{margin-top:6px;font:750 12px var(--mono);white-space:nowrap;color:#0A0B0D}.level.sl .level-value{color:#d93025}.level.tp .level-value{color:#0f9d58}.level-hint{margin-top:4px;color:#8A919B;font:8px var(--mono)}.targets{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid rgba(10,11,13,0.066)}.target{padding:10px 2px;text-align:center}.target+.target{border-left:1px solid rgba(10,11,13,0.054)}.target small{display:block;color:#8A919B;font-size:8px;font-weight:800}.target b{display:block;color:#0f9d58;font:700 10px var(--mono);margin-top:4px}.perf-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 12px}
+@media(max-width:520px){.perf-grid{grid-template-columns:1fr}}
+.perf-card{border:1px solid var(--line);border-radius:19px;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(255,255,255,1));box-shadow:0 18px 50px rgba(16,24,40,.14);padding:14px 15px 13px}
+.perf-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.perf-kicker{font-size:8.5px;font-weight:850;letter-spacing:.16em;color:#8A919B}
+.perf-note{font:700 8.5px ui-monospace,monospace;color:#98A2B3}
+.perf-wr{display:flex;align-items:baseline;gap:7px;margin:8px 0 2px}
+.perf-wr b{font:900 40px/1 ui-monospace,monospace;letter-spacing:-.05em;color:#0A0B0D}
+.perf-wr span{font:800 10px ui-monospace,monospace;letter-spacing:.12em;color:#8A919B}
+.perf-bar{height:7px;border-radius:999px;background:#EEF1F5;overflow:hidden;margin:9px 0 7px}
+.perf-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#0f9d58,#34d399);transition:width .4s ease}
+.perf-legend{display:flex;gap:10px;flex-wrap:wrap;font:700 9px ui-monospace,monospace;color:#6B7280}
+.perf-legend .w{color:#0b7a44}.perf-legend .l{color:#b42318}
+.perf-foot{margin-top:8px;font-size:8px;line-height:1.5;color:#98A2B3}
+.perf-dir{font:900 26px/1.1 system-ui;letter-spacing:-.02em;margin:9px 0 4px;color:#6B7280}
+.perf-dir.buy{color:#0f9d58}.perf-dir.sell{color:#d93025}
+.perf-levels{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:6px}
+.perf-levels>div{border:1px solid var(--line);border-radius:10px;padding:7px 5px;text-align:center}
+.perf-levels small{display:block;font-size:7.5px;font-weight:850;letter-spacing:.1em;color:#8A919B;margin-bottom:3px}
+.perf-levels b{font:750 11px ui-monospace,monospace;color:#0A0B0D}
+.perf-levels .sl b{color:#d93025}.perf-levels .tp b{color:#0f9d58}
+.perf-risk{margin-top:8px;display:inline-block;font:800 8.5px ui-monospace,monospace;padding:4px 8px;border-radius:7px;background:#FFF4E5;color:#9a5b00;border:1px solid #F3D9A4}
+.perf-btn{width:100%;margin-top:10px;border:1px solid rgba(10,11,13,.12);border-radius:11px;background:linear-gradient(135deg,#0A0B0D,#0A0B0D);color:#fff;font:800 10px system-ui;padding:9px;letter-spacing:.02em}
+.signal-detail-card{padding:0}
 .sd-head{display:flex;justify-content:space-between;align-items:center;padding:14px 15px 4px}
 .sd-kicker{font-size:8.5px;font-weight:850;letter-spacing:.18em;color:#8A919B}
 .sd-dir{font:800 10px ui-monospace,monospace;letter-spacing:.1em;padding:5px 11px;border-radius:999px;background:rgba(15,157,88,.12);color:#0b7a44;border:1px solid rgba(15,157,88,.25)}
@@ -2222,7 +2245,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v202</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v203</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch"><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news">⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill"><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data">↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn">Keluar</button></div>
     </header>
     <nav class="utility-row" aria-label="Tools">
@@ -2252,7 +2275,28 @@ body.landing-open{overflow:hidden}
       <div class="fault-actions"><button class="small-btn" id="faultReload" type="button">Muat ulang</button><button class="small-btn" id="faultClose" type="button">Tutup</button></div>
     </div>
 
-    <section class="hero-grid" id="dashHero" aria-label="Ringkasan pasar">
+    <section class="perf-grid" id="perfDash" aria-label="Performa dan sinyal aktif">
+      <article class="perf-card">
+        <div class="perf-head"><span class="perf-kicker">PERFORMA XAUUSD</span><span class="perf-note" id="perfNote">memuat…</span></div>
+        <div class="perf-wr"><b id="perfWr">—</b><span>W/R</span></div>
+        <div class="perf-bar"><i id="perfBarWin"></i></div>
+        <div class="perf-legend"><span class="w" id="perfWon">— menang</span><span class="l" id="perfLost">— kalah</span><span id="perfOpen">— terbuka</span></div>
+        <div class="perf-foot" id="perfFoot">Dihitung dari rencana yang sudah selesai. R:R 1:5 — bukan janji hasil.</div>
+      </article>
+      <article class="perf-card">
+        <div class="perf-head"><span class="perf-kicker">SINYAL AKTIF</span><span class="perf-note" id="perfActiveNote">—</span></div>
+        <div class="perf-dir" id="perfActiveDir">TIDAK ADA</div>
+        <div class="perf-levels">
+          <div><small>ENTRY</small><b id="perfEntry">—</b></div>
+          <div class="sl"><small>SL</small><b id="perfSl">—</b></div>
+          <div class="tp"><small>TP1</small><b id="perfTp1">—</b></div>
+        </div>
+        <div class="perf-risk hidden" id="perfRisk"></div>
+        <button class="perf-btn" type="button" id="perfGoSignals">Lihat detail sinyal →</button>
+      </article>
+    </section>
+
+    <section class="hero-grid hidden" id="dashHero" aria-label="Ringkasan pasar">
       <div class="hero-tile accent-price">
         <span class="hero-label" id="heroPriceLabel">HARGA MID</span>
         <b class="hero-value" id="heroPrice">—</b>
@@ -2487,7 +2531,7 @@ body.landing-open{overflow:hidden}
           </div>
         </article>
 
-        <!-- v202: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
+        <!-- v203: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
              nama instrumen besar, chip status, kotak INDICATOR/EVENT, ENTRY/SL/TP,
              lalu TP1–TP5 berbentuk chip dengan kelipatan R. Semua angka disalin dari
              data yang sudah ada di kartu sinyal, jadi tidak ada angka baru/palsu. -->
@@ -2508,12 +2552,12 @@ body.landing-open{overflow:hidden}
           <div class="sd-tps" id="sdTps"></div>
           <div class="sd-foot" id="sdMeta">—</div>
           <div class="sd-disc" id="sdDisc">Acuan teknikal, bukan jaminan hasil. Entry/SL/TP diisi manual di MT5 — tanpa auto-order. R:R tetap 1:5 (TP1 = 1R … TP5 = 5R).</div>
-          <div class="signal-disclaimer" id="signalDisclaimer">Acuan teknikal. Entry, SL, TP diisi manual di MT5 — tanpa auto-order. Level dikunci per candle M5. Batas SL: GOLD 60 pip, BTC & US100 100 pip. SL minimal 1× ATR M5 (mode Normal) supaya tidak kena noise — setup yang SL-nya lebih tipis dilewati, bukan dipersempit.</div>
+          <div class="signal-disclaimer hidden" id="signalDisclaimer">Acuan teknikal. Entry, SL, TP diisi manual di MT5 — tanpa auto-order. Level dikunci per candle M5. Batas SL: GOLD 60 pip, BTC & US100 100 pip. SL minimal 1× ATR M5 (mode Normal) supaya tidak kena noise — setup yang SL-nya lebih tipis dilewati, bukan dipersempit.</div>
         </article>
 
         <!-- v194: SAKELAR NOTIFIKASI — harus ada tombol on/off yang jelas.
              Notifikasi dikirim SERVER tiap 5 menit, jadi tetap masuk walau app ditutup. -->
-        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v202">
+        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v203">
           <div class="push-head">
             <div class="push-copy">
               <div class="push-title">Notifikasi sinyal</div>
@@ -2861,7 +2905,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v202</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v203</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -6408,7 +6452,7 @@ let zoneSignalState = null;
       clearTimeout(sigToastTimer);
       sigToastTimer=setTimeout(()=>box.classList.add('hidden'),9000);
     }
-    // v202: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
+    // v203: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
     // bunyi + getar. Ini jalan walau Chrome memblokir notifikasi situs.
     let ppkAudio=null;
     function ppkBeep(kind){
@@ -6434,7 +6478,55 @@ let zoneSignalState = null;
     function ppkVibrate(kind){
       try{ if(navigator.vibrate) navigator.vibrate(kind==='tp'?[90,60,90,60,140]:[120,70,120]); }catch(err){}
     }
-    /* ===== v202: HALAMAN DETAIL SINYAL =====
+    /* ===== v203: KARTU PERFORMA + SINYAL AKTIF (Home) =====
+       Sumber: Edge Function ppk-stats — dihitung dari status nyata di ppk_signal_feed.
+       Tidak ada angka karangan; kalau server tidak menjawab, tampil "—". */
+    const PPK_STATS='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-stats';
+    let perfLoadedAt=0;
+    async function paintPerfDash(){
+      try{
+        const r=await fetch(PPK_STATS,{cache:'no-store'});
+        const j=await r.json();
+        if(!j||!j.ok)return;
+        const c=j.counts||{};
+        if($('perfWr'))$('perfWr').textContent=(c.winrate==null?'—':c.winrate+'%');
+        if($('perfBarWin'))$('perfBarWin').style.width=((c.winrate==null?0:c.winrate))+'%';
+        if($('perfWon'))$('perfWon').textContent=(c.won||0)+' '+tx('menang','won');
+        if($('perfLost'))$('perfLost').textContent=(c.lost||0)+' '+tx('kalah','lost');
+        if($('perfOpen'))$('perfOpen').textContent=(c.open||0)+' '+tx('terbuka','open');
+        if($('perfNote'))$('perfNote').textContent=(c.closed||0)+' '+tx('selesai','closed')+' · '+(c.total||0)+' '+tx('total','total');
+        const a=j.active;
+        const dirEl=$('perfActiveDir');
+        if(dirEl&&a){
+          dirEl.textContent=String(a.dir||'—');
+          dirEl.className='perf-dir '+(a.dir==='BUY'?'buy':a.dir==='SELL'?'sell':'');
+          if($('perfEntry'))$('perfEntry').textContent=fmtNumShort(a.entry);
+          if($('perfSl'))$('perfSl').textContent=fmtNumShort(a.sl);
+          const tps=Array.isArray(a.tps)?a.tps:[];
+          if($('perfTp1'))$('perfTp1').textContent=tps.length?fmtNumShort(tps[0]):'—';
+          if($('perfActiveNote'))$('perfActiveNote').textContent=(a.tf||'M5')+' · '+String(a.created_at||'').slice(11,16)+' UTC';
+          const rk=$('perfRisk');
+          if(rk){ if(a.risk_label){rk.textContent=a.risk_label+(a.sl_pips?' · '+a.sl_pips+' pip':'');rk.classList.remove('hidden');}else rk.classList.add('hidden'); }
+        }else if(dirEl){
+          dirEl.textContent=tx('TIDAK ADA','NONE');
+          dirEl.className='perf-dir';
+          if($('perfEntry'))$('perfEntry').textContent='—';
+          if($('perfSl'))$('perfSl').textContent='—';
+          if($('perfTp1'))$('perfTp1').textContent='—';
+          if($('perfRisk'))$('perfRisk').classList.add('hidden');
+          if($('perfActiveNote'))$('perfActiveNote').textContent=tx('menunggu setup','waiting');
+        }
+        perfLoadedAt=Date.now();
+      }catch(e){}
+    }
+    $('perfGoSignals')&&$('perfGoSignals').addEventListener('click',()=>{
+      const tab=document.querySelector('[data-view="signals"]')||document.querySelector('[data-tab="signals"]');
+      if(tab)tab.click();else if(window.showView)try{window.showView('signals');}catch(e){}
+    });
+    try{paintPerfDash();}catch(e){}
+    setInterval(()=>{try{if(Date.now()-perfLoadedAt>60000)paintPerfDash();}catch(e){}},15000);
+
+    /* ===== v203: HALAMAN DETAIL SINYAL =====
        Menyalin angka yang SUDAH tampil di kartu sinyal (entry/SL/TP1–TP5, label risiko,
        arah, instrumen) ke kartu "SIGNAL DETAIL" bergaya kartu acuan user.
        Tidak ada angka baru yang dikarang: sumbernya elemen DOM yang sama. */
@@ -6456,7 +6548,10 @@ let zoneSignalState = null;
       if($('sdTp'))$('sdTp').textContent=txt('tp1')||'—';
       const mode=(()=>{try{const zs=window.memberApp&&window.memberApp.zoneSignal;return zs&&zs.mode?String(zs.mode).toUpperCase():'';}catch(e){return '';}})();
       const ind=$('sdIndicator');
-      if(ind)ind.textContent=mode?(mode==='OB'?'Zona OB':'Zona '+mode):tx('Zona OB / SND','OB / SND zone');
+      if(ind){
+        const map={'OB':'Zona OB','SND':'Zona SND','ZONE':'Zona SND','TREND':'Ikut tren','SWEEP':'Sweep likuiditas','BOS':'BOS / struktur'};
+        ind.textContent=map[mode]||(mode?('Zona '+mode):tx('Zona OB / SND','OB / SND zone'));
+      }
       const ev=$('sdEvent');if(ev)ev.textContent=live?tx('ENTRY','ENTRY'):tx('MENUNGGU','WAITING');
       const risk=txt('zoneRiskChip'),rEl=$('sdRisk');
       if(rEl){if(risk){rEl.textContent=risk;rEl.classList.remove('hidden');}else rEl.classList.add('hidden');}
@@ -6470,8 +6565,8 @@ let zoneSignalState = null;
         }
       }
       const meta=$('sdMeta');
-      if(meta&&!meta.dataset.stamp){
-        meta.dataset.stamp='1';
+      if(meta&&meta.dataset.word!==word){
+        meta.dataset.word=word;
         const now=new Date();
         const tgl=now.toLocaleDateString(isEN()?'en-GB':'id-ID',{day:'2-digit',month:'short',year:'numeric'});
         const jam=now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
@@ -6512,7 +6607,7 @@ let zoneSignalState = null;
       for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
       return out;
     }
-    // v202: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
+    // v203: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
     // bukan pesan galat mentah. Ini penyebab tersering "notif tidak muncul" di HP member.
     function pushEnvHint(){
       const ua=String(navigator.userAgent||'');
@@ -6522,7 +6617,7 @@ let zoneSignalState = null;
       if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter/i.test(ua))return tx('Peramban di dalam aplikasi (WhatsApp/Instagram) tidak bisa memasang notifikasi. Buka tautan ini di Chrome.','In-app browsers (WhatsApp/Instagram) cannot register notifications. Open this link in Chrome.');
       return '';
     }
-    // v202: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
+    // v203: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
     // pengaturan izin situs — supaya member tinggal menempel di kolom alamat Chrome.
     const PUSH_PERM_URL='chrome://settings/content/siteDetails?site=https%3A%2F%2Faanhariaprilian2-ux.github.io';
     function pushDeniedHint(){
@@ -6531,7 +6626,7 @@ let zoneSignalState = null;
       return tx('Notifikasi HP diblokir Chrome. Buka: Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan. Suara & getar tetap jalan sekarang.','Notifications are blocked in Chrome. Open: Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow. Sound & vibration already work now.');
     }
     async function pushToken(){
-      // v202b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // v203b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
       // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
       // pernah terdaftar. Sekarang token diambil dari window.memberApp.
       try{
