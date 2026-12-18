@@ -1055,8 +1055,9 @@
     $('tabBar')?.classList.remove('hidden');
   }
 
-  const VIEWS = ['home', 'chart', 'live', 'signals', 'stats', 'news', 'analyzer'];
+  const VIEWS = ['home', 'chart', 'live', 'signals', 'stats', 'news', 'analyzer', 'market'];
   let currentView = 'home';
+  window.PPKShowView = (n) => showView(n);
 
   // v187: modul berat dimuat saat tabnya benar-benar dibuka (bukan saat login).
   function lazyModule(src, after) {
