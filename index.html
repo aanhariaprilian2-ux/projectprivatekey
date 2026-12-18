@@ -81,7 +81,7 @@
 .perf-levels .sl b{color:#d93025}.perf-levels .tp b{color:#0f9d58}
 .perf-risk{margin-top:8px;display:inline-block;font:800 8.5px ui-monospace,monospace;padding:4px 8px;border-radius:7px;background:#FFF4E5;color:#9a5b00;border:1px solid #F3D9A4}
 .perf-btn{width:100%;margin-top:10px;border:1px solid rgba(10,11,13,.12);border-radius:11px;background:linear-gradient(135deg,#0A0B0D,#0A0B0D);color:#fff;font:800 10px system-ui;padding:9px;letter-spacing:.02em}
-/* ==== v207: kalender ekonomi + daftar pasar ==== */
+/* ==== v208: kalender ekonomi + daftar pasar ==== */
 .cal-seg{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 0 12px;padding:0 5px}
 .cal-seg-btn{position:relative;background:none;border:0;padding:10px 2px 11px;font:800 15.5px system-ui;color:#98A2B3;letter-spacing:-.01em}
 .cal-seg-btn.active{color:#0A0B0D}
@@ -130,7 +130,7 @@
 .mk-more{display:none;padding:0 12px 11px 56px;font:700 9.5px ui-monospace,monospace;color:#8A919B;gap:10px;flex-wrap:wrap}
 .mk-more.show{display:flex}
 .mk-foot{font-size:9px;color:#98A2B3;margin:11px 5px 0;line-height:1.55}
-/* ==== v207: panel indikator (Chart) ==== */
+/* ==== v208: panel indikator (Chart) ==== */
 .ind-strip{display:flex;gap:6px;flex-wrap:wrap;padding:0 13px 10px}
 .ind-strip:empty{display:none}
 .ind-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:999px;background:#fff;padding:5px 9px;font:750 8.5px ui-monospace,monospace;color:#4A5260}
@@ -1381,7 +1381,7 @@
     /* ---------- v172: ringkasan pasar hanya di Home, header lebih rapat ---------- */
     body[data-view]:not([data-view="home"]) #dashHero{display:none}
     body[data-view="home"] #dashHero,body:not([data-view]) #dashHero{display:grid}
-    /* v207: kartu SIGNAL DETAIL hanya boleh tampil di Home & tab Signals.
+    /* v208: kartu SIGNAL DETAIL hanya boleh tampil di Home & tab Signals.
        Sebelumnya kartu ini ikut tampil di tab lain (News/Chart/Stats/Analyzer). */
     body[data-view]:not([data-view="home"]):not([data-view="signals"]) #signalDetailCard{display:none!important}
     body[data-view]:not([data-view="home"]):not([data-view="signals"]) #dashboard > .grid{display:none!important}
@@ -2348,7 +2348,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v207</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v208</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch" hidden><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news" hidden>⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill" hidden><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data" hidden>↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn" hidden>Keluar</button></div>
     </header>
     <nav class="utility-row hidden" aria-label="Tools" data-ppk-moved="menu">
@@ -2614,7 +2614,7 @@ body.landing-open{overflow:hidden}
             <button class="tf-btn" data-tf="M1">M1</button><button class="tf-btn" data-tf="M5">M5</button><button class="tf-btn active" data-tf="M15">M15</button><button class="tf-btn" data-tf="M30">M30</button><button class="tf-btn" data-tf="H1">H1</button><button class="tf-btn" data-tf="H4">H4</button><button class="tf-btn" data-tf="D1">D1</button>
           </nav>
           <div class="chart-nav-row"><span class="chart-interaction-hint" id="chartInteractionHint">Seret · pinch zoom</span><div class="chart-nav-buttons"><button class="chart-nav-btn" id="chartZoomOutBtn" type="button" aria-label="Perkecil chart" title="Perkecil">−</button><button class="chart-nav-btn" id="chartZoomInBtn" type="button" aria-label="Perbesar chart" title="Perbesar">+</button><button class="chart-nav-btn" id="chartResetBtn" type="button">Live</button></div></div>
-          <div class="chart-draw-row"><button class="chart-nav-btn" id="indOpenBtn" type="button" aria-haspopup="dialog">⌗ Indikator</button><button class="chart-nav-btn active" id="chartRuleOverlayBtn" type="button" aria-pressed="true">BOS/OB: Nyala</button><button class="chart-nav-btn active" id="chartSRBtn" type="button" aria-pressed="true">Auto S/R: Nyala</button><button class="chart-nav-btn active" id="chartZoneBtn" type="button" aria-pressed="true">Zona: Nyala</button><button class="chart-nav-btn" id="chartTrendlineBtn" type="button" aria-pressed="false">Garis tren</button><button class="chart-nav-btn" id="chartLevelBtn" type="button" aria-pressed="false">Level harga</button><button class="chart-nav-btn" id="chartClearDrawingsBtn" type="button">Hapus gambar</button><span id="chartDrawStatus" role="status">Mode normal</span></div>
+          <div class="chart-draw-row"><button class="chart-nav-btn" id="smcBtn" type="button" aria-pressed="true">SMC: Nyala</button><button class="chart-nav-btn" id="indOpenBtn" type="button" aria-haspopup="dialog">⌗ Indikator</button><button class="chart-nav-btn active" id="chartRuleOverlayBtn" type="button" aria-pressed="true">BOS/OB: Nyala</button><button class="chart-nav-btn active" id="chartSRBtn" type="button" aria-pressed="true">Auto S/R: Nyala</button><button class="chart-nav-btn active" id="chartZoneBtn" type="button" aria-pressed="true">Zona: Nyala</button><button class="chart-nav-btn" id="chartTrendlineBtn" type="button" aria-pressed="false">Garis tren</button><button class="chart-nav-btn" id="chartLevelBtn" type="button" aria-pressed="false">Level harga</button><button class="chart-nav-btn" id="chartClearDrawingsBtn" type="button">Hapus gambar</button><span id="chartDrawStatus" role="status">Mode normal</span></div>
           <div class="chart-wrap"><canvas id="chart" aria-label="Chart XAUUSD dari feed eksternal"></canvas></div>
           <div class="ind-strip" id="indStrip"></div>
           <div class="chart-foot"><span id="chartRange">—</span><span id="chartOverlayMeta">Menunggu penanda BOS/OB H1/M30</span><span id="closedCandleNote">Candle tertutup</span></div>
@@ -2647,7 +2647,7 @@ body.landing-open{overflow:hidden}
           </div>
         </article>
 
-        <!-- v207: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
+        <!-- v208: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
              nama instrumen besar, chip status, kotak INDICATOR/EVENT, ENTRY/SL/TP,
              lalu TP1–TP5 berbentuk chip dengan kelipatan R. Semua angka disalin dari
              data yang sudah ada di kartu sinyal, jadi tidak ada angka baru/palsu. -->
@@ -2673,7 +2673,7 @@ body.landing-open{overflow:hidden}
 
         <!-- v194: SAKELAR NOTIFIKASI — harus ada tombol on/off yang jelas.
              Notifikasi dikirim SERVER tiap 5 menit, jadi tetap masuk walau app ditutup. -->
-        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v207">
+        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v208">
           <div class="push-head">
             <div class="push-copy">
               <div class="push-title">Notifikasi sinyal</div>
@@ -2982,7 +2982,7 @@ body.landing-open{overflow:hidden}
       return (Number(c.slCount)||0)>=2?Math.max(0,(Number(c.slCount)||0)):0;
     }
     let planLock={key:null,at:0}; // v101: level yang sudah tampil tidak pindah-pindah
-    let chartZonesSource='M5',chartStructure=null,lastSignalSlAt=readCool().lastSlAt,chartDrawingMode=null,chartDraftPoint=null,chartDrawings=[],chartProjection=null,lastSignalEventState=null,chartDrawPointerTapAt=0,chartRuleOverlaysEnabled=true,chartOverlayEvents={},chartSupportResistanceEnabled=true,chartZonesEnabled=true,chartSRLevels={},chartZones=[],zoneSignal=null;
+    let chartZonesSource='M5',chartStructure=null,lastSignalSlAt=readCool().lastSlAt,chartDrawingMode=null,chartDraftPoint=null,chartDrawings=[],chartProjection=null,lastSignalEventState=null,chartDrawPointerTapAt=0,chartSmcEnabled=(localStorage.getItem('ppk_smc')!=='0'),chartRuleOverlaysEnabled=true,chartOverlayEvents={},chartSupportResistanceEnabled=true,chartZonesEnabled=true,chartSRLevels={},chartZones=[],zoneSignal=null;
 const ZONE_MAX = 6, ZONE_PER_TYPE = 3, ZONE_MIN_BARS = 3;
     const ZONE_MAX_AGE_MS = 8*60*60*1000; // v100: zona lebih tua dari 8 jam tidak dipakai sebagai pemicu
 let ZONE_PIP_BUFFER = 1, ZONE_MAX_PIPS = 30, ZONE_MIN_PIPS = 4;
@@ -3021,7 +3021,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v207</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v208</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -5904,6 +5904,110 @@ let zoneSignalState = null;
     function chartDistance(touches){const dx=touches[0].clientX-touches[1].clientX,dy=touches[0].clientY-touches[1].clientY;return Math.max(1,Math.hypot(dx,dy));}
     function newChartPan(x,y){const p=chartProjection,rect=chart.getBoundingClientRect();return{type:'pan',startX:x,startY:y,startOffset:chartOffset,startPriceShift:chartPriceShift,startPriceSpan:p?Math.max(.01,p.max-p.min):0,startPlotHeight:p?.plotH||Math.max(1,rect.height-44)};}
     function panChartFrom(gesture,currentX,currentY,width){const px=Math.max(1,width),dy=currentY-gesture.startY;chartOffset=clampChartOffset(gesture.startOffset-(currentX-gesture.startX)*chartVisibleBars/px);if(gesture.startPriceSpan>0&&gesture.startPlotHeight>0)chartPriceShift=Math.max(-gesture.startPriceSpan,Math.min(gesture.startPriceSpan,gesture.startPriceShift+dy*gesture.startPriceSpan/gesture.startPlotHeight));drawChart();}
+    /* ===== v208: lapisan SMC bergaya acuan user (EQH/EQL, Strong High, Weak Low) =====
+       Semua level dihitung dari candle yang benar-benar ada di series; tidak ada angka contoh. */
+    const fmtAxis=(v)=>{const n=Number(v);return isFinite(n)?n.toLocaleString('id-ID',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';};
+    function smcSwingPoints(bars,lb){
+      const out=[];
+      for(let i=lb;i<bars.length-lb;i++){
+        let isH=true,isL=true;
+        for(let j=i-lb;j<=i+lb;j++){
+          if(j===i)continue;
+          if(bars[j].high>bars[i].high)isH=false;
+          if(bars[j].low<bars[i].low)isL=false;
+          if(!isH&&!isL)break;
+        }
+        if(isH)out.push({i:i,type:'H',price:bars[i].high});
+        if(isL)out.push({i:i,type:'L',price:bars[i].low});
+      }
+      return out;
+    }
+    function drawSMC(c,bars,left,right,top,bottom,step,y){
+      if(!chartSmcEnabled||bars.length<12)return;
+      const pts=smcSwingPoints(bars,Math.max(2,Math.min(4,Math.round(bars.length/24))));
+      if(pts.length<3)return;
+      const mono=getComputedStyle(document.documentElement).getPropertyValue('--mono');
+      const lastBar=bars[bars.length-1];
+      let atrSum=0,atrN=0;
+      for(let i=1;i<bars.length;i++){atrSum+=Math.abs(bars[i].high-bars[i].low);atrN++;}
+      const atr=atrN?atrSum/atrN:Math.abs(lastBar.close)*0.001;
+      const tol=Math.max(atr*0.35,Math.abs(lastBar.close)*0.0004);
+      c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
+      c.font='bold 7px '+mono;c.textBaseline='middle';c.textAlign='left';
+      let lastH=null,lastL=null;
+      pts.forEach(pt=>{
+        const x=left+pt.i*step+step/2;
+        if(pt.type==='H'){
+          if(lastH&&Math.abs(pt.price-lastH.price)<=tol){
+            const yy=y(lastH.price),x0=left+lastH.i*step+step/2;
+            c.globalAlpha=.6;c.strokeStyle='#d93025';c.setLineDash([3,3]);c.beginPath();c.moveTo(x0,yy);c.lineTo(x,yy);c.stroke();c.setLineDash([]);
+            c.globalAlpha=1;c.fillStyle='#d93025';
+            const tx=Math.max(left+3,Math.min(right-24,x-24));
+            if(chartLabelPlace(c,'EQH',tx,yy-8,11))c.fillText('EQH',tx,yy-8);
+          }
+          lastH=pt;
+        }else{
+          if(lastL&&Math.abs(pt.price-lastL.price)<=tol){
+            const yy=y(lastL.price),x0=left+lastL.i*step+step/2;
+            c.globalAlpha=.6;c.strokeStyle='#0f9d58';c.setLineDash([3,3]);c.beginPath();c.moveTo(x0,yy);c.lineTo(x,yy);c.stroke();c.setLineDash([]);
+            c.globalAlpha=1;c.fillStyle='#0f9d58';
+            const tx=Math.max(left+3,Math.min(right-24,x-24));
+            if(chartLabelPlace(c,'EQL',tx,yy+9,11))c.fillText('EQL',tx,yy+9);
+          }
+          lastL=pt;
+        }
+      });
+      const highs=pts.filter(p=>p.type==='H'),lows=pts.filter(p=>p.type==='L');
+      // Strong High = swing high terdekat yang belum ditembus (di atas harga) → garis atap
+      // Weak Low   = swing low terdekat yang belum ditembus (di bawah harga) → garis lantai
+      const above=highs.filter(p=>p.price>lastBar.close).sort((a,b)=>a.price-b.price);
+      const below=lows.filter(p=>p.price<lastBar.close).sort((a,b)=>b.price-a.price);
+      const strongHigh=above.length?above[0]:null;
+      const weakLow=below.length?below[0]:null;
+      if(strongHigh){
+        const yy=y(strongHigh.price);
+        if(yy>=top&&yy<=bottom){
+          c.globalAlpha=.85;c.strokeStyle='#d93025';c.lineWidth=1.1;c.setLineDash([]);
+          c.beginPath();c.moveTo(left+strongHigh.i*step,yy);c.lineTo(right,yy);c.stroke();
+          c.globalAlpha=1;c.fillStyle='#d93025';c.textAlign='right';
+          if(chartLabelPlace(c,'Strong High',right-4,yy-9,11,'right'))c.fillText('Strong High',right-4,yy-9);
+          c.textAlign='left';
+        }
+      }
+      if(weakLow){
+        const yy=y(weakLow.price);
+        if(yy>=top&&yy<=bottom){
+          c.globalAlpha=.85;c.strokeStyle='#0f9d58';c.lineWidth=1.1;c.setLineDash([]);
+          c.beginPath();c.moveTo(left+weakLow.i*step,yy);c.lineTo(right,yy);c.stroke();
+          c.globalAlpha=1;c.fillStyle='#0b7a44';c.textAlign='right';
+          if(chartLabelPlace(c,'Weak Low',right-4,yy+9,11,'right'))c.fillText('Weak Low',right-4,yy+9);
+          c.textAlign='left';
+        }
+      }
+      c.restore();
+    }
+    function drawLastPriceTags(c,left,right,top,bottom,y,w){
+      if(!quote)return;
+      const bid=Number(quote.bid),ask=Number(quote.ask),mid=Number(quote.mid||quote.bid);
+      if(!isFinite(mid))return;
+      const yy=y(mid);
+      if(yy<top-24||yy>bottom+24)return;
+      const mono=getComputedStyle(document.documentElement).getPropertyValue('--mono');
+      c.save();c.beginPath();c.rect(left,top,right-left,bottom-top);c.clip();
+      c.strokeStyle='#0A0B0D';c.globalAlpha=.42;c.lineWidth=1;c.setLineDash([1,3]);
+      c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();
+      c.restore();
+      const axisX=right+2,axisW=Math.max(44,w-axisX-1);
+      const tag=(price,color,dy)=>{
+        if(!isFinite(price))return;
+        const ty=Math.max(top,Math.min(bottom-13,yy+dy));
+        c.globalAlpha=.96;c.fillStyle=color;c.fillRect(axisX,ty,axisW,13);
+        c.globalAlpha=1;c.fillStyle='#ffffff';c.font='bold 7px '+mono;c.textAlign='left';c.textBaseline='middle';
+        c.fillText(fmtAxis(price),axisX+3,ty+6.5);
+      };
+      tag(ask,'#d93025',-14);
+      tag(bid,'#0f9b6c',1);
+    }
     function drawChart(){
       if(!chart||!chartCtx)return;const rect=chart.getBoundingClientRect();if(!rect.width||!rect.height)return;const dpr=Math.min(window.devicePixelRatio||1,3);chart.width=Math.round(rect.width*dpr);chart.height=Math.round(rect.height*dpr);chartCtx.setTransform(dpr,0,0,dpr,0,0);
       const c=chartCtx,w=rect.width,h=rect.height;c.clearRect(0,0,w,h);const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffffff');c.fillStyle=bg;c.fillRect(0,0,w,h);chartProjection=null;updateChartOverlayMeta();
@@ -5913,7 +6017,7 @@ let zoneSignalState = null;
       const y=v=>bottom-(v-min)/(max-min)*plotH,step=plotW/visibleCount,bw=Math.max(2,Math.min(7,step*.58));chartProjection={bars,allBars,start,end,max,min,left,right,top,bottom,plotW,plotH,step};
       c.save();c.globalAlpha=.055;c.fillStyle='#1e88e5';c.font=`900 ${Math.min(30,w*.085)}px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;c.textAlign='center';c.textBaseline='middle';c.fillText('XAUUSD',left+plotW/2,top+plotH/2);c.restore();
       c.font=`9px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;c.textBaseline='middle';
-      for(let i=0;i<=4;i++){const yy=top+plotH*i/4,val=max-(max-min)*i/4;c.strokeStyle='rgba(13,60,120,0.12)';c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillStyle='#3d5a7d';c.textAlign='left';c.fillText(fmt(val),right+6,yy);}
+      for(let i=0;i<=4;i++){const yy=top+plotH*i/4,val=max-(max-min)*i/4;c.strokeStyle='rgba(13,60,120,0.12)';c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.fillStyle='#3d5a7d';c.textAlign='left';c.fillText(fmtAxis(val),right+4,yy);}
       for(let i=0;i<=3;i++){const xx=left+plotW*i/3;c.strokeStyle='rgba(13,99,201,0.042)';c.beginPath();c.moveTo(xx,top);c.lineTo(xx,bottom);c.stroke();}
       bars.forEach((b,i)=>{const x=left+i*step+step/2,up=b.close>=b.open,color=up?'#0f9d58':'#d93025';c.strokeStyle=color;c.fillStyle=color;c.lineWidth=1;c.beginPath();c.moveTo(x,y(b.high));c.lineTo(x,y(b.low));c.stroke();const oy=y(b.open),cy=y(b.close),bh=Math.max(1.5,Math.abs(oy-cy));c.globalAlpha=up?.96:.92;c.fillRect(x-bw/2,Math.min(oy,cy),bw,bh);c.globalAlpha=1;});
       {
@@ -5969,7 +6073,7 @@ let zoneSignalState = null;
         }
       }
       if(quote){const py=y(Number(quote.mid));c.save();c.setLineDash([4,4]);c.strokeStyle='rgba(13,60,120,0.20)';c.beginPath();c.moveTo(left,py);c.lineTo(right,py);c.stroke();c.restore();c.fillStyle='#0b5cad';c.fillRect(right+2,Math.max(top,Math.min(bottom-19,py-9)),w-right-3,18);c.fillStyle='#ffffff';c.font=`bold 9px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;c.textAlign='center';c.fillText(fmt(quote.mid),right+(w-right)/2,Math.max(top+9,Math.min(bottom-10,py)));}
-      const indexForTime=time=>{let lo=0,hi=allBars.length;while(lo<hi){const mid=(lo+hi)>>1;if(allBars[mid].time<time)lo=mid+1;else hi=mid;}return Math.max(0,Math.min(allBars.length-1,allBars[lo]?.time===time?lo:lo-1));};chartLabelReset();drawChartRuleOverlays(c,allBars,start,left,right,top,bottom,step,y);drawChartSRLevels(c,left,right,top,bottom,y);drawChartZones(c,allBars,start,left,right,top,bottom,y,step);c.save();c.beginPath();c.rect(left,top,plotW,plotH);c.clip();chartDrawings.forEach(d=>{if(d.type==='level'){const yy=y(d.price);if(yy<top||yy>bottom)return;c.strokeStyle='#1e88e5';c.fillStyle='#1e88e5';c.setLineDash([5,4]);c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.setLineDash([]);c.textAlign='left';c.textBaseline='middle';c.font=`bold 8px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;const lvlText=`LEVEL ${fmt(d.price)}`,lvlY=Math.max(top+6,yy-8);if(chartLabelPlace(c,lvlText,left+4,lvlY,12))c.fillText(lvlText,left+4,lvlY);}else if(d.type==='trendline'){const i1=indexForTime(d.p1.time),i2=indexForTime(d.p2.time);if(i1<0||i2<0)return;const x1=left+(i1-start+.5)*step,x2=left+(i2-start+.5)*step,y1=y(d.p1.price),y2=y(d.p2.price);c.strokeStyle='#1e88e5';c.fillStyle='#1e88e5';c.lineWidth=1.6;c.setLineDash([]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();[ [x1,y1],[x2,y2] ].forEach(([px,py])=>{c.beginPath();c.arc(px,py,3,0,Math.PI*2);c.fill();});}});if(chartDraftPoint){const ix=indexForTime(chartDraftPoint.time);if(ix>=0){const px=left+(ix-start+.5)*step,py=y(chartDraftPoint.price);c.fillStyle='#1e88e5';c.beginPath();c.arc(px,py,4,0,Math.PI*2);c.fill();}}c.restore();
+      const indexForTime=time=>{let lo=0,hi=allBars.length;while(lo<hi){const mid=(lo+hi)>>1;if(allBars[mid].time<time)lo=mid+1;else hi=mid;}return Math.max(0,Math.min(allBars.length-1,allBars[lo]?.time===time?lo:lo-1));};chartLabelReset();try{drawSMC(c,bars,left,right,top,bottom,step,y);}catch(e){}drawChartRuleOverlays(c,allBars,start,left,right,top,bottom,step,y);drawChartSRLevels(c,left,right,top,bottom,y);drawChartZones(c,allBars,start,left,right,top,bottom,y,step);try{drawLastPriceTags(c,left,right,top,bottom,y,w);}catch(e){}c.save();c.beginPath();c.rect(left,top,plotW,plotH);c.clip();chartDrawings.forEach(d=>{if(d.type==='level'){const yy=y(d.price);if(yy<top||yy>bottom)return;c.strokeStyle='#1e88e5';c.fillStyle='#1e88e5';c.setLineDash([5,4]);c.beginPath();c.moveTo(left,yy);c.lineTo(right,yy);c.stroke();c.setLineDash([]);c.textAlign='left';c.textBaseline='middle';c.font=`bold 8px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;const lvlText=`LEVEL ${fmt(d.price)}`,lvlY=Math.max(top+6,yy-8);if(chartLabelPlace(c,lvlText,left+4,lvlY,12))c.fillText(lvlText,left+4,lvlY);}else if(d.type==='trendline'){const i1=indexForTime(d.p1.time),i2=indexForTime(d.p2.time);if(i1<0||i2<0)return;const x1=left+(i1-start+.5)*step,x2=left+(i2-start+.5)*step,y1=y(d.p1.price),y2=y(d.p2.price);c.strokeStyle='#1e88e5';c.fillStyle='#1e88e5';c.lineWidth=1.6;c.setLineDash([]);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();[ [x1,y1],[x2,y2] ].forEach(([px,py])=>{c.beginPath();c.arc(px,py,3,0,Math.PI*2);c.fill();});}});if(chartDraftPoint){const ix=indexForTime(chartDraftPoint.time);if(ix>=0){const px=left+(ix-start+.5)*step,py=y(chartDraftPoint.price);c.fillStyle='#1e88e5';c.beginPath();c.arc(px,py,4,0,Math.PI*2);c.fill();}}c.restore();
       c.fillStyle='#5b7391';c.font=`8px ${getComputedStyle(document.documentElement).getPropertyValue('--mono')}`;c.textAlign='center';c.textBaseline='top';[0,1,2,3].forEach(i=>{const bi=Math.min(bars.length-1,Math.floor(i*(bars.length-1)/3));const b=bars[bi];c.fillText(shortDate(b.time),left+bi*step+step/2,bottom+7);});
       $('chartMeta').textContent=`${selectedTf} · ${bars.length} ${tr('candle tertutup','closed candles')}`;$('chartRange').textContent=`${shortDate(bars[0].time)} — ${shortDate(bars.at(-1).time)}`;
     }
@@ -6099,6 +6203,9 @@ let zoneSignalState = null;
     $('chartZoomInBtn').addEventListener('click',()=>setChartZoom(chartVisibleBars*.8));
     $('chartZoomOutBtn').addEventListener('click',()=>setChartZoom(chartVisibleBars*1.25));
     $('chartResetBtn').addEventListener('click',resetChartView);
+    function syncSmcBtn(){const b=$('smcBtn');if(!b)return;b.textContent=chartSmcEnabled?'SMC: Nyala':'SMC: Mati';b.setAttribute('aria-pressed',String(chartSmcEnabled));b.classList.toggle('active',chartSmcEnabled);}
+    $('smcBtn')&&$('smcBtn').addEventListener('click',()=>{chartSmcEnabled=!chartSmcEnabled;try{localStorage.setItem('ppk_smc',chartSmcEnabled?'1':'0');}catch(e){}syncSmcBtn();drawChart();});
+    try{syncSmcBtn();}catch(e){}
     $('chartRuleOverlayBtn').addEventListener('click',()=>{chartRuleOverlaysEnabled=!chartRuleOverlaysEnabled;updateChartOverlayButton();updateChartOverlayMeta();drawChart();});
     $('chartSRBtn').addEventListener('click',()=>{chartSupportResistanceEnabled=!chartSupportResistanceEnabled;updateChartSRButton();drawChart();});
     $('chartZoneBtn').addEventListener('click',()=>{chartZonesEnabled=!chartZonesEnabled;updateChartZoneButton();drawChart();});
@@ -6272,7 +6379,7 @@ let zoneSignalState = null;
   </div>
 
   <script>
-  /* v207 — item drawer yang menggantikan tombol header/utility yang disembunyikan.
+  /* v208 — item drawer yang menggantikan tombol header/utility yang disembunyikan.
      Cukup meneruskan klik ke tombol aslinya supaya tidak ada logika ganda. */
   (function(){
     'use strict';
@@ -6610,7 +6717,7 @@ let zoneSignalState = null;
       clearTimeout(sigToastTimer);
       sigToastTimer=setTimeout(()=>box.classList.add('hidden'),9000);
     }
-    // v207: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
+    // v208: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
     // bunyi + getar. Ini jalan walau Chrome memblokir notifikasi situs.
     let ppkAudio=null;
     function ppkBeep(kind){
@@ -6636,7 +6743,7 @@ let zoneSignalState = null;
     function ppkVibrate(kind){
       try{ if(navigator.vibrate) navigator.vibrate(kind==='tp'?[90,60,90,60,140]:[120,70,120]); }catch(err){}
     }
-    /* ===== v207: KARTU PERFORMA + SINYAL AKTIF (Home) =====
+    /* ===== v208: KARTU PERFORMA + SINYAL AKTIF (Home) =====
        Sumber: Edge Function ppk-stats — dihitung dari status nyata di ppk_signal_feed.
        Tidak ada angka karangan; kalau server tidak menjawab, tampil "—". */
     const PPK_STATS='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-stats';
@@ -6684,7 +6791,7 @@ let zoneSignalState = null;
     try{paintPerfDash();}catch(e){}
     setInterval(()=>{try{if(Date.now()-perfLoadedAt>60000)paintPerfDash();}catch(e){}},15000);
 
-    /* ===== v207: HALAMAN DETAIL SINYAL =====
+    /* ===== v208: HALAMAN DETAIL SINYAL =====
        Menyalin angka yang SUDAH tampil di kartu sinyal (entry/SL/TP1–TP5, label risiko,
        arah, instrumen) ke kartu "SIGNAL DETAIL" bergaya kartu acuan user.
        Tidak ada angka baru yang dikarang: sumbernya elemen DOM yang sama. */
@@ -6765,7 +6872,7 @@ let zoneSignalState = null;
       for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
       return out;
     }
-    // v207: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
+    // v208: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
     // bukan pesan galat mentah. Ini penyebab tersering "notif tidak muncul" di HP member.
     function pushEnvHint(){
       const ua=String(navigator.userAgent||'');
@@ -6775,7 +6882,7 @@ let zoneSignalState = null;
       if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter/i.test(ua))return tx('Peramban di dalam aplikasi (WhatsApp/Instagram) tidak bisa memasang notifikasi. Buka tautan ini di Chrome.','In-app browsers (WhatsApp/Instagram) cannot register notifications. Open this link in Chrome.');
       return '';
     }
-    // v207: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
+    // v208: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
     // pengaturan izin situs — supaya member tinggal menempel di kolom alamat Chrome.
     const PUSH_PERM_URL='chrome://settings/content/siteDetails?site=https%3A%2F%2Faanhariaprilian2-ux.github.io';
     function pushDeniedHint(){
@@ -6784,7 +6891,7 @@ let zoneSignalState = null;
       return tx('Notifikasi HP diblokir Chrome. Buka: Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan. Suara & getar tetap jalan sekarang.','Notifications are blocked in Chrome. Open: Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow. Sound & vibration already work now.');
     }
     async function pushToken(){
-      // v207b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // v208b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
       // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
       // pernah terdaftar. Sekarang token diambil dari window.memberApp.
       try{
@@ -7195,7 +7302,7 @@ let zoneSignalState = null;
   })();
   </script>
   <script>
-  /* ===== v207: KALENDER EKONOMI + DAFTAR PASAR =====
+  /* ===== v208: KALENDER EKONOMI + DAFTAR PASAR =====
      Semua angka dari sumber nyata:
        - kalender: Edge Function ppk-cal (jadwal ForexFactory, prakiraan & rilis sebelumnya)
        - pasar   : feed BiQuote (ScoreCM) di app ini
@@ -7454,7 +7561,7 @@ let zoneSignalState = null;
     <p class="ind-foot" id="indFoot">Semua nilai dihitung dari data feed yang sedang berjalan — bukan angka contoh.</p>
   </section>
   <script>
-  /* ===== v207: PANEL INDIKATOR (tab Chart) =====
+  /* ===== v208: PANEL INDIKATOR (tab Chart) =====
      - Daftar indikator versi PPK. Nilai diambil dari mesin yang sudah berjalan
        (bias struktur, ATR, zona, sesi, arah sinyal, label risiko) — tidak ada angka contoh.
      - Indikator bertanda vip:true hanya terbuka untuk VVIP (nama terlihat, isi terkunci).
