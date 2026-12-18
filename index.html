@@ -81,6 +81,55 @@
 .perf-levels .sl b{color:#d93025}.perf-levels .tp b{color:#0f9d58}
 .perf-risk{margin-top:8px;display:inline-block;font:800 8.5px ui-monospace,monospace;padding:4px 8px;border-radius:7px;background:#FFF4E5;color:#9a5b00;border:1px solid #F3D9A4}
 .perf-btn{width:100%;margin-top:10px;border:1px solid rgba(10,11,13,.12);border-radius:11px;background:linear-gradient(135deg,#0A0B0D,#0A0B0D);color:#fff;font:800 10px system-ui;padding:9px;letter-spacing:.02em}
+/* ==== v205: kalender ekonomi + daftar pasar ==== */
+.cal-seg{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 0 12px;padding:0 5px}
+.cal-seg-btn{position:relative;background:none;border:0;padding:10px 2px 11px;font:800 15.5px system-ui;color:#98A2B3;letter-spacing:-.01em}
+.cal-seg-btn.active{color:#0A0B0D}
+.cal-seg-btn.active::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;border-radius:3px;background:#0A0B0D}
+.cal-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 3px 10px;scrollbar-width:none}
+.cal-chips::-webkit-scrollbar{display:none}
+.cal-chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 13px;font:750 11.5px system-ui;color:#0A0B0D;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.cal-chip.on{background:#0A0B0D;color:#fff;border-color:#0A0B0D}
+.cal-note{font-size:9px;color:#98A2B3;margin:0 5px 10px;line-height:1.55}
+.cal-day{margin:15px 5px 4px;font:800 12px system-ui;color:#98A2B3;letter-spacing:.01em}
+.cal-row{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;padding:11px 3px;border-bottom:1px solid #F1F3F6}
+.cal-time{flex:0 0 44px;font:700 11px ui-monospace,monospace;color:#6B7280;padding-top:2px}
+.cal-flag{flex:0 0 20px;font-size:15px;line-height:1.25}
+.cal-body{flex:1 1 auto;min-width:0}
+.cal-title{font:700 12.5px/1.35 system-ui;color:#0A0B0D;display:block}
+.cal-vals{display:flex;gap:12px;margin-top:5px;font:700 10px ui-monospace,monospace;color:#98A2B3;flex-wrap:wrap}
+.cal-vals b{color:#0A0B0D;font-weight:800}
+.cal-vals .v-act b{color:#0b7a44}
+.imp{display:inline-flex;gap:2px;margin-left:5px;vertical-align:1px}
+.imp i{width:3px;height:9px;border-radius:1px;background:#E4E7EC}
+.imp.lv1 i:nth-child(1),.imp.lv2 i:nth-child(-n+2),.imp.lv3 i{background:#8A919B}
+.imp.med.lv1 i:nth-child(1),.imp.med.lv2 i:nth-child(-n+2),.imp.med.lv3 i{background:#F0A000}
+.imp.high.lv1 i:nth-child(1),.imp.high.lv2 i:nth-child(-n+2),.imp.high.lv3 i{background:#d93025}
+.cal-empty{padding:22px 8px;text-align:center;font:600 11.5px system-ui;color:#98A2B3}
+.mk-top{display:flex;gap:8px;margin:0 0 10px}
+.mk-search{flex:1;border:1px solid var(--line);border-radius:999px;background:#fff;padding:10px 15px;font:600 12.5px system-ui;color:#0A0B0D}
+.mk-refresh{width:41px;height:41px;flex:0 0 41px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:16px;color:#0A0B0D}
+.mk-chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:9px;padding-bottom:2px;scrollbar-width:none}
+.mk-chips::-webkit-scrollbar{display:none}
+.mk-chip{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font:750 11.5px system-ui;color:#6B7280}
+.mk-chip.active{background:#0A0B0D;color:#fff;border-color:#0A0B0D}
+.mk-list{border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(16,24,40,.06)}
+.mk-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid #F1F3F6;padding:12px 12px}
+.mk-row:last-child{border-bottom:0}
+.mk-ico{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 10.5px system-ui;background:#F2F3F5;color:#0A0B0D}
+.mk-id{flex:1 1 auto;min-width:0}
+.mk-id b{display:block;font:800 13.5px system-ui;letter-spacing:-.01em;color:#0A0B0D}
+.mk-id small{display:block;font:600 10px system-ui;color:#98A2B3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-spark{flex:0 0 52px;height:26px}
+.mk-px{flex:0 0 auto;text-align:right;min-width:80px}
+.mk-px b{display:block;font:750 13px ui-monospace,monospace;color:#0A0B0D}
+.mk-px small{display:block;font:750 10.5px ui-monospace,monospace;margin-top:1px}
+.mk-px .up{color:#0f9d58}.mk-px .down{color:#d93025}.mk-px .neu{color:#6B7280}
+.mk-star{background:none;border:0;font-size:15px;line-height:1;color:#D5DAE1;padding:4px 0 4px 3px}
+.mk-star.on{color:#F0A000}
+.mk-more{display:none;padding:0 12px 11px 56px;font:700 9.5px ui-monospace,monospace;color:#8A919B;gap:10px;flex-wrap:wrap}
+.mk-more.show{display:flex}
+.mk-foot{font-size:9px;color:#98A2B3;margin:11px 5px 0;line-height:1.55}
 .signal-detail-card{padding:0}
 .sd-head{display:flex;justify-content:space-between;align-items:center;padding:14px 15px 4px}
 .sd-kicker{font-size:8.5px;font-weight:850;letter-spacing:.18em;color:#8A919B}
@@ -2266,7 +2315,7 @@ body.landing-open{overflow:hidden}
 
   <main id="dashboard" class="app hidden">
     <header class="topbar">
-      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v204</span></div></div></div>
+      <div class="brand"><div class="brand-mark"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M8 3v3.2M8 14.8V21"/><rect x="5.6" y="6.1" width="4.8" height="8.8" rx="1.3" fill="currentColor" stroke="none"/><path d="M16 2.6v2.7M16 15.4V21.4"/><rect x="13.6" y="5.3" width="4.8" height="10.1" rx="1.3"/></svg></div><div><div class="brand-name" id="brandName">ProjectPrivateKey</div><div class="brand-sub" id="brandTagline">MEMBER SIGNAL TERMINAL · XAU / BTC · <span id="appVersion">v205</span></div></div></div>
       <div class="top-right"><span class="sym-switch" id="symSwitch" hidden><button class="small-btn sym-btn" type="button" data-symbol="XAUUSD">XAU</button><button class="small-btn sym-btn" type="button" data-symbol="BTCUSD">BTC</button><button class="small-btn sym-btn" type="button" data-symbol="USTEC">US100</button></span><span id="roleBadge" class="role-badge hidden">MEMBER</span><button class="news-chip" id="newsChip" type="button" title="Radar news" hidden>⏱ <span id="newsChipText">—</span></button><span id="feedStatus" class="status-pill" hidden><i class="status-dot"></i><span id="feedStatusText">MENYAMBUNG</span></span><button id="refreshBtn" class="small-btn" title="Segarkan data" hidden>↻</button><div class="acct-wrap"><button id="acctMenuBtn" class="small-btn acct-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="acctMenu">☰</button></div><button id="logoutBtn" class="small-btn" hidden>Keluar</button></div>
     </header>
     <nav class="utility-row hidden" aria-label="Tools" data-ppk-moved="menu">
@@ -2463,14 +2512,47 @@ body.landing-open{overflow:hidden}
       <section class="view hidden" id="viewStats" data-view="stats"></section>
 
       <section class="view hidden" id="viewNews" data-view="news">
-        <div class="view-head"><h1>News</h1><span class="view-sub">High impact · XAUUSD</span></div>
-        <form id="newsForm" class="news-form">
-          <input id="newsQuery" class="news-input" type="text" autocomplete="off" spellcheck="false" aria-label="Nama news dan tanggal" placeholder="NFP 20/11/2026">
-          <button class="news-go" type="submit" id="newsGo">Analisa</button>
-        </form>
-        <p class="news-hint" id="newsHint"></p>
-        <div id="newsResult" aria-live="polite"></div>
-        <div id="newsCalendar" class="news-calendar"></div>
+        <div class="cal-seg" role="tablist" aria-label="Kalender dan berita">
+          <button class="cal-seg-btn active" type="button" role="tab" aria-selected="true" data-seg="kal">Kalender</button>
+          <button class="cal-seg-btn" type="button" role="tab" aria-selected="false" data-seg="berita">Berita</button>
+        </div>
+
+        <div id="segKal">
+          <div class="cal-chips">
+            <button class="cal-chip" id="chipImpact" type="button">📊 Dampak: <b>Semua</b></button>
+            <button class="cal-chip" id="chipWeek" type="button">📅 <b>Minggu ini</b> ▾</button>
+            <button class="cal-chip" id="chipCur" type="button">🌐 <b>Semua mata uang</b> ▾</button>
+          </div>
+          <p class="cal-note" id="calNote">Waktu ditampilkan dalam WIB. Prakiraan &amp; angka rilis sebelumnya dari kalender ForexFactory; angka aktual hanya muncul bila sumbernya menyertakan.</p>
+          <div id="calList" class="cal-list"><p class="cal-empty">Memuat kalender…</p></div>
+        </div>
+
+        <div id="segBerita" class="hidden">
+          <div class="view-head"><h1>Berita</h1><span class="view-sub">High impact · XAUUSD</span></div>
+          <form id="newsForm" class="news-form">
+            <input id="newsQuery" class="news-input" type="text" autocomplete="off" spellcheck="false" aria-label="Nama news dan tanggal" placeholder="NFP 20/11/2026">
+            <button class="news-go" type="submit" id="newsGo">Analisa</button>
+          </form>
+          <p class="news-hint" id="newsHint"></p>
+          <div id="newsResult" aria-live="polite"></div>
+          <div id="newsCalendar" class="news-calendar"></div>
+        </div>
+      </section>
+
+      <section class="view hidden" id="viewMarket" data-view="market">
+        <div class="view-head"><h1>Pasar</h1><span class="view-sub" id="mkSub">7 instrumen · harga nyata</span></div>
+        <div class="mk-top">
+          <input id="mkSearch" class="mk-search" type="search" autocomplete="off" aria-label="Cari instrumen" placeholder="Cari XAUUSD, Euro, Bitcoin…">
+          <button id="mkRefresh" class="mk-refresh" type="button" aria-label="Segarkan harga">↻</button>
+        </div>
+        <div class="mk-chips">
+          <button class="mk-chip active" type="button" data-mk="all">Semua</button>
+          <button class="mk-chip" type="button" data-mk="fav">Favorit ⭐</button>
+          <button class="mk-chip" type="button" data-mk="up">Naik</button>
+          <button class="mk-chip" type="button" data-mk="down">Turun</button>
+        </div>
+        <div id="mkList" class="mk-list"><p class="cal-empty">Memuat harga…</p></div>
+        <p class="mk-foot">Harga dari feed ScoreCM / BiQuote — bisa beda tipis dari JustMarkets. Bukan ajakan order.</p>
       </section>
 
 
@@ -2531,7 +2613,7 @@ body.landing-open{overflow:hidden}
           </div>
         </article>
 
-        <!-- v204: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
+        <!-- v205: HALAMAN DETAIL SINYAL — bentuknya mengikuti acuan user (Norix AI Trade):
              nama instrumen besar, chip status, kotak INDICATOR/EVENT, ENTRY/SL/TP,
              lalu TP1–TP5 berbentuk chip dengan kelipatan R. Semua angka disalin dari
              data yang sudah ada di kartu sinyal, jadi tidak ada angka baru/palsu. -->
@@ -2557,7 +2639,7 @@ body.landing-open{overflow:hidden}
 
         <!-- v194: SAKELAR NOTIFIKASI — harus ada tombol on/off yang jelas.
              Notifikasi dikirim SERVER tiap 5 menit, jadi tetap masuk walau app ditutup. -->
-        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v204">
+        <article class="card push-card hidden" id="pushCard" data-ppk-removed="v205">
           <div class="push-head">
             <div class="push-copy">
               <div class="push-title">Notifikasi sinyal</div>
@@ -2905,7 +2987,7 @@ let zoneSignalState = null;
       document.querySelectorAll('.brand-name, .gate-title').forEach(el=>{el.textContent=name;});
       try{symLabel();}catch(err){}
       const tagEl=$('brandTagline');
-      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v204</span>';
+      if(tagEl)tagEl.innerHTML=tag+' · <span id="appVersion">v205</span>';
       const gateSub=$('gateSubBrand');
       if(gateSub&&b.gateSub)gateSub.textContent=b.gateSub;
       if(b.symbol){document.querySelectorAll('.home-sym').forEach(el=>{el.textContent=b.symbol;});try{symLabel();}catch(err){}}
@@ -6126,6 +6208,7 @@ let zoneSignalState = null;
     <div class="acct-sec">TRADING</div>
     <button class="acct-item" type="button" role="menuitem" data-menu="home"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V20H4z"/></svg></i><span>Home</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="chart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4v16h16"/><path d="M8.5 8v5M12 6v9M15.5 10v4"/></svg></i><span>Chart</span></button>
+    <button class="acct-item" type="button" role="menuitem" data-menu="pasar"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 2.5 14.6 0 17M12 3.5c-2.5 2.4-2.5 14.6 0 17"/></svg></i><span>Pasar &amp; harga</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="signals"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3 6 13.2h4.6L10 21l7.5-10.2h-4.6z"/></svg></i><span>Signals</span></button>
     <button class="acct-item" type="button" role="menuitem" data-menu="stats"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg></i><span>Statistik</span></button>
     <div class="acct-sec">COMMUNITY</div>
@@ -6155,7 +6238,7 @@ let zoneSignalState = null;
   </div>
 
   <script>
-  /* v204 — item drawer yang menggantikan tombol header/utility yang disembunyikan.
+  /* v205 — item drawer yang menggantikan tombol header/utility yang disembunyikan.
      Cukup meneruskan klik ke tombol aslinya supaya tidak ada logika ganda. */
   (function(){
     'use strict';
@@ -6176,6 +6259,7 @@ let zoneSignalState = null;
         if(menu)menu.classList.add('hidden');
         return;
       }
+      if(key==='pasar'){try{window.PPKShowView&&window.PPKShowView('market');}catch(e){}return;}
       const id=map[key];
       if(!id)return;
       const el=document.getElementById(id);
@@ -6492,7 +6576,7 @@ let zoneSignalState = null;
       clearTimeout(sigToastTimer);
       sigToastTimer=setTimeout(()=>box.classList.add('hidden'),9000);
     }
-    // v204: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
+    // v205: penanda sinyal yang TIDAK butuh izin notifikasi sama sekali —
     // bunyi + getar. Ini jalan walau Chrome memblokir notifikasi situs.
     let ppkAudio=null;
     function ppkBeep(kind){
@@ -6518,7 +6602,7 @@ let zoneSignalState = null;
     function ppkVibrate(kind){
       try{ if(navigator.vibrate) navigator.vibrate(kind==='tp'?[90,60,90,60,140]:[120,70,120]); }catch(err){}
     }
-    /* ===== v204: KARTU PERFORMA + SINYAL AKTIF (Home) =====
+    /* ===== v205: KARTU PERFORMA + SINYAL AKTIF (Home) =====
        Sumber: Edge Function ppk-stats — dihitung dari status nyata di ppk_signal_feed.
        Tidak ada angka karangan; kalau server tidak menjawab, tampil "—". */
     const PPK_STATS='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-stats';
@@ -6566,7 +6650,7 @@ let zoneSignalState = null;
     try{paintPerfDash();}catch(e){}
     setInterval(()=>{try{if(Date.now()-perfLoadedAt>60000)paintPerfDash();}catch(e){}},15000);
 
-    /* ===== v204: HALAMAN DETAIL SINYAL =====
+    /* ===== v205: HALAMAN DETAIL SINYAL =====
        Menyalin angka yang SUDAH tampil di kartu sinyal (entry/SL/TP1–TP5, label risiko,
        arah, instrumen) ke kartu "SIGNAL DETAIL" bergaya kartu acuan user.
        Tidak ada angka baru yang dikarang: sumbernya elemen DOM yang sama. */
@@ -6647,7 +6731,7 @@ let zoneSignalState = null;
       for(let i=0;i<raw.length;i++)out[i]=raw.charCodeAt(i);
       return out;
     }
-    // v204: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
+    // v205: perangkat yang memang TIDAK BISA menerima push diberi tahu LANGKAHNYA,
     // bukan pesan galat mentah. Ini penyebab tersering "notif tidak muncul" di HP member.
     function pushEnvHint(){
       const ua=String(navigator.userAgent||'');
@@ -6657,7 +6741,7 @@ let zoneSignalState = null;
       if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|Twitter/i.test(ua))return tx('Peramban di dalam aplikasi (WhatsApp/Instagram) tidak bisa memasang notifikasi. Buka tautan ini di Chrome.','In-app browsers (WhatsApp/Instagram) cannot register notifications. Open this link in Chrome.');
       return '';
     }
-    // v204: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
+    // v205: kalau izin notifikasi DIBLOKIR, beri satu tombol yang menyalin tautan
     // pengaturan izin situs — supaya member tinggal menempel di kolom alamat Chrome.
     const PUSH_PERM_URL='chrome://settings/content/siteDetails?site=https%3A%2F%2Faanhariaprilian2-ux.github.io';
     function pushDeniedHint(){
@@ -6666,7 +6750,7 @@ let zoneSignalState = null;
       return tx('Notifikasi HP diblokir Chrome. Buka: Chrome ⋮ → Setelan → Setelan situs → Notifikasi → pilih situs ini → Izinkan. Suara & getar tetap jalan sekarang.','Notifications are blocked in Chrome. Open: Chrome ⋮ → Settings → Site settings → Notifications → this site → Allow. Sound & vibration already work now.');
     }
     async function pushToken(){
-      // v204b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
+      // v205b: `client` tidak ada di lingkup blok ini (dulu memakai variabel lain), sehingga
       // token selalu kosong dan server menjawab "Login diperlukan." — itulah sebabnya HP tidak
       // pernah terdaftar. Sekarang token diambil dari window.memberApp.
       try{
@@ -7074,6 +7158,252 @@ let zoneSignalState = null;
     })();
 
     window.PPKMenu={open:openMenu,close:closeMenu,refresh:applyLang};
+  })();
+  </script>
+  <script>
+  /* ===== v205: KALENDER EKONOMI + DAFTAR PASAR =====
+     Semua angka dari sumber nyata:
+       - kalender: Edge Function ppk-cal (jadwal ForexFactory, prakiraan & rilis sebelumnya)
+       - pasar   : feed BiQuote (ScoreCM) di app ini
+     Tidak ada nilai yang dikarang. Kolom yang tidak ada di sumber ditampilkan "—". */
+  (function(){
+    'use strict';
+    const $=(id)=>document.getElementById(id);
+    const CAL_URL='https://xktjtnxwukvgdtuptzkm.supabase.co/functions/v1/ppk-cal';
+    const FLAG={USD:'\u{1F1FA}\u{1F1F8}',EUR:'\u{1F1EA}\u{1F1FA}',GBP:'\u{1F1EC}\u{1F1E7}',JPY:'\u{1F1EF}\u{1F1F5}',AUD:'\u{1F1E6}\u{1F1FA}',CAD:'\u{1F1E8}\u{1F1E6}',CHF:'\u{1F1E8}\u{1F1ED}',CNY:'\u{1F1E8}\u{1F1F3}',NZD:'\u{1F1F3}\u{1F1FF}',RUB:'\u{1F1F7}\u{1F1FA}',BRL:'\u{1F1E7}\u{1F1F7}',INR:'\u{1F1EE}\u{1F1F3}'};
+    const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const pad2=(n)=>String(n).padStart(2,'0');
+
+    /* ---------- tampilan segmen Kalender / Berita ---------- */
+    function seg(name){
+      document.querySelectorAll('.cal-seg-btn').forEach(b=>{
+        const on=b.dataset.seg===name;
+        b.classList.toggle('active',on); b.setAttribute('aria-selected',on?'true':'false');
+      });
+      const k=$('segKal'), b=$('segBerita');
+      if(k)k.classList.toggle('hidden',name!=='kal');
+      if(b)b.classList.toggle('hidden',name!=='berita');
+      if(name==='kal')loadCal();
+    }
+    document.querySelectorAll('.cal-seg-btn').forEach(b=>b.addEventListener('click',()=>seg(b.dataset.seg)));
+
+    /* ---------- KALENDER ---------- */
+    const calF={impact:'all',week:'this',cur:'all'};
+    const IMP_LBL={all:'Semua',high:'Tinggi',med:'Sedang',low:'Rendah'};
+    const WEEK_LBL={this:'Minggu ini',next:'Minggu depan',all:'Semua tanggal'};
+    const CUR_LBL={all:'Semua mata uang',USD:'USD saja',EUR:'EUR saja',GBP:'GBP saja',JPY:'JPY saja',other:'Lainnya'};
+    let calData=null, calAt=0, calBusy=false;
+
+    function wibParts(iso){
+      const d=new Date(iso);
+      if(isNaN(d))return null;
+      const w=new Date(d.getTime()+7*3600*1000);
+      return {y:w.getUTCFullYear(),m:w.getUTCMonth(),d:w.getUTCDate(),hh:w.getUTCHours(),mm:w.getUTCMinutes(),ts:d.getTime()};
+    }
+    function dayKey(p){return p.y+'-'+pad2(p.m+1)+'-'+pad2(p.d);}
+    function dayLabel(p){
+      const now=wibParts(new Date().toISOString());
+      const key=dayKey(p), today=dayKey(now);
+      const tm=new Date(Date.now()+7*3600*1000+86400000);
+      const tom={y:tm.getUTCFullYear(),m:tm.getUTCMonth(),d:tm.getUTCDate()};
+      if(key===today)return 'Hari ini · '+p.d+' '+MON[p.m];
+      if(key===dayKey(tom))return 'Besok · '+p.d+' '+MON[p.m];
+      return p.d+' '+MON[p.m]+' '+p.y;
+    }
+    function weekRange(which){
+      const now=new Date(Date.now()+7*3600*1000);
+      const dow=(now.getUTCDay()+6)%7;            // Senin = 0
+      const monday=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-dow));
+      const start=monday.getTime()-7*3600*1000+(which==='next'?7*86400000:0);
+      return {a:start,b:start+7*86400000};
+    }
+    function chipPaint(){
+      const ci=$('chipImpact'),cw=$('chipWeek'),cc=$('chipCur');
+      if(ci)ci.innerHTML='\u{1F4CA} Dampak: <b>'+IMP_LBL[calF.impact]+'</b>';
+      if(cw)cw.innerHTML='\u{1F4C5} <b>'+WEEK_LBL[calF.week]+'</b> \u25BE';
+      if(cc)cc.innerHTML='\u{1F310} <b>'+CUR_LBL[calF.cur]+'</b> \u25BE';
+      [ci,cw,cc].forEach(c=>c&&c.classList.toggle('on',false));
+      if(ci)ci.classList.toggle('on',calF.impact!=='all');
+      if(cc)cc.classList.toggle('on',calF.cur!=='all');
+    }
+    function calRender(){
+      const host=$('calList'); if(!host)return;
+      if(!calData){host.innerHTML='<p class="cal-empty">Memuat kalender…</p>';return;}
+      const now=Date.now();
+      let rows=(calData.events||[]).map(e=>{
+        const p=wibParts(e.d); if(!p)return null;
+        return {e,p,lvl:e.i==='H'?3:(e.i==='M'?2:1),tone:e.i==='H'?'high':(e.i==='M'?'med':'low')};
+      }).filter(Boolean);
+      if(calF.impact!=='all'){
+        const want=calF.impact==='high'?'H':(calF.impact==='med'?'M':'L');
+        rows=rows.filter(r=>r.e.i===want||(want==='L'&&r.e.i!=='H'&&r.e.i!=='M'));
+      }
+      if(calF.week!=='all'){
+        const w=weekRange(calF.week);
+        rows=rows.filter(r=>r.p.ts>=w.a&&r.p.ts<w.b);
+      }
+      if(calF.cur!=='all'){
+        if(calF.cur==='other')rows=rows.filter(r=>!['USD','EUR','GBP','JPY'].includes(r.e.c));
+        else rows=rows.filter(r=>r.e.c===calF.cur);
+      }
+      if(!rows.length){host.innerHTML='<p class="cal-empty">Tidak ada agenda pada pilihan ini.</p>';return;}
+      let html='', lastDay='';
+      rows.forEach(r=>{
+        const k=dayKey(r.p);
+        if(k!==lastDay){lastDay=k;html+='<div class="cal-day">'+dayLabel(r.p)+'</div>';}
+        const passed=r.p.ts<now-60000;
+        html+='<div class="cal-row">'+
+          '<span class="cal-time">'+pad2(r.p.hh)+':'+pad2(r.p.mm)+'</span>'+
+          '<span class="cal-flag">'+(FLAG[r.e.c]||'\u{1F3F3}')+'</span>'+
+          '<span class="cal-body">'+
+            '<span class="cal-title">'+esc(r.e.t)+
+              '<span class="imp '+r.tone+' lv'+r.lvl+'"><i></i><i></i><i></i></span>'+
+            '</span>'+
+            '<span class="cal-vals">'+
+              '<span class="v-act">Aktual: <b>'+(r.e.a?esc(r.e.a):'\u2014')+'</b></span>'+
+              '<span>Prakiraan: <b>'+(r.e.f?esc(r.e.f):'\u2014')+'</b></span>'+
+              '<span>Sebelumnya: <b>'+(r.e.p?esc(r.e.p):'\u2014')+'</b></span>'+
+            '</span>'+
+          '</span>'+
+        '</div>';
+      });
+      host.innerHTML=html;
+    }
+    function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+    async function loadCal(force){
+      if(calBusy)return;
+      if(!force&&calData&&Date.now()-calAt<600000){calRender();return;}
+      calBusy=true;
+      try{
+        const r=await fetch(CAL_URL,{cache:'no-store'});
+        const j=await r.json();
+        if(j&&j.ok){calData=j;calAt=Date.now();}
+      }catch(e){}
+      calBusy=false;calRender();
+    }
+    function cycle(map,cur,order){const i=order.indexOf(cur);return order[(i+1)%order.length];}
+    $('chipImpact')&&$('chipImpact').addEventListener('click',()=>{calF.impact=cycle(IMP_LBL,calF.impact,['all','high','med','low']);chipPaint();calRender();});
+    $('chipWeek')&&$('chipWeek').addEventListener('click',()=>{calF.week=cycle(WEEK_LBL,calF.week,['this','next','all']);chipPaint();calRender();});
+    $('chipCur')&&$('chipCur').addEventListener('click',()=>{calF.cur=cycle(CUR_LBL,calF.cur,['all','USD','EUR','GBP','JPY','other']);chipPaint();calRender();});
+    chipPaint();
+
+    /* ---------- PASAR ---------- */
+    const MK=[
+      {s:'XAUUSD',d:'Gold vs US Dollar',ico:'Au'},
+      {s:'BTCUSD',d:'Bitcoin vs US Dollar',ico:'\u20BF'},
+      {s:'USTEC',d:'US 100 Index',ico:'100'},
+      {s:'EURUSD',d:'Euro vs US Dollar',ico:'\u20AC'},
+      {s:'GBPUSD',d:'British Pound vs US Dollar',ico:'\u00A3'},
+      {s:'US30',d:'Dow Jones 30 Index',ico:'30'},
+      {s:'JP225',d:'Nikkei 225 Index',ico:'225'}
+    ];
+    const SWITCHABLE=['XAUUSD','BTCUSD','USTEC'];
+    const state={filter:'all',q:'',data:{},at:0,busy:false,open:null};
+    const fmt=(n,dec)=>{
+      if(n==null||!isFinite(n))return '\u2014';
+      const d=dec==null?(Math.abs(n)>=1000?2:Math.abs(n)>=100?1:(Math.abs(n)>=10?2:5)):dec;
+      return Number(n).toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+    };
+    function favList(){try{return JSON.parse(localStorage.getItem('ppk_mk_fav')||'[]');}catch(e){return [];}}
+    function favToggle(sym){
+      const l=favList(),i=l.indexOf(sym);
+      if(i>=0)l.splice(i,1);else l.push(sym);
+      try{localStorage.setItem('ppk_mk_fav',JSON.stringify(l));}catch(e){}
+    }
+    function spark(closes,up){
+      if(!closes||closes.length<2)return '';
+      const w=52,h=26,min=Math.min.apply(null,closes),max=Math.max.apply(null,closes);
+      const span=(max-min)||1;
+      const pts=closes.map((c,i)=>{
+        const x=(i/(closes.length-1))*w;
+        const y=h-((c-min)/span)*(h-4)-2;
+        return x.toFixed(1)+','+y.toFixed(1);
+      }).join(' ');
+      return '<svg class="mk-spark" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+(up?'#0f9d58':'#d93025')+'" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    }
+    async function mkOne(m){
+      const out={s:m.s,d:m.d,ico:m.ico,price:null,chg:null,hi:null,lo:null,closes:[],ok:false};
+      try{
+        const [qr,br]=await Promise.all([
+          fetch('https://biquote.io/api/'+m.s+'?allowStale=false',{cache:'no-store'}).then(r=>r.json()),
+          fetch('https://biquote.io/api/'+m.s+'/ohlc?interval=15m&limit=26',{cache:'no-store'}).then(r=>r.json())
+        ]);
+        if(qr&&(qr.mid||qr.bid)){out.price=qr.mid||qr.bid;out.chg=typeof qr.dayDiffPercent==='number'?qr.dayDiffPercent:null;out.hi=qr.high;out.lo=qr.low;out.ok=true;}
+        if(qr&&qr.description)out.d=qr.description;
+        const bars=(br&&br.bars)||[];
+        out.closes=bars.slice().reverse().map(b=>Number(b.close)).filter(n=>isFinite(n));
+      }catch(e){}
+      return out;
+    }
+    function mkRender(){
+      const host=$('mkList'); if(!host)return;
+      const favs=favList();
+      let rows=MK.map(m=>state.data[m.s]||{s:m.s,d:m.d,ico:m.ico,price:null,chg:null,closes:[],ok:false});
+      const q=state.q.trim().toLowerCase();
+      if(q)rows=rows.filter(r=>r.s.toLowerCase().includes(q)||String(r.d).toLowerCase().includes(q));
+      if(state.filter==='fav')rows=rows.filter(r=>favs.includes(r.s));
+      if(state.filter==='up')rows=rows.filter(r=>r.chg!=null&&r.chg>0);
+      if(state.filter==='down')rows=rows.filter(r=>r.chg!=null&&r.chg<0);
+      const sub=$('mkSub');
+      if(sub){const ok=rows.filter(r=>r.ok).length;sub.textContent=ok+' instrumen · harga nyata';}
+      if(!rows.length){host.innerHTML='<p class="cal-empty">Tidak ada instrumen pada saringan ini.</p>';return;}
+      host.innerHTML=rows.map(r=>{
+        const up=r.chg!=null&&r.chg>=0;
+        const cls=r.chg==null?'neu':(r.chg>0?'up':(r.chg<0?'down':'neu'));
+        const arrow=r.chg==null?'':(r.chg>0?'\u2197':(r.chg<0?'\u2198':'\u2192'));
+        return '<button class="mk-row" type="button" data-sym="'+r.s+'">'+
+          '<span class="mk-ico">'+r.ico+'</span>'+
+          '<span class="mk-id"><b>'+r.s+'</b><small>'+esc(r.d)+'</small></span>'+
+          spark(r.closes,up)+
+          '<span class="mk-px"><b>'+(r.price==null?'\u2014':fmt(r.price))+'</b><small class="'+cls+'">'+(r.chg==null?'\u2014':arrow+' '+Math.abs(r.chg).toFixed(2).replace('.',',')+'%')+'</small></span>'+
+          '<span class="mk-star'+(favs.includes(r.s)?' on':'')+'" data-star="'+r.s+'">'+(favs.includes(r.s)?'\u2605':'\u2606')+'</span>'+
+        '</button>'+
+        '<div class="mk-more'+(state.open===r.s?' show':'')+'" data-more="'+r.s+'"><span>High '+fmt(r.hi)+'</span><span>Low '+fmt(r.lo)+'</span><span>'+(SWITCHABLE.includes(r.s)?'ketuk untuk buka chart':'harga saja')+'</span></div>';
+      }).join('');
+    }
+    async function mkLoad(force){
+      if(state.busy)return;
+      if(!force&&state.at&&Date.now()-state.at<60000)return;
+      state.busy=true;
+      $('mkList')&&($('mkList').innerHTML='<p class="cal-empty">Memuat harga…</p>');
+      const res=await Promise.all(MK.map(mkOne));
+      const map={};res.forEach(r=>{map[r.s]=r;});
+      state.data=map;state.at=Date.now();state.busy=false;mkRender();
+    }
+    document.querySelectorAll('.mk-chip').forEach(b=>b.addEventListener('click',()=>{
+      state.filter=b.dataset.mk;
+      document.querySelectorAll('.mk-chip').forEach(x=>x.classList.toggle('active',x===b));
+      mkRender();
+    }));
+    $('mkSearch')&&$('mkSearch').addEventListener('input',e=>{state.q=e.target.value;mkRender();});
+    $('mkRefresh')&&$('mkRefresh').addEventListener('click',()=>mkLoad(true));
+    $('mkList')&&$('mkList').addEventListener('click',(ev)=>{
+      const st=ev.target.closest('[data-star]');
+      if(st){ev.stopPropagation();favToggle(st.dataset.star);mkRender();return;}
+      const row=ev.target.closest('.mk-row');
+      if(!row)return;
+      const sym=row.dataset.sym;
+      if(SWITCHABLE.includes(sym)){
+        const b=document.querySelector('.sym-btn[data-symbol="'+sym+'"]');
+        if(b)b.click();
+        try{window.PPKShowView&&window.PPKShowView('chart');}catch(e){}
+      }else{
+        state.open=state.open===sym?null:sym;
+        mkRender();
+      }
+    });
+
+    /* ---------- pemicu saat tab dibuka ---------- */
+    const vis=(id)=>{const el=$(id);return el&&!el.classList.contains('hidden');};
+    setInterval(()=>{
+      if(vis('viewNews')&&vis('segKal')&&!calData)loadCal();
+      if(vis('viewMarket')&&(!state.at||Date.now()-state.at>60000))mkLoad();
+    },5000);
+    // tab News sudah dipakai: muat saat pertama kali tampil
+    document.querySelector('#tabBar .tab[data-view="news"]')?.addEventListener('click',()=>{loadCal();});
+    document.querySelector('#tabBar .tab[data-view="chart"]')?.addEventListener('click',()=>{});
+    window.PPKCalUI={loadCal,render:calRender};
+    window.PPKMarketList={load:mkLoad,render:mkRender};
   })();
   </script>
 </body>
