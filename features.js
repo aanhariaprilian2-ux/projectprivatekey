@@ -820,7 +820,26 @@
         if (!hadController) return;
         location.reload();
       });
-      navigator.serviceWorker.register('./sw.js').then((reg) => { try { reg.update(); } catch (err) {} }).catch(err => console.warn('Offline shell registration failed', err));
+      /* v217: registrasi service worker yang aman.
+         Dulu reg.update() dipanggil tanpa .catch(), sehingga kegagalan update
+         (mis. pendaftaran lama yang skripnya sudah tidak ada) menjadi promise
+         yang tidak tertangani -> memunculkan kotak galat di layar anggota. */
+      (function(){
+        if (!('serviceWorker' in navigator)) return;
+        // bersihkan pendaftaran lama yang skripnya bukan sw.js milik kita
+        try {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) {
+              var w = r.active || r.waiting || r.installing;
+              var u = (w && w.scriptURL) || '';
+              if (u && u.indexOf('/sw.js') === -1) { try { r.unregister(); } catch (e) {} }
+            });
+          }).catch(function () {});
+        } catch (e) {}
+        navigator.serviceWorker.register('./sw.js').then(function (reg) {
+          try { Promise.resolve(reg.update && reg.update()).catch(function () {}); } catch (e) {}
+        }).catch(function (err) { try { console.warn('Offline shell registration failed', err); } catch (e) {} });
+      })();
     }
     window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); deferredInstall = event; });
     window.addEventListener('appinstalled', () => { deferredInstall = null; $('installBtn')?.classList.add('hidden'); });
