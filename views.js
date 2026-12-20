@@ -741,7 +741,7 @@
           <div><small>LOSSES</small><b class="down">${s.losses}</b></div>
           <div><small>RUNNING</small><b>${all.running}</b></div>
         </div>
-        <div class="alltime">ALL TIME <b class="${all.net > 0 ? 'up' : all.net < 0 ? 'down' : ''}">${all.winRate == null ? '—' : all.winRate + '% WR'}</b> · <b class="${all.totalNet > 0 ? 'up' : all.totalNet < 0 ? 'down' : ''}">${signed(all.totalNet)} pips</b> · ${all.total} ${T('sinyal', 'signals')}</div>
+        <div class="alltime">DI PERANGKAT INI · <b class="${all.net > 0 ? 'up' : all.net < 0 ? 'down' : ''}">${all.winRate == null ? '—' : all.winRate + '% WR'}</b> · <b class="${all.totalNet > 0 ? 'up' : all.totalNet < 0 ? 'down' : ''}">${signed(all.totalNet)} pips</b> · ${all.total} ${T('sinyal', 'signals')} <span class="hint">${T('(catatan di HP ini, bukan rekor semua anggota)', '(recorded on this phone, not the whole group)')}</span></div>
         <div class="pip-split">${T('Sudah tutup', 'Closed')} <b class="${s.net > 0 ? 'up' : s.net < 0 ? 'down' : ''}">${signed(s.net)}p</b> · ${T('Terkunci di TP', 'Locked at TP')} <b class="up">${signed(s.locked)}p</b></div>
       </article>
 
